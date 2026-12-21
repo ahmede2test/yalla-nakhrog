@@ -8,7 +8,7 @@ import { z } from 'zod';
 export function enabled(){return process.env.DRAFT_API_ENABLED === 'true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL;}
 const uuid = z.string().uuid();
 export const draftId = uuid;
-export const draftInput = z.object({name:z.string().trim().min(1).max(120),category:z.enum(['restaurant','cafe','entertainment']),description:z.string().trim().max(3000).default('')}).strict();
+export const draftInput = z.object({name:z.string().trim().min(1).max(120),category:z.enum(['restaurant','cafe','entertainment']),description:z.string().trim().max(3000).default(''),address:z.string().trim().max(500).default(''),hours:z.string().trim().max(500).default(''),latitude:z.number().finite().min(-90).max(90).nullable().default(null),longitude:z.number().finite().min(-180).max(180).nullable().default(null)}).strict().refine(data=>(data.latitude===null)===(data.longitude===null));
 export type DraftInput = z.infer<typeof draftInput>;
 
 export const stageCookieName='__Host-yn-stage';
@@ -27,15 +27,15 @@ function cookieSession(req:Request):string|null{
   return /^[A-Za-z0-9_-]{43}$/.test(token)?token:null;
 }
 export async function verifiedUser(req:Request): Promise<string|null>{
-  const auth=req.headers.get('authorization');
-  const match=auth?.match(/^Bearer ([A-Za-z0-9._-]{1,4096})$/);
-  // A malformed Authorization header never falls back to a cookie.
-  const session=auth ? null : cookieSession(req);
-  const token=auth ? match?.[1] : session ? await sessionAccessToken(session) : null;
-  if(!token)return null;
+  // Only an opaque, server-managed session is accepted. Never fall back to a
+  // cookie when a caller sends Authorization, including a malformed header.
+  if(req.headers.has('authorization'))return null;
+  const session=cookieSession(req);
+  const stored=session ? await sessionAccessToken(session) : null;
+  if(!stored)return null;
   const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-  const {data,error}=await client.auth.getUser(token);
-  return !error && data.user && uuid.safeParse(data.user.id).success ? data.user.id : null;
+  const {data,error}=await client.auth.getUser(stored.access_token);
+  return !error && data.user && uuid.safeParse(data.user.id).success && stored.user_id===data.user.id ? data.user.id : null;
 }
 
 let pool:Pool|undefined;
@@ -52,25 +52,35 @@ function getPool(){
 // Cookie holds an opaque random handle, never a Supabase token. All operations fail
 // closed if the private session store is unavailable; access tokens are sensitive.
 function sessionHash(handle:string){return createHash('sha256').update(handle).digest('hex')}
-export async function createStagingSession(token:string,seconds:number):Promise<string>{
+// Capture database time before password authentication, so an overlapping password change fails closed.
+export async function signinStartedAt():Promise<string>{const r=await getPool().query('SELECT clock_timestamp()::text AS started_at');return r.rows[0].started_at}
+export async function createStagingSession(token:string,seconds:number,userId:string,startedAt:string):Promise<string>{
  const handle=randomBytes(32).toString('base64url');
  const db=await getPool().connect();
  let discard=false;
  try{
   await db.query('BEGIN');
+  // FOR SHARE serializes against password updates, including the revocation trigger.
+  const user=await db.query('SELECT id FROM auth.users WHERE id=$1 FOR SHARE',[userId]);
+  if(!user.rowCount)throw new Error('User unavailable');
+  const changed=await db.query('SELECT 1 FROM app_private.staging_password_changes WHERE user_id=$1 AND changed_at >= $2::timestamptz',[userId,startedAt]);
+  if(changed.rowCount)throw new Error('Password changed during sign-in');
   await db.query('DELETE FROM app_private.staging_sessions WHERE expires_at <= now()');
-  await db.query("INSERT INTO app_private.staging_sessions(session_hash,access_token,expires_at) VALUES($1,$2,now()+($3 * interval '1 second'))",[sessionHash(handle),token,seconds]);
+  await db.query("INSERT INTO app_private.staging_sessions(session_hash,access_token,expires_at,user_id) VALUES($1,$2,now()+($3 * interval '1 second'),$4)",[sessionHash(handle),token,seconds,userId]);
   await db.query('COMMIT');
   return handle;
  }catch(error){try{await db.query('ROLLBACK')}catch{discard=true}throw error}finally{db.release(discard)}
 }
-async function sessionAccessToken(handle:string):Promise<string|null>{
- const result=await getPool().query('SELECT access_token FROM app_private.staging_sessions WHERE session_hash=$1 AND expires_at>now()',[sessionHash(handle)]);
- return result.rows[0]?.access_token??null;
+async function sessionAccessToken(handle:string):Promise<{access_token:string;user_id:string}|null>{
+ const result=await getPool().query('SELECT access_token,user_id FROM app_private.staging_sessions WHERE session_hash=$1 AND expires_at>now()',[sessionHash(handle)]);
+ return result.rows[0]??null;
 }
-export async function deleteStagingSession(req:Request):Promise<void>{
+// Delete first: access to site APIs stops even if the external logout request fails.
+export async function deleteStagingSession(req:Request):Promise<string|null>{
  const handle=cookieSession(req);
- if(handle)await getPool().query('DELETE FROM app_private.staging_sessions WHERE session_hash=$1',[sessionHash(handle)]);
+ if(!handle)return null;
+ const result=await getPool().query('DELETE FROM app_private.staging_sessions WHERE session_hash=$1 RETURNING access_token',[sessionHash(handle)]);
+ return result.rows[0]?.access_token??null;
 }
 // Global, shared staging-only cap before password authentication. Fails closed on DB errors.
 export async function consumeStagingSigninQuota():Promise<boolean>{
@@ -96,10 +106,10 @@ export async function withUser<T>(userId:string, operation:(db:PoolClient)=>Prom
     return result;
   }catch(error){try{await db.query('ROLLBACK')}catch{discard=true}throw error}finally{db.release(discard)}
 }
-const columns='id, name, category, description, status, created_at, updated_at';
+const columns='id, name, category, description, address, hours, latitude, longitude, status, created_at, updated_at';
 export async function listDrafts(userId:string){return withUser(userId,async db=>(await db.query(`SELECT ${columns} FROM app_private.place_drafts WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 50`,[userId])).rows)}
-export async function createDraft(userId:string,draft:DraftInput){return withUser(userId,async db=>(await db.query(`INSERT INTO app_private.place_drafts (owner_id,name,category,description) VALUES ($1,$2,$3,$4) RETURNING ${columns}`,[userId,draft.name,draft.category,draft.description])).rows[0])}
-export async function updateDraft(userId:string,id:string,draft:DraftInput){return withUser(userId,async db=>(await db.query(`UPDATE app_private.place_drafts SET name=$1,category=$2,description=$3,updated_at=now() WHERE id=$4 AND owner_id=$5 RETURNING ${columns}`,[draft.name,draft.category,draft.description,id,userId])).rows[0]??null)}
+export async function createDraft(userId:string,draft:DraftInput){return withUser(userId,async db=>(await db.query(`INSERT INTO app_private.place_drafts (owner_id,name,category,description,address,hours,latitude,longitude) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${columns}`,[userId,draft.name,draft.category,draft.description,draft.address,draft.hours,draft.latitude,draft.longitude])).rows[0])}
+export async function updateDraft(userId:string,id:string,draft:DraftInput){return withUser(userId,async db=>(await db.query(`UPDATE app_private.place_drafts SET name=$1,category=$2,description=$3,address=$4,hours=$5,latitude=$6,longitude=$7,updated_at=now() WHERE id=$8 AND owner_id=$9 RETURNING ${columns}`,[draft.name,draft.category,draft.description,draft.address,draft.hours,draft.latitude,draft.longitude,id,userId])).rows[0]??null)}
 export async function deleteDraft(userId:string,id:string){return withUser(userId,async db=>(await db.query('DELETE FROM app_private.place_drafts WHERE id=$1 AND owner_id=$2 RETURNING id',[id,userId])).rowCount===1)}
 
 export function json(data:unknown,status=200){return Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}

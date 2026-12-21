@@ -1,6 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {z} from 'zod';
-import {stageAuthEnabled,allowedStageOrigin,stageCookieName,json,readJson,verifiedUser,consumeStagingSigninQuota,createStagingSession,deleteStagingSession} from '@/lib/server/drafts';
+import {stageAuthEnabled,allowedStageOrigin,stageCookieName,json,readJson,verifiedUser,consumeStagingSigninQuota,signinStartedAt,createStagingSession,deleteStagingSession} from '@/lib/server/drafts';
 export const runtime='nodejs';export const dynamic='force-dynamic';
 const credentials=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(128)}).strict();
 function cookie(value:string,age:number){return `${stageCookieName}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`}
@@ -11,18 +11,23 @@ export async function POST(req:Request){
  try{
   if(!await consumeStagingSigninQuota()){const response=json({error:'محاولات كثيرة، حاول لاحقًا'},429);response.headers.set('Retry-After','60');return response}
   const data=credentials.safeParse(await readJson(req));if(!data.success)return json({error:'بيانات الدخول غير صالحة'},400);
+  const startedAt=await signinStartedAt();
   const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const {data:result,error}=await client.auth.signInWithPassword(data.data);
   const token=result.session?.access_token;
-  if(error||!token||!/^[A-Za-z0-9._-]{1,4096}$/.test(token))return json({error:'تعذّر تسجيل الدخول'},401);
+  if(error||!token||!z.string().uuid().safeParse(result.user?.id).success||!/^[A-Za-z0-9._-]{1,4096}$/.test(token))return json({error:'تعذّر تسجيل الدخول'},401);
   const seconds=Math.min(Math.max(0,Number(result.session?.expires_in)||0),900);
   if(!seconds)return json({error:'تعذّر تسجيل الدخول'},401);
-  const handle=await createStagingSession(token,seconds);
+  const handle=await createStagingSession(token,seconds,result.user!.id,startedAt);
   const response=json({authenticated:true});response.headers.append('Set-Cookie',cookie(handle,seconds));return response;
  }catch{console.error('Staging sign-in failed');return json({error:'تعذّر تسجيل الدخول'},503)}
 }
 export async function DELETE(req:Request){
  if(!stageAuthEnabled())return json({error:'دخول الاختبار غير مفعّل'},503);
  if(!allowedStageOrigin(req))return json({error:'الطلب غير مسموح'},403);
- try{await deleteStagingSession(req);const response=json({authenticated:false});response.headers.append('Set-Cookie',cookie('',0));return response}catch{console.error('Staging sign-out failed');return json({error:'تعذّر تسجيل الخروج'},503)}
+ try{
+  const token=await deleteStagingSession(req);let providerRevoked:boolean|null=null;
+  if(token){try{const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:(url,init)=>fetch(url,{...init,signal:AbortSignal.timeout(5000)})}});const {error}=await client.auth.admin.signOut(token,'local');providerRevoked=!error;if(error)console.error('Identity provider sign-out failed')}catch{providerRevoked=false;console.error('Identity provider sign-out unavailable')}}
+  const response=json({authenticated:false,providerRevoked});response.headers.append('Set-Cookie',cookie('',0));return response;
+ }catch{console.error('Site sign-out failed');return json({error:'تعذّر تسجيل الخروج من الموقع، حاول مجددًا'},503)}
 }
