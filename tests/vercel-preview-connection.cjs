@@ -12,6 +12,10 @@ const { Client } = require('pg');
     if (url.hostname !== 'aws-1-eu-west-1.pooler.supabase.com') throw new Error('wrong host');
     stage = 'username';
     if (url.username !== 'yn_account_staging.lipmffahpirctbfbnyof') throw new Error('wrong username');
+    stage = 'password-format';
+    if (!/^[0-9a-f]{64}$/.test(url.password)) throw new Error('invalid password format');
+    stage = 'port';
+    if (url.port !== '6543' || url.pathname !== '/postgres') throw new Error('wrong endpoint');
     for (const key of ['sslmode', 'sslcert', 'sslkey', 'sslrootcert']) url.searchParams.delete(key);
     client = new Client({ connectionString: url.toString(), ssl: { rejectUnauthorized: true }, connectionTimeoutMillis: 10000 });
     stage = 'connect';
@@ -22,7 +26,9 @@ const { Client } = require('pg');
     console.log('ACCOUNT_DB_CHECK_OK');
   } catch (err) {
     const code = typeof err.code === 'string' && /^[A-Z0-9_]{1,16}$/.test(err.code) ? err.code : 'unknown';
-    console.log('ACCOUNT_DB_CHECK_FAILED', stage, code);
+    const message = String(err.message || '');
+    const category = /password authentication failed/i.test(message) ? 'auth' : /tenant or user not found/i.test(message) ? 'tenant' : /circuit breaker/i.test(message) ? 'circuit' : /SASL|SCRAM/i.test(message) ? 'sasl' : /certificate|TLS|SSL/i.test(message) ? 'tls' : 'other';
+    console.log('ACCOUNT_DB_CHECK_FAILED', stage, code, category);
     process.exitCode = 1;
   } finally {
     if (client) await client.end().catch(() => {});
