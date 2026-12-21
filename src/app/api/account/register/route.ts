@@ -1,0 +1,19 @@
+import {createClient} from '@supabase/supabase-js';
+import {z} from 'zod';
+import {registrationEnabled,stageOrigin,allowedStageOrigin,json,readJson,consumeStagingSigninQuota} from '@/lib/server/drafts';
+export const runtime='nodejs';export const dynamic='force-dynamic';
+// Closed until email verification, abuse controls and real Auth have been reviewed.
+const registration=z.object({email:z.string().trim().email().max(254),password:z.string().min(12).max(72)}).strict();
+export async function POST(req:Request){
+ if(!registrationEnabled())return json({error:'إنشاء الحسابات غير متاح حاليًا'},503);
+ if(!allowedStageOrigin(req))return json({error:'الطلب غير مسموح'},403);
+ try{
+  if(!await consumeStagingSigninQuota()){const response=json({error:'محاولات كثيرة، حاول لاحقًا'},429);response.headers.set('Retry-After','60');return response}
+  const value=registration.safeParse(await readJson(req));if(!value.success)return json({error:'تأكد من البريد وكلمة السر؛ كلمة السر ١٢ حرفًا على الأقل'},400);
+  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const {error}=await client.auth.signUp({...value.data,options:{emailRedirectTo:`${stageOrigin()}/account`}});
+  if(error){console.error('Registration provider rejected request');return json({error:'تعذّر إرسال الطلب، حاول لاحقًا'},503)}
+  // Do not return a user, session, token, or account-existence indication.
+  return json({message:'لو البريد متاح للتسجيل، هتوصلك رسالة لإكمال الخطوات.'},202);
+ }catch{console.error('Registration unavailable');return json({error:'تعذّر إرسال الطلب، حاول لاحقًا'},503)}
+}
