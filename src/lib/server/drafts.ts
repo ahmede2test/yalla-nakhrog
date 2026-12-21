@@ -62,10 +62,8 @@ export async function createStagingSession(token:string,seconds:number,userId:st
  try{
   await db.query('BEGIN');
   // FOR SHARE serializes against password updates, including the revocation trigger.
-  const user=await db.query('SELECT id FROM auth.users WHERE id=$1 FOR SHARE',[userId]);
-  if(!user.rowCount)throw new Error('User unavailable');
-  const changed=await db.query('SELECT 1 FROM app_private.staging_password_changes WHERE user_id=$1 AND changed_at >= $2::timestamptz',[userId,startedAt]);
-  if(changed.rowCount)throw new Error('Password changed during sign-in');
+  const user=await db.query('SELECT app_private.staging_lock_user_if_unchanged($1,$2::timestamptz) AS allowed',[userId,startedAt]);
+  if(user.rows[0]?.allowed!==true)throw new Error('User unavailable or password changed during sign-in');
   await db.query('DELETE FROM app_private.staging_sessions WHERE expires_at <= now()');
   await db.query("INSERT INTO app_private.staging_sessions(session_hash,access_token,expires_at,user_id) VALUES($1,$2,now()+($3 * interval '1 second'),$4)",[sessionHash(handle),token,seconds,userId]);
   await db.query('COMMIT');
