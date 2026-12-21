@@ -28,7 +28,9 @@ const { Client } = require('pg');
     const code = typeof err.code === 'string' && /^[A-Z0-9_]{1,16}$/.test(err.code) ? err.code : 'unknown';
     const message = String(err.message || '');
     const category = /password authentication failed/i.test(message) ? 'auth' : /tenant or user not found/i.test(message) ? 'tenant' : /circuit breaker/i.test(message) ? 'circuit' : /SASL|SCRAM/i.test(message) ? 'sasl' : /certificate|TLS|SSL/i.test(message) ? 'tls' : 'other';
-    console.log('ACCOUNT_DB_CHECK_FAILED', stage, code, category);
+    const codes = ['SELF_SIGNED_CERT_IN_CHAIN','DEPTH_ZERO_SELF_SIGNED_CERT','UNABLE_TO_VERIFY_LEAF_SIGNATURE','UNABLE_TO_GET_ISSUER_CERT_LOCALLY','CERT_HAS_EXPIRED','ERR_TLS_CERT_ALTNAME_INVALID','ECONNRESET','ETIMEDOUT'];
+    const detail = codes.includes(err.code) ? err.code : /server does not support ssl connections/i.test(message) ? 'SSL_UNSUPPORTED' : /timeout/i.test(message) ? 'TIMEOUT' : /certificate/i.test(message) ? 'CERTIFICATE_OTHER' : 'OTHER';
+    console.log('ACCOUNT_DB_CHECK_FAILED', stage, code, category, detail);
     process.exitCode = 1;
   } finally {
     if (client) await client.end().catch(() => {});
