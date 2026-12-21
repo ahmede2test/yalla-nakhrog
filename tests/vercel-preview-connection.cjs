@@ -17,7 +17,7 @@ const { Client } = require('pg');
     stage = 'port';
     if (url.port !== '6543' || url.pathname !== '/postgres') throw new Error('wrong endpoint');
     for (const key of ['sslmode', 'sslcert', 'sslkey', 'sslrootcert']) url.searchParams.delete(key);
-    client = new Client({ connectionString: url.toString(), ssl: { rejectUnauthorized: true }, connectionTimeoutMillis: 10000 });
+    client = new Client({ connectionString: url.toString(), ssl: { rejectUnauthorized: true, ca: require('../src/lib/server/supabase-ca.json').certificate }, connectionTimeoutMillis: 10000 });
     stage = 'connect';
     await client.connect();
     stage = 'query';

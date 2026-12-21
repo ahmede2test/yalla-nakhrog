@@ -1,3 +1,4 @@
+import supabaseCA from './supabase-ca.json';
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import {createHash,randomBytes} from 'node:crypto';
@@ -46,7 +47,11 @@ function getPool(){
     if(url.protocol!=='postgres:' && url.protocol!=='postgresql:')throw new Error('Invalid database protocol');
     // Do not let connection-string options override TLS verification.
     for(const key of ['sslmode','sslcert','sslkey','sslrootcert'])url.searchParams.delete(key);
-    pool=new Pool({connectionString:url.toString(),ssl:{rejectUnauthorized:true},max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:10000});
+    // Supabase's public pooler uses its own root CA. Verify both the chain and
+    // hostname; other hosts retain Node's normal CA store (including test CAs).
+    const useSupabaseCA = /^[a-z0-9-]+\.pooler\.supabase\.com$/.test(url.hostname);
+    const ssl = useSupabaseCA ? {rejectUnauthorized:true,ca:supabaseCA.certificate} : {rejectUnauthorized:true};
+    pool=new Pool({connectionString:url.toString(),ssl,max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:10000});
   }
   return pool;
 }
