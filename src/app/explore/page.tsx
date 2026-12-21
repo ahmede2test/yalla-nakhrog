@@ -1,4 +1,2 @@
-import type { Metadata } from 'next';
-import Explore from '@/components/Explore';
-export const metadata: Metadata = { title:'استكشف شبين الكوم | يلا نخرج', description:'استكشف أمثلة للمطاعم والكافيهات والخروجات في شبين الكوم.' };
-export default function ExplorePage(){return <Explore/>}
+import {redirect} from 'next/navigation';
+export default async function ExplorePage({searchParams}:{searchParams:Promise<{q?:string|string[]}>}){const {q}=await searchParams;redirect(typeof q==='string'&&q.trim()?`/catalog?${new URLSearchParams({q:q.trim().slice(0,120)}).toString()}`:'/catalog');}
