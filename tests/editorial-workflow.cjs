@@ -1,0 +1,27 @@
+// Local simulation only, not a Supabase Auth or real deployment test.
+const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const assert=require('node:assert/strict');
+(async()=>{const db=new PGlite();const editor='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002',reviewer='10000000-0000-4000-8000-000000000003';try{
+ await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
+ for(const f of ['20261221142859_closed_place_drafts.sql','20261221142907_private_draft_access.sql','20261221142926_private_review_workflow.sql','20261221145517_editorial_candidates.sql','20261221145537_editorial_workflow.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ await db.query('insert into auth.users(id) values($1),($2),($3)',[editor,other,reviewer]);await db.query('insert into app_private.editorial_editors(user_id) values($1),($2)',[editor,other]);await db.query('insert into app_private.reviewers(user_id) values($1),($2)',[editor,reviewer]);
+ async function as(user,fn){await db.exec('begin;set local role authenticated');await db.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:user,role:'authenticated'})]);try{const r=await fn();await db.exec('commit');return r}catch(e){await db.exec('rollback');throw e}}
+ await assert.rejects(as(reviewer,()=>db.query("insert into app_private.editorial_place_candidates(owner_id,name,category) values($1,'وهمي','cafe')",[reviewer])));
+ await assert.rejects(as(other,()=>db.query('insert into app_private.editorial_editors(user_id) values($1)',[other])));
+ const candidate=await as(editor,()=>db.query("insert into app_private.editorial_place_candidates(owner_id,name,category,address,source_note) values($1,'مكان وهمي','cafe','عنوان وهمي','مصدر تجريبي') returning id",[editor]));const id=candidate.rows[0].id;
+ assert.equal((await as(other,()=>db.query('select * from app_private.editorial_place_candidates'))).rows.length,0);
+ await assert.rejects(as(other,()=>db.query('insert into app_private.editorial_submissions(candidate_id,owner_id) values($1,$2)',[id,other])));
+ await assert.rejects(as(other,()=>db.query('update app_private.editorial_place_candidates set owner_id=$1 where id=$2',[other,id])));
+ const sub=await as(editor,()=>db.query('insert into app_private.editorial_submissions(candidate_id,owner_id) values($1,$2) returning *',[id,editor]));const sid=sub.rows[0].id;assert.equal(sub.rows[0].name,'مكان وهمي');
+ await assert.rejects(as(editor,()=>db.query('insert into app_private.editorial_submissions(candidate_id,owner_id) values($1,$2)',[id,editor])));
+ await as(editor,()=>db.query("update app_private.editorial_place_candidates set name='تعديل المسودة' where id=$1",[id]));assert.equal((await as(reviewer,()=>db.query('select name from app_private.editorial_submissions where id=$1',[sid]))).rows[0].name,'مكان وهمي');
+ assert.equal((await as(editor,()=>db.query("update app_private.editorial_submissions set status='approved',reviewer_id=$1 where id=$2 returning id",[editor,sid]))).rows.length,0);
+ assert.equal((await as(other,()=>db.query("update app_private.editorial_submissions set status='approved',reviewer_id=$1 where id=$2 returning id",[other,sid]))).rows.length,0);
+ await assert.rejects(as(reviewer,()=>db.query("update app_private.editorial_submissions set name='تغيير' where id=$1",[sid])));
+ assert.equal((await as(reviewer,()=>db.query("update app_private.editorial_submissions set status='approved',reviewer_id=$1,decision_note='مراجعة تجريبية' where id=$2 returning status",[reviewer,sid]))).rows[0].status,'approved');
+ assert.equal((await as(reviewer,()=>db.query("update app_private.editorial_submissions set status='rejected',reviewer_id=$1 where id=$2 returning id",[reviewer,sid]))).rows.length,0);
+ assert.equal((await db.query('select count(*)::int as n from app_private.editorial_review_events')).rows[0].n,1);
+ for(const role of ['anon','authenticated']){const p=await db.query(`select has_table_privilege('${role}','app_private.editorial_review_events','SELECT') as read,has_table_privilege('${role}','app_private.editorial_editors','INSERT') as appoint`);assert.deepEqual(p.rows[0],{read:false,appoint:false})}
+ const again=await as(editor,()=>db.query('insert into app_private.editorial_submissions(candidate_id,owner_id) values($1,$2) returning name',[id,editor]));assert.equal(again.rows[0].name,'تعديل المسودة');
+ const second=(await as(reviewer,()=>db.query("select id from app_private.editorial_submissions where status='pending'"))).rows[0].id;assert.equal((await as(reviewer,()=>db.query("update app_private.editorial_submissions set status='rejected',reviewer_id=$1 where id=$2 returning status",[reviewer,second]))).rows[0].status,'rejected');assert.equal((await db.query('select count(*)::int as n from app_private.editorial_review_events')).rows[0].n,2);
+ console.log('editorial workflow: role isolation, immutable snapshot, separate reviewer, audit and resubmission passed (local simulation; no publication)');
+ }finally{await db.close()}})().catch(e=>{console.error(e);process.exitCode=1});

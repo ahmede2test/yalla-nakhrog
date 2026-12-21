@@ -1,0 +1,4 @@
+import {json,authorizeUser} from '@/lib/server/drafts';
+import {reviewEnabled,reviewQueue} from '@/lib/server/reviews';
+export const runtime='nodejs'; export const dynamic='force-dynamic';
+export async function GET(req:Request){if(!reviewEnabled())return json({error:'الخدمة غير مفعّلة'},503);try{const user=await authorizeUser(req);if(user instanceof Response)return user;const queue=await reviewQueue(user);return queue===null?json({error:'غير مصرح'},403):json({submissions:queue})}catch{console.error('Review queue failed');return json({error:'تعذرت العملية'},503)}}
