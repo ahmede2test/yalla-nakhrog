@@ -39,3 +39,9 @@ export async function editorialDecide(user:string,id:string,decision:'approved'|
  const submission=(await db.query(`UPDATE app_private.editorial_submissions SET status=$1,reviewer_id=$2,decision_note=$3 WHERE id=$4 AND status='pending' AND owner_id<>$2 RETURNING ${submissionFields}`,[decision,user,note||null,id])).rows[0]??null;
  return {authorized:true,submission};
 })}
+
+// Publisher identity comes from the verified session, and is enforced in SQL.
+export function publicationEnabled(){return editorialEnabled() && process.env.CATALOG_MANAGE_ENABLED==='true'}
+export async function publicationQueue(user:string){return withUser(user,async db=>(await db.query('SELECT * FROM app_private.publication_queue()')).rows)}
+export async function publishSubmission(user:string,id:string){return withUser(user,async db=>(await db.query('SELECT app_private.publish_approved_submission($1) AS id',[id])).rows[0].id)}
+export async function setPublicationVisibility(user:string,id:string,visible:boolean){return withUser(user,async db=>(await db.query('SELECT app_private.set_catalog_visibility($1,$2) AS updated',[id,visible])).rows[0]?.updated===true)}

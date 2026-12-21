@@ -76,6 +76,12 @@ export async function consumeStagingSigninQuota():Promise<boolean>{
   const result=await getPool().query('SELECT app_private.consume_staging_signin_quota() AS allowed');
   return result.rows[0]?.allowed===true;
 }
+// Read-only public catalog transaction, never privileged queries from caller input.
+export async function withPublicCatalog<T>(operation:(db:PoolClient)=>Promise<T>):Promise<T>{
+ const db=await getPool().connect();let discard=false;
+ try{await db.query('BEGIN READ ONLY');await db.query('SET LOCAL ROLE anon');const result=await operation(db);await db.query('COMMIT');return result}
+ catch(error){try{await db.query('ROLLBACK')}catch{discard=true}throw error}finally{db.release(discard)}
+}
 export async function withUser<T>(userId:string, operation:(db:PoolClient)=>Promise<T>):Promise<T>{
   const db=await getPool().connect();
   let discard=false;

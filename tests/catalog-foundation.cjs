@@ -1,0 +1,31 @@
+// Local isolated simulation. Never deploy this test data.
+const {PGlite}=require('@electric-sql/pglite');const fs=require('fs');const assert=require('node:assert/strict');
+(async()=>{const db=new PGlite();try{await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
+ for(const f of ['20261221142859_closed_place_drafts.sql','20261221142907_private_draft_access.sql','20261221142926_private_review_workflow.sql','20261221145517_editorial_candidates.sql','20261221145537_editorial_workflow.sql','20261221153414_public_catalog_foundation.sql','20261221154421_catalog_search.sql','20261221154648_catalog_detail.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ const editor='10000000-0000-4000-8000-000000000001',reviewer='10000000-0000-4000-8000-000000000002';await db.query('insert into auth.users(id) values($1),($2)',[editor,reviewer]);await db.query('insert into app_private.editorial_editors(user_id) values($1)',[editor]);await db.query('insert into app_private.reviewers(user_id) values($1)',[reviewer]);
+ async function as(role,user,fn){await db.exec('begin');await db.exec(`set local role ${role}`);if(user)await db.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:user,role})]);try{const r=await fn();await db.exec('commit');return r}catch(e){await db.exec('rollback');throw e}}
+ const c=(await as('authenticated',editor,()=>db.query("insert into app_private.editorial_place_candidates(owner_id,name,category,address,description,source_note) values($1,'مكان وهمي','cafe','عنوان وهمي','وصف وهمي','ملاحظة سرية وهمية') returning id",[editor]))).rows[0];
+ const s=(await as('authenticated',editor,()=>db.query('insert into app_private.editorial_submissions(owner_id,candidate_id) values($1,$2) returning id',[editor,c.id]))).rows[0];
+ await assert.rejects(db.query('insert into app_private.catalog_places(submission_id,published_by) values($1,$2)',[s.id,reviewer]));
+ await assert.rejects(as('anon',null,()=>db.query('select * from app_private.catalog_places')));
+ await assert.rejects(as('authenticated',editor,()=>db.query('insert into app_private.catalog_places(submission_id,published_by) values($1,$2)',[s.id,editor])));
+ assert.equal((await as('anon',null,()=>db.query('select * from app_catalog.visible_places()'))).rows.length,0);
+ await as('authenticated',reviewer,()=>db.query("update app_private.editorial_submissions set status='approved',reviewer_id=$1 where id=$2",[reviewer,s.id]));
+ await assert.rejects(db.query('insert into app_private.catalog_places(submission_id,published_by) values($1,$2)',[s.id,editor]));
+ const published=(await db.query("insert into app_private.catalog_places(submission_id,published_by,name,category,address,description,visible) values($1,$2,'كاذب','restaurant','كاذب','كاذب',false) returning id",[s.id,reviewer])).rows[0];
+ const rows=(await as('anon',null,()=>db.query('select * from app_catalog.visible_places()'))).rows;assert.equal(rows.length,1);assert.equal(rows[0].name,'مكان وهمي');assert(!Object.hasOwn(rows[0],'source_note'));assert(!Object.hasOwn(rows[0],'submission_id'));
+ const detail=(await as('anon',null,()=>db.query('select * from app_catalog.place_detail($1)',[published.id]))).rows;assert.equal(detail.length,1);assert.equal(detail[0].name,'مكان وهمي');assert.deepEqual(Object.keys(detail[0]).sort(),['id','name','category','address','description','published_at'].sort());
+ assert.equal((await as('anon',null,()=>db.query('select * from app_catalog.place_detail($1)',[editor]))).rows.length,0);
+ assert.equal((await as('anon',null,()=>db.query("select * from app_catalog.search_places('وهمي','cafe',0)"))).rows.length,1);
+ assert.equal((await as('anon',null,()=>db.query("select * from app_catalog.search_places('وهمي','restaurant',0)"))).rows.length,0);
+ assert.equal((await as('anon',null,()=>db.query("select * from app_catalog.search_places('%','',0)"))).rows.length,0);
+ assert.equal((await as('anon',null,()=>db.query("select * from app_catalog.search_places('','',1)"))).rows.length,0);
+ await assert.rejects(db.query('insert into app_private.catalog_places(submission_id,published_by) values($1,$2)',[s.id,reviewer]));
+ await assert.rejects(db.query("update app_private.catalog_places set name='اسم معدل' where id=$1",[published.id]));
+ await assert.rejects(as('authenticated',editor,()=>db.query('select * from app_private.catalog_events')));
+ await db.query('update app_private.catalog_places set visible=false where id=$1',[published.id]);assert.equal((await as('anon',null,()=>db.query('select * from app_catalog.place_detail($1)',[published.id]))).rows.length,0);assert.equal((await as('anon',null,()=>db.query("select * from app_catalog.search_places('','',0)"))).rows.length,0);assert.equal((await as('anon',null,()=>db.query('select * from app_catalog.visible_places()'))).rows.length,0);
+ await db.query('update app_private.catalog_places set visible=true where id=$1',[published.id]);assert.equal((await as('anon',null,()=>db.query('select * from app_catalog.place_detail($1)',[published.id]))).rows.length,1);
+ const events=(await db.query('select event from app_private.catalog_events where catalog_id=$1 order by created_at,id',[published.id])).rows.map(r=>r.event).sort();assert.deepEqual(events,['hidden','published','restored']);
+ await assert.rejects(db.query('delete from app_private.catalog_places where id=$1',[published.id]));
+ console.log('catalog: reviewed snapshots only, separate publisher, restricted writes, public fields, visibility and audit passed (local simulation)');
+ }finally{await db.close()}})().catch(e=>{console.error(e);process.exitCode=1});
