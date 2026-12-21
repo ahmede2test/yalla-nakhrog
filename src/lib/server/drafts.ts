@@ -15,7 +15,8 @@ export const stageCookieName='__Host-yn-stage';
 export function stageOrigin():string|null{
   try{const raw=process.env.STAGING_AUTH_ORIGIN;if(!raw)return null;const u=new URL(raw);return u.protocol==='https:' && raw===u.origin ? u.origin : null}catch{return null}
 }
-export function stageAuthEnabled(){return enabled() && process.env.REVIEW_API_ENABLED==='true' && process.env.STAGING_AUTH_ENABLED==='true' && !!stageOrigin()}
+// Auth can be trialled without exposing draft or review APIs. Still staging-only.
+export function stageAuthEnabled(){return process.env.STAGING_AUTH_ENABLED==='true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL && !!stageOrigin()}
 export function registrationEnabled(){return process.env.ACCOUNT_SIGNUP_ENABLED==='true' && stageAuthEnabled()}
 export function allowedStageOrigin(req:Request){return !!stageOrigin() && req.headers.get('origin')===stageOrigin()}
 function cookieSession(req:Request):string|null{
