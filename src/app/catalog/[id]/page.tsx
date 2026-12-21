@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {ArrowRight, MapPin, ShieldCheck} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
+import {FavoriteButton} from '@/components/CatalogFavorites';
 import {catalogDetail,catalogEnabled} from '@/lib/server/catalog';
 import {z} from 'zod';
 
@@ -19,5 +20,5 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  let place:Place|null;
  try{place=await catalogDetail(id.data) as Place|null}catch{console.error('Catalog detail unavailable');return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>التفاصيل غير متاحة حاليًا</h1><p>جرّب تاني في وقت لاحق.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>}
  if(!place)notFound();
- return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link><article className="catalog-detail"><div className="catalog-detail-head"><span className="catalog-kicker"><ShieldCheck size={17}/> مكان تمت مراجعته</span><p className="catalog-detail-category">{categories[place.category]}</p><h1>{place.name}</h1><p className="catalog-detail-address"><MapPin size={18}/>{place.address||'العنوان غير متاح حاليًا'}</p></div><section className="catalog-detail-about"><h2>عن المكان</h2><p>{place.description||'الوصف غير متاح حاليًا.'}</p></section><p className="catalog-detail-note">المعلومات المعروضة هي البيانات التي راجعها الفريق ونشرها. تفاصيل زي المواعيد ووسائل التواصل هتظهر لما تتوفر ونتحقق منها.</p></article></div></main></>;
+ return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link><article className="catalog-detail"><div className="catalog-detail-head"><span className="catalog-kicker"><ShieldCheck size={17}/> مكان تمت مراجعته</span><p className="catalog-detail-category">{categories[place.category]}</p><h1>{place.name}</h1><p className="catalog-detail-address"><MapPin size={18}/>{place.address||'العنوان غير متاح حاليًا'}</p><FavoriteButton id={place.id}/></div><section className="catalog-detail-about"><h2>عن المكان</h2><p>{place.description||'الوصف غير متاح حاليًا.'}</p></section><p className="catalog-detail-note">المعلومات المعروضة هي البيانات التي راجعها الفريق ونشرها. تفاصيل زي المواعيد ووسائل التواصل هتظهر لما تتوفر ونتحقق منها.</p></article></div></main></>;
 }
