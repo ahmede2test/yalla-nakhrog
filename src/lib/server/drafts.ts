@@ -18,7 +18,7 @@ export function stageOrigin():string|null{
 }
 // Auth can be trialled without exposing draft or review APIs. Still staging-only.
 export function stageAuthEnabled(){return process.env.STAGING_AUTH_ENABLED==='true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL && !!stageOrigin()}
-export function registrationEnabled(){return process.env.ACCOUNT_SIGNUP_ENABLED==='true' && stageAuthEnabled()}
+export function registrationEnabled(){return process.env.ACCOUNT_SIGNUP_ENABLED==='true' && process.env.SUPABASE_CAPTCHA_ENFORCED==='true' && !!process.env.TURNSTILE_SITE_KEY && stageAuthEnabled()}
 export function allowedStageOrigin(req:Request){return !!stageOrigin() && req.headers.get('origin')===stageOrigin()}
 function cookieSession(req:Request):string|null{
   if(!stageAuthEnabled())return null;
