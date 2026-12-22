@@ -4,7 +4,7 @@ import {extrasEnabled} from './draft-extras';
 import {enabled,withUser} from './drafts';
 export function reviewEnabled(){return enabled() && process.env.REVIEW_API_ENABLED === 'true'}
 export const submissionInput=z.object({draftId:z.string().uuid()}).strict();
-export const decisionInput=z.object({decision:z.enum(['approved','rejected']),note:z.string().trim().max(1000).optional()}).strict();
+export const decisionInput=z.object({decision:z.enum(['approved','rejected']),note:z.string().trim().max(1000).optional()}).strict().refine(data=>data.decision!=='rejected'||!!data.note,{message:'سبب الرفض مطلوب'});
 const fields='id, draft_id, name, category, description, address, hours, latitude, longitude, status, decision_note, submitted_at, reviewed_at';
 export async function ownSubmissions(userId:string){return withUser(userId,async db=>(await db.query(`SELECT ${fields} FROM app_private.place_submissions WHERE owner_id=$1 ORDER BY submitted_at DESC LIMIT 50`,[userId])).rows)}
 export async function submitDraft(userId:string,draftId:string){return withUser(userId,async db=>(await db.query(`INSERT INTO app_private.place_submissions(owner_id,draft_id) VALUES($1,$2) RETURNING ${fields}`,[userId,draftId])).rows[0])}

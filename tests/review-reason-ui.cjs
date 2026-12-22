@@ -1,0 +1,9 @@
+// Local browser test using mocked HTTP; not evidence of live authentication or MFA.
+const {chromium}=require('playwright-core');const assert=require('node:assert/strict');const fs=require('node:fs');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox']});try{for(const width of [320,390,768,1440]){
+ const p=await b.newPage({viewport:{width,height:900}});let attempts=0;
+ await p.route('**/api/staging/session',r=>r.fulfill({json:{authenticated:true}}));
+ await p.route('**/api/review',r=>r.fulfill({json:{submissions:[{id:'10000000-0000-4000-8000-000000000001',name:'مكان اختبار للمراجعة',category:'cafe',description:'وصف توضيحي',address:'عنوان اختباري',hours:'',latitude:null,longitude:null,submitted_at:'2026-01-01T00:00:00Z'}]}}));
+ await p.route('**/api/review/*',r=>{attempts++;return r.fulfill({json:{submission:{status:'rejected'}}})});
+ await p.goto('http://127.0.0.1:3021/review-test');await p.getByRole('heading',{name:'مكان اختبار للمراجعة'}).waitFor();await p.getByRole('button',{name:'رفض تجريبي'}).click();await p.getByText('اكتب سبب الرفض قبل حفظ القرار.').waitFor();assert.equal(attempts,0);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);const dir=`docs/visual-checks/review-reason/${width}`;fs.mkdirSync(dir,{recursive:true});await p.screenshot({path:`${dir}/reason-local-mock.jpg`,fullPage:true});await p.getByLabel('الملاحظة (مطلوبة عند الرفض)').fill('البيانات ناقصة');p.once('dialog',d=>d.accept());await p.getByRole('button',{name:'رفض تجريبي'}).click();await p.getByText('اتسجل القرار التجريبي. المكان لم يُنشر.').waitFor();assert.equal(attempts,1);await p.close();console.log(`Review reason UI mock ${width} passed`);
+ }}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
