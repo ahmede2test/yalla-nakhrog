@@ -63,3 +63,10 @@ The prior reviewed-catalog preview deployment `dpl_HkyMLtJQ9owmMcGbDQW8UFhLXm3Y`
 | Public launch | No real customer data changed or deleted | Signup abuse protection, email, photo moderation, backup/restore and security review remain unfinished |
 
 The saved-place endpoint has a bounded browser-side worker pool, not an independently enforced network abuse limit. Do not enable publicly without abuse controls and review.
+
+## Draft quota: local PostgreSQL concurrency
+The existing local-only draft quota prototype now takes an `ACCESS EXCLUSIVE` lock on `place_drafts` before reconciling counts and installing triggers, preventing an in-flight draft insert from being missed during that transaction. This lock blocks reads and writes to that table while held; a reviewed lock timeout, maintenance/rollout plan, ownership and actual migration history are needed before any deployment. The shared Supabase project was not modified.
+
+`tests/draft-quota-postgres.cjs` creates a disposable local PostgreSQL cluster over a private Unix socket and refuses database URLs. With PostgreSQL 16.9, the test verified an in-flight writer is awaited and included in reconciliation, and in two races of 20 simultaneous requests with one slot remaining, exactly one insert succeeded; counters, rollback and separate-owner behavior matched the fixture. The earlier PGlite tests also pass. These are isolated fixture tests, not live Supabase or real Auth/PostgREST integration tests, not exhaustive concurrency/security proof, and not a public signup rate limit. The prototype has **not** been applied remotely; signup stays disabled.
+
+To repeat locally, provide `PG_NATIVE_DIR` pointing to an already installed compatible PostgreSQL native directory with its shared-library links in place, then run `node tests/draft-quota-postgres.cjs`. The test creates and removes only its own temporary cluster; it never accepts a connection string.

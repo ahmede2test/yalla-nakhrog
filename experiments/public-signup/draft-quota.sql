@@ -8,6 +8,9 @@ create table app_private.owner_draft_quota (
 alter table app_private.owner_draft_quota enable row level security;
 alter table app_private.owner_draft_quota force row level security;
 revoke all on app_private.owner_draft_quota from public,anon,authenticated;
+-- Block concurrent draft writes until reconciliation and trigger installation commit.
+-- Production rollout still needs a lock-timeout and an operational plan.
+lock table app_private.place_drafts in access exclusive mode;
 -- Reconcile existing records at migration time; existing owners are not deleted.
 insert into app_private.owner_draft_quota(owner_id,draft_count)
  select owner_id,count(*)::integer from app_private.place_drafts group by owner_id;
