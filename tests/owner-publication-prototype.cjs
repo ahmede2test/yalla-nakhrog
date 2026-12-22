@@ -1,9 +1,10 @@
 // Local prototype only: no network, no real users, no deployment.
 const {PGlite}=require('@electric-sql/pglite');const fs=require('fs');const assert=require('node:assert/strict');
 (async()=>{const db=new PGlite();try{
- await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
+ await db.exec(`create role anon;create role authenticated;create role yn_account_staging noinherit;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
  for(const f of ['20261221142859_closed_place_drafts.sql','20261221142907_private_draft_access.sql','20261221142926_private_review_workflow.sql','20261221145517_editorial_candidates.sql','20261221145537_editorial_workflow.sql','20261221153414_public_catalog_foundation.sql','20261222112351_test_draft_address_hours_coordinates.sql','20261222120735_test_rejection_reason.sql']) await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
- await db.exec(fs.readFileSync('experiments/owner-publication/owner-publication.sql','utf8'));
+ await db.exec(fs.readFileSync('experiments/owner-publication/owner-publication.sql','utf8'));await db.exec(fs.readFileSync('supabase/migrations/20261222125753_restricted_owner_catalog_reader.sql','utf8'));
+ assert.equal((await db.query("select has_table_privilege('yn_account_staging','app_private.owner_catalog_places','select') as allowed")).rows[0].allowed,false);
  const owner='10000000-0000-4000-8000-000000000001',reviewer='10000000-0000-4000-8000-000000000002',other='10000000-0000-4000-8000-000000000003';
  await db.query('insert into auth.users(id) values($1),($2),($3)',[owner,reviewer,other]);await db.query('insert into app_private.reviewers(user_id) values($1)',[reviewer]);
  async function as(role,user,fn){await db.exec('begin');await db.exec(`set local role ${role}`);if(user)await db.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:user,role})]);try{const result=await fn();await db.exec('commit');return result}catch(e){await db.exec('rollback');throw e}}
@@ -18,6 +19,7 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('fs');const asse
  const second=(await submit()).rows[0].id;await as('authenticated',reviewer,()=>db.query("update app_private.place_submissions set status='approved',reviewer_id=$1 where id=$2",[reviewer,second]));let rows=(await view()).rows;assert.equal(rows.length,1);assert.equal(rows[0].name,'مكان تجريبي');assert.deepEqual(Object.keys(rows[0]).sort(),['id','name','category','address','description','published_at'].sort());
  await assert.rejects(as('authenticated',owner,()=>db.query('select * from app_private.owner_catalog_places')));await assert.rejects(as('authenticated',reviewer,()=>db.query('update app_private.owner_catalog_places set visible=false')));
  await as('authenticated',owner,()=>db.query("update app_private.place_drafts set name='مكان معدل' where id=$1",[draft]));const third=(await submit()).rows[0].id;assert.equal((await view()).rows[0].name,'مكان تجريبي');await as('authenticated',reviewer,()=>db.query("update app_private.place_submissions set status='approved',reviewer_id=$1 where id=$2",[reviewer,third]));rows=(await view()).rows;assert.equal(rows.length,1);assert.equal(rows[0].name,'مكان معدل');
+ const limitedRows=await as('yn_account_staging',null,()=>db.query('select * from app_catalog.prototype_owner_places()'));assert.equal(limitedRows.rows.length,1);
  const publishedId=rows[0].id;
  const own=await as('authenticated',owner,()=>db.query('select * from app_private.prototype_own_publications()'));
  assert.equal(own.rows.filter(r=>r.visible).length,1);
@@ -33,7 +35,7 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('fs');const asse
  assert.equal((await view()).rows.length,1);
  await assert.rejects(as('anon',null,()=>db.query('select app_private.prototype_owner_unpublish($1)',[publishedId])));
  assert.equal((await as('authenticated',owner,()=>db.query('select app_private.prototype_owner_unpublish($1) as changed',[publishedId]))).rows[0].changed,true);
- assert.equal((await view()).rows.length,0);assert.equal((await detail()).rows.length,0);assert.equal((await search('معدل','')).rows.length,0);
+ assert.equal((await view()).rows.length,0);assert.equal((await as('yn_account_staging',null,()=>db.query('select * from app_catalog.prototype_owner_places()'))).rows.length,0);assert.equal((await detail()).rows.length,0);assert.equal((await search('معدل','')).rows.length,0);
  assert.equal((await as('authenticated',owner,()=>db.query('select app_private.prototype_owner_unpublish($1) as changed',[publishedId]))).rows[0].changed,false);
  const fourth=(await submit()).rows[0].id;
  assert.equal((await view()).rows.length,0);
