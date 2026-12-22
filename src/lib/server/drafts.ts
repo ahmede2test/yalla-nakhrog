@@ -91,6 +91,11 @@ export async function consumeStagingSigninQuota():Promise<boolean>{
   const result=await getPool().query('SELECT app_private.consume_staging_signin_quota() AS allowed');
   return result.rows[0]?.allowed===true;
 }
+// Isolated preview role can execute only the explicitly granted demo reader.
+export async function readTestDemoRows(){
+ if(process.env.DEMO_DATABASE_ENABLED!=='true'||!process.env.DATABASE_URL)throw new Error('Demo database unavailable');
+ return (await getPool().query('select details from app_catalog.test_demo_places()')).rows;
+}
 // Read-only public catalog transaction, never privileged queries from caller input.
 export async function withPublicCatalog<T>(operation:(db:PoolClient)=>Promise<T>):Promise<T>{
  const db=await getPool().connect();let discard=false;

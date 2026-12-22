@@ -1,4 +1,5 @@
 import {notFound} from 'next/navigation';
 import PlaceDetail from '@/components/PlaceDetail';
-import {demoData} from '@/lib/demo';
-export default async function Page({params}:{params:Promise<{id:string}>}){const {id}=await params;const place=demoData.get(Number(id));if(!place)notFound();return <PlaceDetail place={place}/>}
+import {demoPlaces} from '@/lib/server/demo-store';
+export const dynamic='force-dynamic';
+export default async function Page({params}:{params:Promise<{id:string}>}){const {id}=await params;const place=(await demoPlaces()).find(p=>String(p.id)===id);if(!place)notFound();return <PlaceDetail place={place}/>}

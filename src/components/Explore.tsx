@@ -10,15 +10,14 @@ import dynamic from 'next/dynamic';
 import { ArrowRight, Coffee, Gamepad2, Heart, Map as MapIcon, MapPin, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
 import Link from 'next/link';
 
-import { demoData, type DemoPlace } from '@/lib/demo';
-const places=demoData.list();
+import type { DemoPlace } from '@/lib/demo';
 import { categoryIcon } from '@/lib/categories';
 import { mapAvailable } from '@/lib/map';
 const cats=['الكل','مطاعم وكافيهات','مطاعم','كافيهات','ترفيه','عروض'];
 const normalize=(value:string)=>value.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
 const MapView=dynamic(()=>import('./ExploreMap'),{ssr:false,loading:()=> <div className="map-loading">جاري تجهيز الخريطة…</div>});
 type Bounds = {north:number;south:number;east:number;west:number};
-export default function Explore() {
+export default function Explore({places}:{places:DemoPlace[]}) {
  const [query,setQuery]=useState(''); const [category,setCategory]=useState('الكل'); const [subtype,setSubtype]=useState('الكل');
  const [address,setAddress]=useState(''); const [area,setArea]=useState('الكل'); const [sort,setSort]=useState('default');
  const exploreTabs=useScrollableTabs(category);
@@ -32,7 +31,7 @@ export default function Explore() {
    const categoryMatch=category==='الكل'||category==='عروض'&&p.id%2===1||p.category===category||(category==='مطاعم وكافيهات'&&(p.category==='مطاعم'||p.category==='كافيهات'));
    const mapMatch=!mapSearch||!bounds||(p.lat<=bounds.north&&p.lat>=bounds.south&&p.lng<=bounds.east&&p.lng>=bounds.west);
    return categoryMatch && (subtype==='الكل'||p.subtype===subtype) && (area==='الكل'||p.area===area) && normalize(`${p.name} ${p.english} ${p.category} ${p.subtype} ${p.description}`).includes(normalize(query)) && normalize(p.address).includes(normalize(address)) && mapMatch;
- }).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ar'):sort==='rating'?b.rating-a.rating:a.id-b.id),[query,category,subtype,area,address,sort,mapSearch,bounds]);
+ }).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ar'):sort==='rating'?b.rating-a.rating:a.id-b.id),[query,category,subtype,area,address,sort,mapSearch,bounds,places]);
  const reset=()=>{setQuery('');setCategory('الكل');setSubtype('الكل');setArea('الكل');setAddress('');setSort('default');setMapSearch(false)};
  return <main className="explore-page" dir="rtl">
   <SiteHeader/>
