@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="demo-shell" aria-label="جاري التحميل" aria-busy="true"><div className="demo-wide"><div className="demo-skeleton skeleton-heading"/><div className="demo-cards">{[1,2,3].map(i=><div className="demo-skeleton skeleton-card" key={i}/>)}</div></div></main>}

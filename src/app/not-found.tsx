@@ -1,0 +1,2 @@
+import Link from 'next/link';import SiteHeader from '@/components/SiteHeader';
+export default function NotFound(){return <><SiteHeader/><main className="demo-shell"><div className="demo-empty"><span className="demo-eyebrow">٤٠٤</span><h1>الصفحة دي مش هنا.</h1><p>يمكن الطريق لف بينا شوية. تعال نرجع للخروجات.</p><Link className="demo-primary" href="/explore">استكشف الأماكن التجريبية</Link></div></main></>}

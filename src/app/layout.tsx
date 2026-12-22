@@ -4,6 +4,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import './globals.css';
 import PwaInstall from '@/components/PwaInstall';
+import MobileNav from '@/components/MobileNav';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8b3034' };
 export const metadata: Metadata = {
@@ -17,5 +18,5 @@ export const metadata: Metadata = {
   icons: { apple: '/pwa/icon-180.png' },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body>{children}<PwaInstall/></body></html>;
+  return <html lang="ar" dir="rtl"><body>{children}<PwaInstall/><MobileNav/></body></html>;
 }

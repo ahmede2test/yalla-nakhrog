@@ -16,7 +16,9 @@
     "test:backend-e2e": "node tests/backend-e2e.cjs",
     "test:request-limits": "node tests/request-limits.cjs",
     "test:place-image": "node tests/place-image.cjs",
-    "test:header-add": "node tests/header-add-responsive.cjs"
+    "test:header-add": "node tests/header-add-responsive.cjs",
+    "test:draft-extras": "node tests/draft-extras.cjs",
+    "test:demo-ui": "node tests/demo-ui.cjs"
   },
   "dependencies": {
     "@fontsource/cairo": "^5.3.1",
