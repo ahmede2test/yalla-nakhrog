@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic';
 import { ArrowRight, Coffee, Gamepad2, Heart, Map as MapIcon, MapPin, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
 import Link from 'next/link';
 
+import type { PublicPlace } from '@/lib/server/catalog-adapter';
 import type { DemoPlace } from '@/lib/demo';
 import { categoryIcon } from '@/lib/categories';
 import { mapAvailable } from '@/lib/map';
@@ -17,7 +18,7 @@ const cats=['الكل','مطاعم وكافيهات','مطاعم','كافيها�
 const normalize=(value:string)=>value.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
 const MapView=dynamic(()=>import('./ExploreMap'),{ssr:false,loading:()=> <div className="map-loading">جاري تجهيز الخريطة…</div>});
 type Bounds = {north:number;south:number;east:number;west:number};
-export default function Explore({places}:{places:DemoPlace[]}) {
+export default function Explore({places,ownerPlaces=[]}:{places:DemoPlace[];ownerPlaces?:PublicPlace[]}) {
  const [query,setQuery]=useState(''); const [category,setCategory]=useState('الكل'); const [subtype,setSubtype]=useState('الكل');
  const [address,setAddress]=useState(''); const [area,setArea]=useState('الكل'); const [sort,setSort]=useState('default');
  const exploreTabs=useScrollableTabs(category);
@@ -36,6 +37,7 @@ export default function Explore({places}:{places:DemoPlace[]}) {
  return <main className="explore-page" dir="rtl">
   <SiteHeader/>
   <div className="explore-content"><div className="explore-intro"><div><div className="kicker"><span/> خروجات على مزاجك</div><h1>اكتشف <em>شبين الكوم</em></h1><p>دور على خروجة تناسبك، وسيب الباقي علينا.</p></div><span className="explore-demo"><span/> بيانات تجريبية</span></div>
+  {ownerPlaces.length>0&&<section className="owner-workspace-card" aria-label="أماكن وافق عليها المراجع"><h2>أماكن وافق عليها المراجع</h2>{ownerPlaces.map(p=><article key={p.id}><h3><Link href={`/owner-place/${p.id}`}>{p.name}</Link></h3>{p.address&&<p>{p.address}</p>}{p.description&&<p>{p.description}</p>}</article>)}</section>}
   <div className="explore-banner">الأماكن والعناوين والدبابيس أمثلة خيالية للتجربة فقط، وليست مواقع حقيقية أو موثقة.</div>
   <div className={'scrollable-tabs '+(exploreTabs.hint?'has-overflow hint-'+exploreTabs.hint:'')}><div className="explore-tabs" ref={exploreTabs.ref} role="group" aria-label="الأقسام">{cats.map(c=><button aria-pressed={category===c} className={category===c?'active':''} onClick={()=>{setCategory(c);setSubtype('الكل')}} key={c}>{c==='مطاعم'?<UtensilsCrossed size={17}/>:c==='كافيهات'?<Coffee size={17}/>:c==='ترفيه'?<Gamepad2 size={17}/>:null}{c}<small>{c==='الكل'?places.length:places.filter(p=>(c==='عروض'&&p.id%2===1)||p.category===c||(c==='مطاعم وكافيهات'&&(p.category==='مطاعم'||p.category==='كافيهات'))).length}</small></button>)}</div></div>
   <div className="explore-mobile-actions"><button onClick={()=>setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17}/> الفلاتر</button><button onClick={()=>setMobileMap(!mobileMap)}><MapIcon size={17}/>{mobileMap?'عرض القائمة':'عرض الخريطة'}</button></div>

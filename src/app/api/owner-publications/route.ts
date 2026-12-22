@@ -1,0 +1,7 @@
+import {authorizeUser,json} from '@/lib/server/drafts';
+import {ownerPublicationEnabled,ownPublications} from '@/lib/server/owner-publication';
+export const runtime='nodejs';export const dynamic='force-dynamic';
+export async function GET(req:Request){
+ if(!ownerPublicationEnabled())return json({error:'الخدمة غير مفعّلة'},503);
+ try{const user=await authorizeUser(req);if(user instanceof Response)return user;return json({publications:await ownPublications(user)})}catch{console.error('Owner publication list failed');return json({error:'تعذرت العملية'},503)}
+}
