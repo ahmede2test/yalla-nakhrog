@@ -14,6 +14,7 @@ import type { PublicPlace } from '@/lib/server/catalog-adapter';
 import type { DemoPlace } from '@/lib/demo';
 import { categoryIcon } from '@/lib/categories';
 import { mapAvailable } from '@/lib/map';
+import {filterPublicPlaces} from '@/lib/public-place-filter';
 const cats=['الكل','مطاعم وكافيهات','مطاعم','كافيهات','ترفيه','عروض'];
 const normalize=(value:string)=>value.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
 const MapView=dynamic(()=>import('./ExploreMap'),{ssr:false,loading:()=> <div className="map-loading">جاري تجهيز الخريطة…</div>});
@@ -33,11 +34,12 @@ export default function Explore({places,ownerPlaces=[]}:{places:DemoPlace[];owne
    const mapMatch=!mapSearch||!bounds||(p.lat<=bounds.north&&p.lat>=bounds.south&&p.lng<=bounds.east&&p.lng>=bounds.west);
    return categoryMatch && (subtype==='الكل'||p.subtype===subtype) && (area==='الكل'||p.area===area) && normalize(`${p.name} ${p.english} ${p.category} ${p.subtype} ${p.description}`).includes(normalize(query)) && normalize(p.address).includes(normalize(address)) && mapMatch;
  }).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ar'):sort==='rating'?b.rating-a.rating:a.id-b.id),[query,category,subtype,area,address,sort,mapSearch,bounds,places]);
+ const ownerResults=useMemo(()=>subtype!=='الكل'||area!=='الكل'||mapSearch||sort==='rating'?[]:filterPublicPlaces(ownerPlaces,query,category,address).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ar'):0),[ownerPlaces,query,category,address,subtype,area,mapSearch,sort]);
  const reset=()=>{setQuery('');setCategory('الكل');setSubtype('الكل');setArea('الكل');setAddress('');setSort('default');setMapSearch(false)};
  return <main className="explore-page" dir="rtl">
   <SiteHeader/>
   <div className="explore-content"><div className="explore-intro"><div><div className="kicker"><span/> خروجات على مزاجك</div><h1>اكتشف <em>شبين الكوم</em></h1><p>دور على خروجة تناسبك، وسيب الباقي علينا.</p></div><span className="explore-demo"><span/> بيانات تجريبية</span></div>
-  {ownerPlaces.length>0&&<section className="owner-workspace-card" aria-label="أماكن وافق عليها المراجع"><h2>أماكن وافق عليها المراجع</h2>{ownerPlaces.map(p=><article key={p.id}><h3><Link href={`/owner-place/${p.id}`}>{p.name}</Link></h3>{p.address&&<p>{p.address}</p>}{p.description&&<p>{p.description}</p>}</article>)}</section>}
+  {ownerPlaces.length>0&&<section className="owner-workspace-card" aria-label="أماكن وافق عليها المراجع"><h2>أماكن وافق عليها المراجع</h2>{ownerResults.length===0&&<p>لا توجد أماكن منشورة مطابقة للفلاتر الحالية.</p>}{ownerResults.map(p=><article key={p.id}><h3><Link href={`/owner-place/${p.id}`}>{p.name}</Link></h3>{p.address&&<p>{p.address}</p>}{p.description&&<p>{p.description}</p>}</article>)}</section>}
   <div className="explore-banner">الأماكن والعناوين والدبابيس أمثلة خيالية للتجربة فقط، وليست مواقع حقيقية أو موثقة.</div>
   <div className={'scrollable-tabs '+(exploreTabs.hint?'has-overflow hint-'+exploreTabs.hint:'')}><div className="explore-tabs" ref={exploreTabs.ref} role="group" aria-label="الأقسام">{cats.map(c=><button aria-pressed={category===c} className={category===c?'active':''} onClick={()=>{setCategory(c);setSubtype('الكل')}} key={c}>{c==='مطاعم'?<UtensilsCrossed size={17}/>:c==='كافيهات'?<Coffee size={17}/>:c==='ترفيه'?<Gamepad2 size={17}/>:null}{c}<small>{c==='الكل'?places.length:places.filter(p=>(c==='عروض'&&p.id%2===1)||p.category===c||(c==='مطاعم وكافيهات'&&(p.category==='مطاعم'||p.category==='كافيهات'))).length}</small></button>)}</div></div>
   <div className="explore-mobile-actions"><button onClick={()=>setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17}/> الفلاتر</button><button onClick={()=>setMobileMap(!mobileMap)}><MapIcon size={17}/>{mobileMap?'عرض القائمة':'عرض الخريطة'}</button></div>
