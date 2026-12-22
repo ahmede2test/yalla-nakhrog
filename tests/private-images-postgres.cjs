@@ -43,6 +43,40 @@ const {Client}=require('pg'),assert=require('node:assert/strict'),fs=require('no
   assert.equal((await db.query('select count(*)::int n from app_private.submission_images where submission_id=$1',[before])).rows[0].n,0);
   assert.equal((await db.query('select count(*)::int n from app_private.draft_images where draft_id=$1',[draft3])).rows[0].n,1);
   await assert.rejects(as(db,owner,'insert into app_private.submission_images(submission_id,image_data) values($1,$2)',[before,bytes]),e=>e.code==='42501');
-  console.log('Local PostgreSQL: concurrent image limit, cross-owner denial, and both submission/image lock orders passed. Simulated claims only; no live service tested.');
+  // LOCAL-ONLY experiment: no decision path can make an image public.
+  await db.query(fs.readFileSync('experiments/image-moderation/private-decisions.sql','utf8'));
+  const reviewer2='10000000-0000-4000-8000-000000000003',outsider='10000000-0000-4000-8000-000000000004';
+  await db.query('insert into auth.users values($1),($2)',[reviewer2,outsider]);
+  await db.query('insert into app_private.reviewers(user_id) values($1),($2),($3)',[owner,other,reviewer2]);
+  const image=(await db.query('select id from app_private.submission_images where submission_id=$1',[id])).rows[0].id;
+  await assert.rejects(as(db,outsider,'select * from public.journey_review_image_list($1)',[id]),e=>e.code==='42501');
+  assert.equal((await as(db,owner,'select * from public.journey_review_image_list($1)',[id])).length,0);
+  assert.equal((await as(db,owner,'select public.journey_review_image_decide($1,$2,$3,$4) as ok',[id,image,'approved','']))[0].ok,false);
+  const list=await as(db,other,'select * from public.journey_review_image_list($1)',[id]);assert.equal(list.length,1);assert.equal(list[0].decision,null);
+  await assert.rejects(as(db,other,'select public.journey_review_image_decide($1,$2,$3,$4)',[id,image,'rejected','  ']),e=>e.code==='22023');
+  await assert.rejects(as(db,other,'select * from app_private.submission_image_decisions'),e=>e.code==='42501');
+  await assert.rejects(as(db,other,'insert into app_private.submission_image_decisions(image_id,reviewer_id,decision) values($1,$2,$3)',[image,other,'approved']),e=>e.code==='42501');
+  const decisions=await Promise.all([as(pool[0],other,'select public.journey_review_image_decide($1,$2,$3,$4) as ok',[id,image,'approved','']),as(pool[1],reviewer2,'select public.journey_review_image_decide($1,$2,$3,$4) as ok',[id,image,'rejected','غير مناسب'])]);
+  assert.deepEqual(decisions.map(v=>v[0].ok).sort(),[false,true]);
+  assert.equal((await db.query('select count(*)::int n from app_private.submission_image_decisions where image_id=$1',[image])).rows[0].n,1);
+  const after=await as(db,other,'select * from public.journey_review_image_list($1)',[id]);assert.ok(['approved','rejected'].includes(after[0].decision));
+  assert.equal((await as(db,other,'select public.journey_review_image_decide($1,$2,$3,$4) as ok',[before,image,'approved','']))[0].ok,false);
+  await as(db,other,"update app_private.place_submissions set status='approved',reviewer_id=$2,decision_note=null where id=$1",[id,other]);
+  assert.equal((await as(db,other,'select * from public.journey_review_image_list($1)',[id])).length,0);
+  assert.equal((await as(db,other,'select public.journey_review_image_decide($1,$2,$3,$4) as ok',[id,image,'approved','']))[0].ok,false);
+  const draft4=(await as(db,owner,"insert into app_private.place_drafts(owner_id,name,category) values($1,'moderation fixture','cafe') returning id",[owner]))[0].id;
+  await as(db,owner,insert,[owner,draft4,bytes]);await as(db,owner,insert,[owner,draft4,bytes]);
+  const sub4=(await as(db,owner,'insert into app_private.place_submissions(owner_id,draft_id) values($1,$2) returning id',[owner,draft4]))[0].id;
+  const imgs=await as(db,other,'select * from public.journey_review_image_list($1)',[sub4]);assert.equal(imgs.length,2);
+  assert.equal((await as(db,other,'select public.journey_review_image_decide($1,$2,$3,$4) as ok',[sub4,imgs[0].image_id,'rejected',' غير مناسبة ']))[0].ok,true);
+  const decided=await as(db,other,'select * from public.journey_review_image_list($1)',[sub4]);assert.equal(decided.find(i=>i.image_id===imgs[0].image_id).reason,'غير مناسبة');assert.equal(decided.find(i=>i.image_id===imgs[1].image_id).decision,null);
+  // Place decision in progress serializes with a later image decision.
+  await begin(submitter,other);await submitter.query("update app_private.place_submissions set status='approved',reviewer_id=$2,decision_note=null where id=$1",[sub4,other]);
+  const tooLate=as(writer,reviewer2,'select public.journey_review_image_decide($1,$2,$3,$4) as ok',[sub4,imgs[1].image_id,'approved','']);
+  blocked=false;const decisionUntil=Date.now()+5000;while(Date.now()<decisionUntil){const r=await observer.query('select wait_event_type from pg_stat_activity where pid=$1',[writer.processID]);if(r.rows[0]?.wait_event_type==='Lock'){blocked=true;break}await new Promise(r=>setTimeout(r,20))}
+  assert.equal(blocked,true,'image decision waits for a place decision');await submitter.query('commit');assert.equal((await tooLate)[0].ok,false);
+  assert.equal((await db.query('select count(*)::int n from app_private.submission_image_decisions where image_id=any($1::uuid[])',[imgs.map(i=>i.image_id)])).rows[0].n,1);
+  await db.query('begin');await db.query('set local role anon');await assert.rejects(db.query('select * from public.journey_review_image_list($1)',[sub4]),e=>e.code==='42501');await db.query('rollback');
+  console.log('Local PostgreSQL: image concurrency, snapshot ordering and individual-review authorization/decision race passed. Simulated claims only; no live service tested.');
  }finally{for(const c of clients)await c.end().catch(()=>{});if(server&&server.exitCode===null){server.kill('SIGTERM');await new Promise(r=>server.once('exit',r))}fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});
