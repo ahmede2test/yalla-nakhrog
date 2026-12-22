@@ -18,5 +18,5 @@ export const metadata: Metadata = {
   icons: { apple: '/pwa/icon-180.png' },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body><div className="beta-warning" role="note">نسخة تجريبية، البيانات ستُمسح، لا تدخل بيانات حقيقية أو كلمات سر تستخدمها في مكان آخر.</div>{children}<PwaInstall/><MobileNav/></body></html>;
+  return <html lang="ar" dir="rtl"><body><div className="beta-warning" role="note">نسخة تجريبية؛ البيانات قد تبقى محفوظة. لا تدخل بيانات حقيقية أو كلمات سر تستخدمها في مكان آخر.</div>{children}<PwaInstall/><MobileNav/></body></html>;
 }
