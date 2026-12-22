@@ -11,3 +11,10 @@ export function publicPlace(value:unknown):PublicPlace{
  if(!Number.isFinite(date.getTime()))throw new Error('Invalid publication date');
  return {id:item.id,name:item.name,category:item.category,address:item.address,description:item.description,published_at:date.toISOString()};
 }
+
+// Detail-specific field comes exclusively from the approved publication snapshot.
+export type PublicPlaceDetail=PublicPlace&{hours:string};
+export function publicPlaceDetail(value:unknown):PublicPlaceDetail{
+ const hours=z.object({hours:z.string()}).parse(value).hours;
+ return {...publicPlace(value),hours};
+}

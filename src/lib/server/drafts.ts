@@ -108,6 +108,13 @@ export async function readVisibleOwnerPublications(id?:string){
   await db.query('COMMIT');return rows;
  }catch(error){try{await db.query('ROLLBACK')}catch{discard=true}throw error}finally{db.release(discard)}
 }
+// A detail read returns only the reviewed visible snapshot, including hours.
+export async function readReviewedOwnerDetail(id:string){
+ if(!process.env.DATABASE_URL)throw new Error('Database unavailable');
+ const db=await getPool().connect();let discard=false;
+ try{await db.query('BEGIN READ ONLY');const rows=(await db.query('select * from app_catalog.reviewed_place_detail($1)',[id])).rows;await db.query('COMMIT');return rows}
+ catch(error){try{await db.query('ROLLBACK')}catch{discard=true}throw error}finally{db.release(discard)}
+}
 // Limited reader can invoke only the reviewed-snapshot search; no role switching.
 export async function searchVisibleOwnerPublications(query:string,category:string,offset:number){
  if(!process.env.DATABASE_URL)throw new Error('Database unavailable');
