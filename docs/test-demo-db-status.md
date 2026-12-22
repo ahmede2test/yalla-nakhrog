@@ -1,0 +1,9 @@
+# Test demo data: implementation status
+
+The 30 fictional places are in `yalla-nakhrog-test`, with `is_test=true` in `yn_test.demo_places`. The `test_demo_places()` function exposes only this explicitly test-only dataset, not submissions or private images. The restricted preview DB role has only execute on that reader and no direct table select. Image files remain static generated demo assets; database rows contain paths. No Supabase Storage upload was made.
+
+On `DEMO_DATABASE_ENABLED=true`, home, explore, demo detail and local favorites read test DB results via a server-only adapter. It validates data and fails on errors instead of falling back to source fixtures. Search, filtering, sort and favorites are still browser-side over the 30 returned records; they are not database search or real user favorites. When the opt-in is off, the existing prototype stays in use. It must not be enabled in production. The preview branch environment flag is set; actual protected Vercel runtime behavior is **not tested**.
+
+Evidence: `npm run build`, `VISIBILITY_UI_CHECK=1 ... npm run test:backend-e2e` uses PGlite and mock Auth, substitutes a distinctive fixture name and checks home, explore, detail and favorites. `npm run test:test-cleanup` exercises cleanup only against synthetic local data. Illustrative detail screenshots at 320/390/768/1440 use mocked local data; these are not screenshots of the requested completed owner-to-admin workflow. The legacy `OWNER_UI_CHECK=1` failed waiting for the former owner form; it has not been updated to the current demo UI.
+
+Actual owner/admin workflow, access isolation with the user's real test accounts, per-image moderation, publication into explore, rejection and unpublication have not been completed. As of read-only count, the identified test project had one Auth user, so two test accounts could not be verified there. No real accounts were deleted, registration remains closed, and no production changes were made.
