@@ -1,7 +1,7 @@
 import 'server-only';
 import {withUser,enabled} from './drafts';
 import {normalizePlaceImage,MAX_INPUT_BYTES} from './place-image.cjs';
-export function placeImagesEnabled(){return enabled()&&process.env.DRAFT_IMAGES_ENABLED==='true'}
+export function placeImagesEnabled(){return process.env.VERCEL_ENV!=='production'&&enabled()&&process.env.DRAFT_IMAGES_ENABLED==='true'}
 // Enforce the limit while streaming; Content-Length can be absent or incorrect.
 export async function readPlaceImage(req:Request):Promise<Buffer|null>{
  const media=(req.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase();

@@ -4,6 +4,7 @@ import OwnerWorkspace from '@/components/OwnerWorkspace';
 import {enabled} from '@/lib/server/drafts';
 import {reviewEnabled} from '@/lib/server/reviews';
 import {ownerPublicationEnabled} from '@/lib/server/owner-publication';
+import {jwtImagesEnabled} from '@/lib/server/jwt-images';
 import {journeyPreviewEnabled} from '@/lib/server/journey';
 export const dynamic='force-dynamic';
-export default function Page(){return <><SiteHeader/>{journeyPreviewEnabled()?<OwnerWorkspace enabled={enabled()&&reviewEnabled()} imagesEnabled={false} extrasEnabled={false} publicationsEnabled={ownerPublicationEnabled()}/>:<DemoDashboard/>}</>}
+export default function Page(){return <><SiteHeader/>{journeyPreviewEnabled()?<OwnerWorkspace enabled={enabled()&&reviewEnabled()} imagesEnabled={jwtImagesEnabled()} extrasEnabled={false} publicationsEnabled={ownerPublicationEnabled()}/>:<DemoDashboard/>}</>}
