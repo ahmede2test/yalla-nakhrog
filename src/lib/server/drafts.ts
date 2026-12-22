@@ -28,17 +28,18 @@ function cookieSession(req:Request):string|null{
   const token=matches[0].slice(stageCookieName.length+1);
   return /^[A-Za-z0-9_-]{43}$/.test(token)?token:null;
 }
-export async function verifiedUser(req:Request): Promise<string|null>{
-  // Only an opaque, server-managed session is accepted. Never fall back to a
-  // cookie when a caller sends Authorization, including a malformed header.
+export async function verifiedSession(req:Request): Promise<{userId:string;accessToken:string}|null>{
+  // Authenticate the opaque site session server-side; never accept an Authorization header from a caller.
   if(req.headers.has('authorization'))return null;
   const session=cookieSession(req);
   const stored=session ? await sessionAccessToken(session) : null;
   if(!stored)return null;
   const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const {data,error}=await client.auth.getUser(stored.access_token);
-  return !error && data.user && uuid.safeParse(data.user.id).success && stored.user_id===data.user.id ? data.user.id : null;
+  return !error && data.user && uuid.safeParse(data.user.id).success && stored.user_id===data.user.id
+    ? {userId:data.user.id,accessToken:stored.access_token}:null;
 }
+export async function verifiedUser(req:Request):Promise<string|null>{return (await verifiedSession(req))?.userId??null}
 
 let pool:Pool|undefined;
 function getPool(){

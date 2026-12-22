@@ -9,7 +9,7 @@ const {PGlite}=require('@electric-sql/pglite'),fs=require('node:fs'),assert=requ
  // The address migration also updates submissions; create that dependency first.
  await db.exec(fs.readFileSync('supabase/migrations/20261221142926_private_review_workflow.sql','utf8'));
  await db.exec(fs.readFileSync('supabase/migrations/20261222112351_test_draft_address_hours_coordinates.sql','utf8'));
- await db.exec(fs.readFileSync('experiments/jwt-owner-rpc/drafts.sql','utf8'));await db.exec(fs.readFileSync('experiments/jwt-owner-rpc/review.sql','utf8'));
+ await db.exec(fs.readFileSync('supabase/migrations/20261222130439_jwt_journey_drafts.sql','utf8'));await db.exec(fs.readFileSync('supabase/migrations/20261222130453_jwt_journey_reviews.sql','utf8'));
  const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002';await db.query('insert into auth.users values($1),($2)',[a,b]);
  async function as(role,user,fn){await db.exec('begin');await db.exec(`set local role ${role}`);if(user)await db.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:user,role})]);try{let result=await fn();await db.exec('commit');return result}catch(e){await db.exec('rollback');throw e}}
  const args=['مكان تجريبي','cafe','وصف','عنوان','مواعيد',null,null];

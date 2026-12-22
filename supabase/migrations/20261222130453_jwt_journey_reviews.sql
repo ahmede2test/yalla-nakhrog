@@ -1,4 +1,4 @@
--- Local prototype only. Only invoke after PostgREST verifies the user's JWT.
+-- Applied to the existing shared project; preview application access is separately gated. Only invoke after PostgREST verifies the user's JWT.
 begin;
 create type public.journey_submission as (id uuid,draft_id uuid,name text,category text,description text,address text,hours text,latitude double precision,longitude double precision,status text,decision_note text,submitted_at timestamptz,reviewed_at timestamptz);
 create function public.journey_submission_list() returns setof public.journey_submission

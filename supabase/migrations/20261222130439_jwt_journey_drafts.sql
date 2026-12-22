@@ -1,4 +1,4 @@
--- Local prototype only. Intended to be reached through PostgREST, which must
+-- Applied to the existing shared project; preview application access is separately gated. Intended to be reached through PostgREST, which must
 -- validate the user's Supabase JWT before auth.uid() is consumed. Do not deploy
 -- without API exposure, rate limits, real JWT and RLS integration testing.
 begin;
