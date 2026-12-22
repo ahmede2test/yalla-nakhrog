@@ -1,2 +1,8 @@
-import SiteHeader from '@/components/SiteHeader';import AddPlaceForm from '@/components/AddPlaceForm';
-export default function Page(){return <><SiteHeader/><AddPlaceForm/></>}
+import SiteHeader from '@/components/SiteHeader';
+import AddPlaceForm from '@/components/AddPlaceForm';
+import OwnerWorkspace from '@/components/OwnerWorkspace';
+import {enabled} from '@/lib/server/drafts';
+import {reviewEnabled} from '@/lib/server/reviews';
+import {journeyPreviewEnabled} from '@/lib/server/journey';
+export const dynamic='force-dynamic';
+export default function Page(){return <><SiteHeader/>{journeyPreviewEnabled()?<OwnerWorkspace enabled={enabled()&&reviewEnabled()} imagesEnabled={false} extrasEnabled={false}/>:<AddPlaceForm/>}</>}

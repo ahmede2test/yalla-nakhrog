@@ -1,0 +1,9 @@
+# Journey one — in progress, not live-verified
+
+A preview-only switch `CLOSED_BETA_JOURNEY_ENABLED` now selects the real account component, owner workspace and test review UI on `/account`, `/add-place/form`, `/owner`, and `/admin`. It additionally requires `VERCEL_ENV=preview`. The switch remains off. The endpoints still require their independent gates and the existing authentication and RLS; this flag does not turn them on. Signup is intentionally disabled in this UI and public signup remains closed. Images, premium, and extras remain off in this workflow.
+
+Local Chromium UI tests (`tests/journey-preview-ui.cjs`) use mocked API responses, not the user's accounts or Supabase. They check account state, simulated draft creation and submission, reviewer rejection reason, and four viewport sizes. Screenshots explicitly carry `-mock` in their names. Local regression `tests/backend-e2e.cjs` uses PGlite and mocked Auth. A production-environment simulation confirmed the UI switch alone does not select this preview UI.
+
+Important: an approved owner submission currently does **not** create a published listing; exploration only reads illustrative demo places. Published-place editing, unpublication and deletion are not wired. No full owner/admin workflow is complete. Do not turn on the preview switch or API gates until the isolated workflow, role privileges and private access are reviewed and tested. Review UI is not a completed admin system.
+
+Read-only check on `yalla-nakhrog-test` (`lipmffahpirctbfbnyof`) showed one Auth user. A check for exact `owner-test` / `admin-test` in email local parts and common display-name fields matched neither; names alone may not be the users' real email or metadata, but there cannot be two users in this project at that time. No passwords, personal values or user IDs were retrieved. Real-account and Vercel tests have not been performed. Preview protection remains enabled.

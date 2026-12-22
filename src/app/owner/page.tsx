@@ -1,2 +1,8 @@
-import SiteHeader from '@/components/SiteHeader';import DemoDashboard from '@/components/DemoDashboard';
-export default function Page(){return <><SiteHeader/><DemoDashboard/></>}
+import SiteHeader from '@/components/SiteHeader';
+import DemoDashboard from '@/components/DemoDashboard';
+import OwnerWorkspace from '@/components/OwnerWorkspace';
+import {enabled} from '@/lib/server/drafts';
+import {reviewEnabled} from '@/lib/server/reviews';
+import {journeyPreviewEnabled} from '@/lib/server/journey';
+export const dynamic='force-dynamic';
+export default function Page(){return <><SiteHeader/>{journeyPreviewEnabled()?<OwnerWorkspace enabled={enabled()&&reviewEnabled()} imagesEnabled={false} extrasEnabled={false}/>:<DemoDashboard/>}</>}
