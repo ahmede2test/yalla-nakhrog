@@ -7,5 +7,5 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  if(!enabled())return json({error:'الخدمة غير مفعّلة'},503);
- try{const user=await authorizeUser(req);if(user instanceof Response)return user;const data=await readDraft(req);if(!data)return json({error:'بيانات غير صالحة'},400);return json({draft:await createDraft(user,data)},201)}catch{console.error('Draft create failed');return json({error:'تعذرت العملية'},503)}
+ try{const user=await authorizeUser(req);if(user instanceof Response)return user;const data=await readDraft(req);if(!data)return json({error:'بيانات غير صالحة'},400);return json({draft:await createDraft(user,data)},201)}catch(error){const e=error as {code?:string;constraint?:string};if(e.code==='P0001'&&e.constraint==='owner_draft_quota')return json({error:'وصلت للحد الأقصى للمسودات. احذف مسودة غير مرتبطة بطلب قبل إضافة أخرى.'},409);console.error('Draft create failed');return json({error:'تعذرت العملية'},503)}
 }
