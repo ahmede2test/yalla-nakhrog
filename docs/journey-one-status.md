@@ -51,3 +51,15 @@ After the local combined RPC, review, publication and unpublish simulation, the 
 The user reports that the protected account journey worked for them. This report is not a recorded automated live end-to-end test. A read-only count on the shared project at the start of this change showed zero drafts, pending submissions, approved submissions, and visible owner places; it does not establish what the user did or whether any earlier records were removed.
 
 `REVIEWED_CATALOG_ONLY=true` selects reviewed owner snapshots without demo places, invented ratings, offers, or photos on home and explore, but only when the other owner-publication preview gates are on. Home, search, category filtering, and detail were exercised at 320/390/768/1440 locally with fixture database rows over a simulated Postgres/TLS connection (`tests/reviewed-catalog-ui.cjs`); screenshots are labeled `fixture`. This does not test the remote Supabase database or Vercel. The existing reader returns at most 50 publications and filters in the browser; pagination, photos, account registration, and production readiness remain incomplete. No actual place was published or deleted during this change.
+
+## Reviewed-place favorites (protected preview)
+The prior reviewed-catalog preview deployment `dpl_HkyMLtJQ9owmMcGbDQW8UFhLXm3Y` reached READY, but its behavior was not independently verified on Vercel. Favorites now use a separate local browser store (maximum 100 UUIDs), and each saved place is re-read from the visible snapshot reader, so an unpublished item displays as unavailable rather than retaining its details. Old demo favorites are not migrated, modified, or shown in this mode. Direct demo `/place/` details return 404 in this mode. The saved item read endpoint is restricted by the same preview gates and returns `no-store` responses. This is not account-synced storage and may be cleared with browser data.
+
+| Area | Verified | Remaining |
+| --- | --- | --- |
+| Save/remove and hide an item | Local browser at 320/390/768/1440, PGlite fixture with visibility changed; screenshots at 390/1440 | Live Supabase/Vercel behavior not tested |
+| Preview gate | Local production-mode HTTP test, including forced flags | Protected preview is not a public release |
+| Owner/review workflow | User reports success; local integrated PGlite simulation passes | Independent live verification and security review of directly accessible RPCs |
+| Public launch | No real customer data changed or deleted | Signup abuse protection, email, photo moderation, backup/restore and security review remain unfinished |
+
+The saved-place endpoint has a bounded browser-side worker pool, not an independently enforced network abuse limit. Do not enable publicly without abuse controls and review.
