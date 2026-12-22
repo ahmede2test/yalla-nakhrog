@@ -1,3 +1,5 @@
+> **Disabled on the existing shared project:** migration `20261222125540` makes all three cleanup entry points refuse to run and stops automatic test-marking of new accounts. Historical instructions below describe the former isolated-test setup and must not be run on this shared project. No alternative cleanup command is approved.
+
 # Test-project cleanup — destructive, test project only
 
 Scope: project `yalla-nakhrog-test` (`lipmffahpirctbfbnyof`). All accounts in this isolated project are considered test accounts and are automatically recorded in the private `yn_test.accounts` table. Existing accounts were marked too: **cleanup will delete the existing account used in prior tests**. Drafts and editorial candidates owned by marked accounts are recorded in `yn_test.drafts` and `yn_test.candidates`. Related submissions, DB-stored image bytes, branches, offers, review events and catalog records are removed by the cleanup function. Auth users are deleted from the database; test sessions and user rate limits that use on-delete-cascade are also removed.
