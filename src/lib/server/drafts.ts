@@ -5,12 +5,13 @@ import { createClient } from '@supabase/supabase-js';
 import {createHash,randomBytes} from 'node:crypto';
 import { Pool, type PoolClient } from 'pg';
 import { z } from 'zod';
+import {cleanDraftName,cleanDraftDescription} from '../draft-text';
 
 // The API is explicitly opt-in for isolated staging only, never the default.
 export function enabled(){return process.env.DRAFT_API_ENABLED === 'true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL;}
 const uuid = z.string().uuid();
 export const draftId = uuid;
-export const draftInput = z.object({name:z.string().trim().min(1).max(120),category:z.enum(['restaurant','cafe','entertainment']),description:z.string().trim().max(3000).default(''),address:z.string().trim().max(500).default(''),hours:z.string().trim().max(500).default(''),latitude:z.number().finite().min(-90).max(90).nullable().default(null),longitude:z.number().finite().min(-180).max(180).nullable().default(null)}).strict().refine(data=>(data.latitude===null)===(data.longitude===null));
+export const draftInput = z.object({name:z.string().transform((value,ctx)=>{const clean=cleanDraftName(value);if(clean===null){ctx.addIssue({code:'custom',message:'Invalid name'});return z.NEVER}return clean}),category:z.enum(['restaurant','cafe','entertainment']),description:z.string().transform((value,ctx)=>{const clean=cleanDraftDescription(value);if(clean===null){ctx.addIssue({code:'custom',message:'Invalid description'});return z.NEVER}return clean}).default(''),address:z.string().trim().max(500).default(''),hours:z.string().trim().max(500).default(''),latitude:z.number().finite().min(-90).max(90).nullable().default(null),longitude:z.number().finite().min(-180).max(180).nullable().default(null)}).strict().refine(data=>(data.latitude===null)===(data.longitude===null));
 export type DraftInput = z.infer<typeof draftInput>;
 
 export const stageCookieName='__Host-yn-stage';

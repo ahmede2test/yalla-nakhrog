@@ -29,6 +29,16 @@ async function close(s){if(s?.listening)await new Promise(ok=>s.close(ok))}
  const input={name:'مكان تجريبي',category:'cafe',description:'وصف',address:'عنوان',hours:'',latitude:null,longitude:null};
  assert.equal((await call('owner','/api/drafts','GET',undefined,{authorization:'Bearer reviewer'})).status,401);
  assert.equal((await call('owner','/api/drafts','POST',input,{origin:'https://evil.example.test'})).status,401);
+ // Both create and update validate before any provider RPC, including pasted lines.
+ const beforeInvalid=calls.length;
+ for(const patch of [{name:'أ'.repeat(81)},{name:'مكان\nآخر'},{name:'مكان\rآخر'},{name:'   '},{name:'!@#'},{name:'مكان\u202e'},{description:'و'.repeat(1001)},{description:'bad\u0001text'}]){
+  assert.equal((await call('owner','/api/drafts','POST',{...input,...patch})).status,400);
+  assert.equal((await call('owner',`/api/drafts/${id}`,'PATCH',{...input,...patch})).status,400);
+ }
+ assert.equal(calls.length,beforeInvalid);
+ const cleaned=await call('owner','/api/drafts','POST',{...input,name:'  مقهى   القمر  ',description:'  سطر أول\r\nسطر ثانٍ  '});
+ assert.equal(cleaned.status,201);assert.equal(cleaned.data.draft.name,'مقهى القمر');assert.equal(cleaned.data.draft.description,'سطر أول\nسطر ثانٍ');
+ assert.equal((await call('owner','/api/drafts','POST',{...input,name:'أ'.repeat(80),description:'و'.repeat(1000)})).status,201);
  const created=await call('owner','/api/drafts','POST',input);assert.equal(created.status,201);assert.equal(created.data.draft.name,input.name);
  assert.equal((await call('other','/api/drafts')).data.drafts.length,0);assert.equal((await call('owner','/api/drafts')).data.drafts.length,1);
  assert.equal((await call('owner','/api/submissions','POST',{draftId:id})).status,201);assert.equal((await call('other','/api/review')).status,403);assert.equal((await call('reviewer','/api/review')).data.submissions.length,1);

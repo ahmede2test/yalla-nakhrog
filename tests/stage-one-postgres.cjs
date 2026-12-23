@@ -26,6 +26,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
  await db.query('insert into auth.users values($1),($2),($3),($4)',[owner,other,reviewer,reviewer2]);await db.query('insert into app_private.reviewers(user_id) values($1),($2)',[reviewer,reviewer2]);
  async function as(c,role,user,sql,args=[]){await c.query('begin');try{await c.query('set local role '+role);if(user)await c.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:user,role})]);const result=await c.query(sql,args);await c.query('commit');return result.rows}catch(e){await c.query('rollback');throw e}}
  const call=(user,sql,args=[],c=db)=>as(c,'authenticated',user,sql,args),read=()=>as(db,'yn_account_staging',null,'select * from app_catalog.reviewed_place_search($1,$2,$3)',['','',0]);
+ // Simulate an existing invalid row before NOT VALID: no row is rewritten.
+ const oldInvalid=(await db.query("insert into app_private.place_drafts(owner_id,name,category,description) values($1,$2,'cafe','') returning id",[owner,'x'.repeat(100)])).rows[0].id;
+ await db.query(fs.readFileSync('supabase/migrations/20261223120842_draft_text_constraints.sql','utf8'));
+ assert.equal((await db.query('select length(name) n from app_private.place_drafts where id=$1',[oldInvalid])).rows[0].n,100);
+ const rawCreate=(name,description)=>call(owner,'select * from public.journey_draft_create($1,$2,$3,$4,$5,$6,$7)',[name,'cafe',description,'','',null,null]);
+ for(const [name,description] of [['ا'.repeat(81),''],['مقهى\nالقمر',''],['مقهى\rالقمر',''],['مقهى\u2028القمر',''],['مقهى','و'.repeat(1001)]]) await assert.rejects(rawCreate(name,description),e=>e.code==='23514');
+ const allowed=await rawCreate('مقهى القمر','نبذة سليمة');assert.equal(allowed.length,1);
+ await assert.rejects(db.query('update app_private.place_drafts set hours=$2 where id=$1',[oldInvalid,'updated']),e=>e.code==='23514');
+ await db.query('update app_private.place_drafts set name=$2 where id=$1',[oldInvalid,'اسم مصحح']);
+ console.log('Local constraint: long name, multiline name, long description rejected; valid Arabic input accepted; existing invalid row retained until updated.');
+
  const create=async (user=owner)=>(await call(user,'select * from public.journey_draft_create($1,$2,$3,$4,$5,$6,$7)',['تجربة','cafe','وصف','عنوان','',null,null]))[0].id;
  const submit=async draft=>(await call(owner,'select * from public.journey_submission_create($1)',[draft]))[0].id;
  const decide=(user,id,decision,note='',c=db)=>call(user,'select * from public.journey_review_decide($1,$2,$3)',[id,decision,note],c);
