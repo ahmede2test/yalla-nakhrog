@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import SiteHeader from '@/components/SiteHeader';
-import AccountRecovery from '@/components/AccountRecovery';
-import {stageAuthEnabled} from '@/lib/server/drafts';
+import ServiceNotReady from '@/components/ServiceNotReady';
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:'استعادة كلمة السر | يلا نخرج',robots:{index:false,follow:false}};
-export default function Page(){const enabled=stageAuthEnabled();return <><SiteHeader/><AccountRecovery enabled={enabled} supabaseUrl={enabled?process.env.SUPABASE_URL!:''} publishableKey={enabled?process.env.SUPABASE_PUBLISHABLE_KEY!:''}/></>}
+// Do not consume recovery tokens while the agreed manual recovery is unfinished.
+export default function Page(){return <><SiteHeader/><ServiceNotReady title="استعادة كلمة السر غير متاحة حاليًا" description="تواصل مع مسؤول التجربة؛ الاستعادة اليدوية لسه تحت التجهيز."/></>}
