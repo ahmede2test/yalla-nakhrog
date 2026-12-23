@@ -11,6 +11,7 @@ function rpcError(error:{code?:string;message?:string},operation:Operation){
  if(error.code==='42501')return json({error:operation.startsWith('review-')?'غير مصرح':'المكان غير متاح'},403);
  if(error.code==='23505')return json({error:'يوجد طلب قيد المراجعة لهذه المسودة'},409);
  if(error.code==='23503'||error.code==='23001')return json({error:operation==='draft-delete'?'لا يمكن حذف مسودة مرتبطة بطلب مراجعة':'المسودة غير متاحة'},operation==='draft-delete'?409:404);
+ if(error.code==='P0001'&&error.message==='Submission withdrawn')return json({error:'ألغى صاحب المكان النشر بعد إرسال هذا الطلب؛ لا يمكن الموافقة عليه. ارفض الطلب أولًا، ثم يمكن لصاحب المكان إرسال نسخة جديدة.'},409);
  if(error.code==='P0001'&&error.message==='Too many requests')return json({error:'طلبات كثيرة، حاول مرة أخرى بعد دقيقة'},429);
  if(error.code==='P0001'&&error.message==='Draft limit reached')return json({error:'وصلت للحد الأقصى للمسودات'},409);
  if(error.code==='22023'||error.code==='23514')return json({error:'بيانات غير صالحة'},400);

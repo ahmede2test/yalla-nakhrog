@@ -19,7 +19,7 @@ async function close(s){if(s?.listening)await new Promise(ok=>s.close(ok))}
  case 'journey_submission_create':submission={id:'30000000-0000-4000-8000-000000000001',draft_id:input.p_draft,name:draft.name,status:'pending',owner:token};result=[submission];break;
  case 'journey_submission_list':result=submission&&submission.owner===token?[submission]:[];break;
  case 'journey_review_queue':if(token!=='reviewer'){res.writeHead(403);return res.end(JSON.stringify({code:'42501',message:'Reviewer required'}))}result=submission?.status==='pending'?[submission]:[];break;
- case 'journey_review_decide':if(token!=='reviewer'){res.writeHead(403);return res.end(JSON.stringify({code:'42501',message:'Reviewer required'}))}submission.status=input.p_decision;submission.decision_note=input.p_note;result=[submission];break;
+ case 'journey_review_decide':if(input.p_note==='حالة قديمة'){res.writeHead(400);return res.end(JSON.stringify({code:'P0001',message:'Submission withdrawn'}))}if(token!=='reviewer'){res.writeHead(403);return res.end(JSON.stringify({code:'42501',message:'Reviewer required'}))}submission.status=input.p_decision;submission.decision_note=input.p_note;result=[submission];break;
  case 'journey_publications':result=token==='owner'?[{id,name:'مكان تجريبي',visible:true}]:[];break;case 'journey_unpublish':result=token==='owner'&&input.p_id===id;break;default:res.writeHead(500);return res.end('{}')}
  res.end(JSON.stringify(result));});});const authPort=await listen(auth);
  const p=net.createServer(),port=await listen(p);await close(p);
@@ -33,6 +33,7 @@ async function close(s){if(s?.listening)await new Promise(ok=>s.close(ok))}
  assert.equal((await call('other','/api/drafts')).data.drafts.length,0);assert.equal((await call('owner','/api/drafts')).data.drafts.length,1);
  assert.equal((await call('owner','/api/submissions','POST',{draftId:id})).status,201);assert.equal((await call('other','/api/review')).status,403);assert.equal((await call('reviewer','/api/review')).data.submissions.length,1);
  assert.equal((await call('reviewer','/api/review/30000000-0000-4000-8000-000000000001','PATCH',{decision:'rejected',note:' '})).status,400);
+ const stale=await call('reviewer','/api/review/30000000-0000-4000-8000-000000000001','PATCH',{decision:'approved',note:'حالة قديمة'});assert.equal(stale.status,409);assert.match(stale.data.error,/ألغى صاحب المكان النشر/);
  const decided=await call('reviewer','/api/review/30000000-0000-4000-8000-000000000001','PATCH',{decision:'rejected',note:'غير مكتمل'});assert.equal(decided.status,200);assert.equal(decided.data.submission.decision_note,'غير مكتمل');
  assert.equal((await call('owner','/api/owner-publications')).data.publications.length,1);assert.equal((await call('other','/api/owner-publications')).data.publications.length,0);assert.equal((await call('other',`/api/owner-publications/${id}`,'POST')).status,404);assert.equal((await call('owner',`/api/owner-publications/${id}`,'POST')).status,200);
  assert(calls.some(c=>c.name==='journey_draft_create'&&c.token==='owner'));assert(calls.some(c=>c.name==='journey_review_decide'&&c.token==='reviewer'));assert(!calls.some(c=>c.name==='journey_review_decide'&&c.input.p_note===' '));

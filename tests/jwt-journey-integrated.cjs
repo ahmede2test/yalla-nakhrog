@@ -32,8 +32,15 @@ const assert=require('node:assert/strict');
   const visible=await publicPlaces();assert.equal(visible.length,1);assert.equal(visible[0].name,'مكان اختبار معدل');
   assert.equal((await call(other,'select * from public.journey_publications()')).length,0);
   assert.equal((await call(other,'select public.journey_unpublish($1) as changed',[visible[0].id]))[0].changed,false);
+  const pending=(await call(owner,'select * from public.journey_submission_create($1)',[draft.id]))[0];
   assert.equal((await call(owner,'select public.journey_unpublish($1) as changed',[visible[0].id]))[0].changed,true);
   assert.equal((await publicPlaces()).length,0);
-  console.log('Combined owner-to-review-to-publication flow passed (PGlite simulated identities only).');
+  // Known phase-one blocker: a reviewed draft still has restrictive foreign keys.
+  await assert.rejects(call(owner,'select public.journey_draft_delete($1)',[draft.id]),e=>['23503','23001'].includes(e.code));
+  // Known consistency/security blocker: a pending revision can be approved after
+  // unpublish and publish again. Reproduction only; not a success criterion.
+  await call(reviewer,"select * from public.journey_review_decide($1,'approved','')",[pending.id]);
+  assert.equal((await publicPlaces()).length,1);
+  console.log('Local simulated journey passed through unpublish; deletion is blocked and later approval can republish. Phase one NOT complete.');
  }finally{await db.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

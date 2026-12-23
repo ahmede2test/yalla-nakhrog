@@ -1,3 +1,4 @@
+import {jwtJourneyEnabled} from '@/lib/server/jwt-journey';
 import SiteHeader from '@/components/SiteHeader';
 import AddPlaceForm from '@/components/AddPlaceForm';
 import OwnerWorkspace from '@/components/OwnerWorkspace';
@@ -7,4 +8,4 @@ import {ownerPublicationEnabled} from '@/lib/server/owner-publication';
 import {jwtImagesEnabled} from '@/lib/server/jwt-images';
 import {journeyPreviewEnabled} from '@/lib/server/journey';
 export const dynamic='force-dynamic';
-export default function Page(){return <><SiteHeader/>{journeyPreviewEnabled()?<OwnerWorkspace enabled={enabled()&&reviewEnabled()} imagesEnabled={jwtImagesEnabled()} extrasEnabled={false} publicationsEnabled={ownerPublicationEnabled()}/>:<AddPlaceForm/>}</>}
+export default function Page(){return <><SiteHeader/>{journeyPreviewEnabled()?<OwnerWorkspace softDeleteEnabled={jwtJourneyEnabled()} enabled={enabled()&&reviewEnabled()} imagesEnabled={jwtImagesEnabled()} extrasEnabled={false} publicationsEnabled={ownerPublicationEnabled()}/>:<AddPlaceForm/>}</>}
