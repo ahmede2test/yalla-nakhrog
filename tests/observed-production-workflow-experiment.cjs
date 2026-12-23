@@ -2,7 +2,7 @@
 // Disposable PGlite, reconstructed schema and fake claims; no real Supabase.
 const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const assert=require('node:assert/strict');
 (async()=>{const db=new PGlite();try{
- for(const f of ['auth-fixture.sql','workflow-fixture.sql','workflow-rpc-experiment.sql'])await db.exec(fs.readFileSync('experiments/production-observed-core/'+f,'utf8'));
+ for(const f of ['auth-fixture.sql','workflow-fixture.sql','workflow-rpc-experiment.sql','workflow-reads-experiment.sql'])await db.exec(fs.readFileSync('experiments/production-observed-core/'+f,'utf8'));
  const owner='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',other='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb',admin='cccccccc-cccc-4ccc-cccc-cccccccccccc';
  const sessions={ [owner]:'11111111-1111-4111-8111-111111111111',[other]:'22222222-2222-4222-8222-222222222222',[admin]:'33333333-3333-4333-8333-333333333333' };
  for(const id of [owner,other,admin]){await db.query('insert into auth.users(id) values($1)',[id]);await db.query('update app.accounts set must_change=false,pw_changed_at=now()-interval \'1 hour\' where user_id=$1',[id]);await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[sessions[id],id]);}
@@ -15,7 +15,35 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await assert.rejects(save(null,''),e=>e.code==='22023');
  const [{id:place}]=await save(null,'اسم أول');
  await assert.rejects(run('authenticated',other,'aal1','select public.experimental_place_save($1,$2,$3,$4,$5,$6,$7)',[place,'آخر','cafe','','','','']),e=>e.code==='42501');
+ const ownerList=(id,after=null,limit=25)=>run('authenticated',id,'aal1','select * from public.experimental_owner_places($1,$2)',[after,limit]);
+ const queue=(after=null,limit=25)=>mod('select * from public.experimental_review_queue($1,$2)',[after,limit]);
+ assert.deepEqual((await ownerList(owner)).map(x=>x.id),[place]);
+ assert.deepEqual(await ownerList(other),[]);
+ await assert.rejects(run('anon',null,null,'select * from public.experimental_owner_places()'),e=>e.code==='42501');
+ await assert.rejects(run('authenticated',owner,'aal1','select * from public.experimental_review_queue()'),e=>e.code==='42501');
+ await assert.rejects(run('authenticated',admin,'aal1','select * from public.experimental_review_queue()'),e=>e.code==='42501');
+ await assert.rejects(ownerList(owner,null,101),e=>e.code==='22023');
+ await assert.rejects(queue(null,0),e=>e.code==='22023');
  const [{id:first}]=await own('select public.experimental_place_submit($1) as id',[place]);
+ assert.equal((await queue())[0].name,'اسم أول');
+ assert.deepEqual(Object.keys((await queue())[0]).sort(),['address','category','description','hours','id','name','phone','place_id']);
+ assert.deepEqual(await queue(first,1),[]);
+ assert.deepEqual(await ownerList(owner,place,1),[]);
+ const [{id:secondPlace}]=await save(null,'مكان ثان');
+ const allOwner=(await ownerList(owner)).map(x=>x.id);
+ const pageOne=await ownerList(owner,null,1),pageTwo=await ownerList(owner,pageOne[0].id,1);
+ assert.equal(pageOne.length,1);assert.equal(pageTwo.length,1);
+ assert.deepEqual([pageOne[0].id,pageTwo[0].id],allOwner);
+ assert.deepEqual(await ownerList(owner,pageTwo[0].id,1),[]);
+ await own('select public.experimental_place_delete($1)',[secondPlace]);
+ const [{id:otherPlace}]=await run('authenticated',other,'aal1','select public.experimental_place_save($1,$2,$3,$4,$5,$6,$7) as id',[null,'مكان آخر','cafe','','','','']);
+ const [{id:otherSubmission}]=await run('authenticated',other,'aal1','select public.experimental_place_submit($1) as id',[otherPlace]);
+ const allPending=(await queue()).map(x=>x.id), q1=await queue(null,1),q2=await queue(q1[0].id,1);
+ assert.equal(q1.length,1);assert.equal(q2.length,1);
+ assert.deepEqual([q1[0].id,q2[0].id],allPending);
+ assert.deepEqual(await queue(q2[0].id,1),[]);
+ await mod('select public.experimental_review($1,$2,$3)',[otherSubmission,'rejected','تعديل']);
+
  await assert.rejects(own('select public.experimental_place_submit($1)',[place]),e=>e.code==='23505');
  await assert.rejects(own('select public.experimental_place_delete($1)',[place]),e=>e.code==='P0001');
  await save(place,'اسم معدل');
@@ -44,6 +72,8 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await assert.rejects(run('authenticated',other,'aal1','select public.experimental_place_delete($1)',[place]),e=>e.code==='42501');
  await own('select public.experimental_place_delete($1)',[place]);
  assert.equal((await pub()).length,0);
+ assert.deepEqual(await ownerList(owner),[]);
+ assert.deepEqual(await queue(),[]);
  assert.equal((await db.query('select count(*)::int as n from app.submissions where place_id=$1',[place])).rows[0].n,3);
  assert.equal((await db.query("select count(*)::int as n from app.audit where target=$1 and action='place_deleted'",[place])).rows[0].n,1);
  await assert.rejects(own('select public.experimental_place_submit($1)',[place]),e=>e.code==='42501');
