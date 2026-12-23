@@ -7,6 +7,7 @@ import {localCandidateAuthEnabled} from '@/lib/server/local-candidate-auth-gate.
 import {makeSupabasePasswordAdapter} from '../../../../../experiments/production-candidate/supabase-password-adapter.cjs';
 import {makePasswordDatabaseAdapter} from '../../../../../experiments/production-candidate/password-database-adapter.cjs';
 import {changeRequiredPassword} from '../../../../../experiments/production-candidate/password-change-orchestration.cjs';
+import {makeObservedDatabaseAdapter,changeObservedPassword} from '../../../../../experiments/production-observed-core/password-orchestration.cjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -27,7 +28,8 @@ export async function GET(req:Request){
  if(!localCandidateAuthEnabled(process.env))return json({error:'غير متاح'},404);
  try{
   const session=await verifiedSession(req);if(!session)return responseError('NOT_AUTHENTICATED',401);
-  const result=await pool().query('select must_change from yn_owner_candidate.password_gate where user_id=$1::uuid',[session.userId]);
+  const query=process.env.LOCAL_FIXTURE_OBSERVED_CORE==='true'?'select must_change from app.accounts where user_id=$1::uuid':'select must_change from yn_owner_candidate.password_gate where user_id=$1::uuid';
+  const result=await pool().query(query,[session.userId]);
   if(result.rowCount!==1||typeof result.rows[0].must_change!=='boolean')return responseError('UNAVAILABLE',503);
   return json({mustChange:result.rows[0].must_change});
  }catch{return responseError('UNAVAILABLE',503)}
@@ -45,8 +47,11 @@ export async function POST(req:Request){
   if(error||data.user?.id!==siteSession.userId||!data.user.email)return responseError('NOT_AUTHENTICATED',401);
   const challenges=[...parsed.data.captchaTokens];
   const provider=makeSupabasePasswordAdapter({url,publishableKey:key,providerCurrentPasswordEnforced:true,takeCaptcha:async()=>challenges.shift()||''});
-  const database=makePasswordDatabaseAdapter({provider,query:async(sql,params)=>pool().query(sql,params)});
-  const outcome=await changeRequiredPassword({principal:{userId:siteSession.userId,email:data.user.email},currentPassword:parsed.data.currentPassword,newPassword:parsed.data.newPassword},{...provider,...database});
+  const query=async(sql:string,params:unknown[])=>pool().query(sql,params);
+  const changeInput={principal:{userId:siteSession.userId,email:data.user.email},currentPassword:parsed.data.currentPassword,newPassword:parsed.data.newPassword};
+  const outcome=process.env.LOCAL_FIXTURE_OBSERVED_CORE==='true'
+   ?await changeObservedPassword(changeInput,{...provider,...makeObservedDatabaseAdapter({provider,query})})
+   :await changeRequiredPassword(changeInput,{...provider,...makePasswordDatabaseAdapter({provider,query})});
   const clear=outcome.status===200||outcome.error==='CHANGE_UNCONFIRMED';
   let cleanupFailed=false;if(clear){try{await deleteStagingSession(req)}catch{cleanupFailed=true}}
   const result=cleanupFailed?responseError('CHANGE_UNCONFIRMED',503):outcome.status===200?json({message:'تم التغيير في الاختبار المحلي فقط. سجّل الدخول من جديد.'}):responseError(outcome.error||'UNAVAILABLE',outcome.status);
