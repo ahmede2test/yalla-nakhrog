@@ -1,9 +1,12 @@
 'use strict';
-const assert=require('node:assert/strict'),{previewCsv,MAX_BYTES,MAX_ROWS}=require('../src/lib/server/csv-review-preview.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),{previewCsv,HEADERS,MAX_BYTES,MAX_ROWS}=require('../src/lib/server/csv-review-preview.cjs');
+const template=fs.readFileSync('public/templates/places-import.csv');assert.equal(template.toString('utf8'),HEADERS.join(',')+'\n');assert.deepEqual(previewCsv(template),[]);
 const buf=s=>Buffer.from(s,'utf8'),head='name,category,address,phone,hours,description\n';
 const valid='"  مقهى   النيل  ",cafe,"شارع، واحد",+201234567890,"يوميًا","وصف\nبسطرين"\n';
-const good=previewCsv(buf('\ufeff'+head+valid));assert.equal(good.length,1);assert.deepEqual(good[0],{line:2,errors:[],value:{name:'مقهى النيل',category:'cafe',address:'شارع، واحد',phone:'+201234567890',hours:'يوميًا',description:'وصف\nبسطرين'}});
+const good=previewCsv(new Uint8Array(buf('\ufeff'+head+valid)));assert.throws(()=>previewCsv('not bytes'),/FILE_SIZE/);assert.equal(good.length,1);assert.deepEqual(good[0],{line:2,errors:[],value:{name:'مقهى النيل',category:'cafe',address:'شارع، واحد',phone:'+201234567890',hours:'يوميًا',description:'وصف\nبسطرين'}});
 const rows=previewCsv(buf(head+valid+'"سطر\nثاني",other,=1,abc,,\n'));assert.equal(rows[1].line,4);assert.deepEqual(rows[1].errors,['NAME','CATEGORY','ADDRESS','PHONE']);assert(!('value' in rows[1]));
+assert.equal(previewCsv(buf(head+'صالح,cafe,, '+ '1'.repeat(30)+',,\n'))[0].errors.length,0);
+assert(previewCsv(buf(head+'صالح,cafe,,'+'1'.repeat(31)+',,\n'))[0].errors.includes('PHONE'));
 for(const [line,field] of [['ا'.repeat(81)+',cafe,,,,','NAME'],['صالح,cafe,,,,'+'و'.repeat(1001),'DESCRIPTION'],['صالح,cafe,عنوان,,"=cmd",','HOURS'],['صالح,cafe,,"+1=2",,','PHONE']])assert(previewCsv(buf(head+line))[0].errors.includes(field));
 for(const data of ['',head+'"unclosed,cafe,,,,',head+'name,cafe,,,,,too many','name,category,address\nx,cafe,foo',head+'x,cafe,,,,\u0000'])assert.throws(()=>previewCsv(buf(data)));
 assert.throws(()=>previewCsv(Buffer.from([0xff])),/INVALID_UTF8/);assert.throws(()=>previewCsv(Buffer.alloc(MAX_BYTES+1)),/FILE_SIZE/);assert.throws(()=>previewCsv(buf(head+Array(MAX_ROWS+1).fill('x,cafe,,,,').join('\n'))),/ROW_COUNT/);

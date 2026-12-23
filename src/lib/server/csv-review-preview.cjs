@@ -6,7 +6,7 @@ const forbiddenName=/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-
 const forbiddenText=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
 const spreadsheetFormula=/^[\s\u0000-\u001f]*[=+\-@]/u;
 function previewCsv(bytes){
- if(!Buffer.isBuffer(bytes)||bytes.length>MAX_BYTES)throw Error('FILE_SIZE');
+ if(!(bytes instanceof Uint8Array)||bytes.length>MAX_BYTES)throw Error('FILE_SIZE');
  let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{throw Error('INVALID_UTF8')}
  text=text.replace(/^\uFEFF/,'');if(text.includes('\0'))throw Error('NUL');
  const rows=[];let cells=[],cell='',quoted=false,closed=false,line=1,start=1;
@@ -33,7 +33,7 @@ function previewCsv(bytes){
   if(!['restaurant','cafe','entertainment'].includes(category))errors.push('CATEGORY');
   if(address.length>500||forbiddenText.test(rawAddress)||spreadsheetFormula.test(rawAddress))errors.push('ADDRESS');
   // Phone is not spreadsheet-safe: never export it to CSV/XLSX without escaping.
-  if(phone.length>32||(phone&&!/^\+?[0-9\u0660-\u0669\u06f0-\u06f9 ()-]+$/u.test(phone)))errors.push('PHONE');
+  if(phone.length>30||(phone&&!/^\+?[0-9\u0660-\u0669\u06f0-\u06f9 ()-]+$/u.test(phone)))errors.push('PHONE');
   if(hours.length>500||forbiddenText.test(rawHours)||spreadsheetFormula.test(rawHours))errors.push('HOURS');
   if(description.length>1000||forbiddenText.test(rawDescription)||spreadsheetFormula.test(rawDescription))errors.push('DESCRIPTION');
   return errors.length?{line,errors}:{line,errors:[],value:{name,category,address,phone,hours,description}};

@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import './globals.css';
-import PwaInstall from '@/components/PwaInstall';
+import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import MobileNav from '@/components/MobileNav';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8b3034' };
@@ -18,5 +18,5 @@ export const metadata: Metadata = {
   icons: { apple: '/pwa/icon-180.png' },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body><div className="beta-warning" role="note">نسخة تجريبية؛ البيانات قد تبقى محفوظة. لا تدخل بيانات حقيقية أو كلمات سر تستخدمها في مكان آخر.</div>{children}<PwaInstall/><MobileNav/></body></html>;
+  return <html lang="ar" dir="rtl"><body><div className="beta-warning" role="note">نسخة تجريبية؛ البيانات قد تبقى محفوظة. لا تدخل بيانات حقيقية أو كلمات سر تستخدمها في مكان آخر.</div>{children}<ServiceWorkerRegistration/><MobileNav/></body></html>;
 }

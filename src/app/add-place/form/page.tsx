@@ -1,5 +1,7 @@
 import {jwtJourneyEnabled} from '@/lib/server/jwt-journey';
 import SiteHeader from '@/components/SiteHeader';
+import ServiceNotReady from '@/components/ServiceNotReady';
+import {productionRuntime} from '@/lib/server/environment-gate';
 import AddPlaceForm from '@/components/AddPlaceForm';
 import OwnerWorkspace from '@/components/OwnerWorkspace';
 import {enabled} from '@/lib/server/drafts';
@@ -8,4 +10,4 @@ import {ownerPublicationEnabled} from '@/lib/server/owner-publication';
 import {jwtImagesEnabled} from '@/lib/server/jwt-images';
 import {journeyPreviewEnabled} from '@/lib/server/journey';
 export const dynamic='force-dynamic';
-export default function Page(){return <><SiteHeader/>{journeyPreviewEnabled()?<OwnerWorkspace softDeleteEnabled={jwtJourneyEnabled()} enabled={enabled()&&reviewEnabled()} imagesEnabled={jwtImagesEnabled()} extrasEnabled={false} publicationsEnabled={ownerPublicationEnabled()}/>:<AddPlaceForm/>}</>}
+export default function Page(){return <><SiteHeader/>{productionRuntime()?<ServiceNotReady title="إضافة الأماكن غير متاحة حاليًا" description="خدمة أصحاب الأماكن لسه تحت التجهيز."/>:journeyPreviewEnabled()?<OwnerWorkspace softDeleteEnabled={jwtJourneyEnabled()} enabled={enabled()&&reviewEnabled()} imagesEnabled={jwtImagesEnabled()} extrasEnabled={false} publicationsEnabled={ownerPublicationEnabled()}/>:<AddPlaceForm/>}</>}

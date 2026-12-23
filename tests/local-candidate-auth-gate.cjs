@@ -1,0 +1,6 @@
+'use strict';
+const assert=require('node:assert/strict'),{localCandidateAuthEnabled:enabled}=require('../src/lib/server/local-candidate-auth-gate.cjs');
+const base={NODE_ENV:'development',VERCEL_ENV:'preview',LOCAL_CANDIDATE_PASSWORD_ROUTE:'true',LOCAL_FIXTURES_ONLY:'true',LOCAL_FIXTURE_CURRENT_PASSWORD_REQUIRED:'true',SUPABASE_URL:'https://127.0.0.1:4321',DATABASE_URL:'postgresql://fixture@127.0.0.1:5432/fixture',SUPABASE_PUBLISHABLE_KEY:'fixture'};
+assert.equal(enabled(base),true);
+for(const patch of [{NODE_ENV:'production'},{VERCEL_ENV:'production'},{VERCEL_ENV:undefined},{LOCAL_CANDIDATE_PASSWORD_ROUTE:'false'},{LOCAL_FIXTURES_ONLY:'false'},{LOCAL_FIXTURE_CURRENT_PASSWORD_REQUIRED:'false'},{SUPABASE_URL:'https://example.supabase.co'},{SUPABASE_URL:'https://127.0.0.1.example.test'},{SUPABASE_URL:'http://127.0.0.1:4321'},{SUPABASE_URL:'https://user:pass@127.0.0.1:4321'},{SUPABASE_URL:'https://127.0.0.1:4321/path'},{DATABASE_URL:'postgresql://fixture@example.test/db'},{DATABASE_URL:'postgresql://fixture@localhost/db'},{DATABASE_URL:'https://127.0.0.1'},{SUPABASE_PUBLISHABLE_KEY:''}])assert.equal(enabled({...base,...patch}),false,JSON.stringify(patch));
+assert.equal(enabled(null),false);console.log('Local candidate auth gate: production, missing flags and non-loopback endpoints denied; no real service accessed.');

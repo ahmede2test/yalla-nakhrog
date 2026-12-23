@@ -10,7 +10,7 @@ create table yn_owner_candidate.drafts (
  name text not null check (char_length(name) between 1 and 80 and char_length(btrim(name)) > 0 and strpos(name,chr(10))=0 and strpos(name,chr(13))=0 and strpos(name,chr(8232))=0 and strpos(name,chr(8233))=0),
  category text not null check (category in ('restaurant','cafe','entertainment')),
  address text not null default '' check (char_length(address)<=500),
- phone text not null default '' check (char_length(phone)<=32),
+ phone text not null default '' check (char_length(phone)<=30),
  hours text not null default '' check (char_length(hours)<=500),
  description text not null default '' check (char_length(description)<=1000),
  created_at timestamptz not null default now(),

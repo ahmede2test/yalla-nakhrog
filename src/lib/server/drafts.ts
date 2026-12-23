@@ -6,9 +6,10 @@ import {createHash,randomBytes} from 'node:crypto';
 import { Pool, type PoolClient } from 'pg';
 import { z } from 'zod';
 import {cleanDraftName,cleanDraftDescription} from '../draft-text';
+import {productionRuntime} from './environment-gate';
 
 // The API is explicitly opt-in for isolated staging only, never the default.
-export function enabled(){return process.env.DRAFT_API_ENABLED === 'true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL;}
+export function enabled(){return !productionRuntime() && process.env.DRAFT_API_ENABLED === 'true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL;}
 const uuid = z.string().uuid();
 export const draftId = uuid;
 export const draftInput = z.object({name:z.string().transform((value,ctx)=>{const clean=cleanDraftName(value);if(clean===null){ctx.addIssue({code:'custom',message:'Invalid name'});return z.NEVER}return clean}),category:z.enum(['restaurant','cafe','entertainment']),description:z.string().transform((value,ctx)=>{const clean=cleanDraftDescription(value);if(clean===null){ctx.addIssue({code:'custom',message:'Invalid description'});return z.NEVER}return clean}).default(''),address:z.string().trim().max(500).default(''),hours:z.string().trim().max(500).default(''),latitude:z.number().finite().min(-90).max(90).nullable().default(null),longitude:z.number().finite().min(-180).max(180).nullable().default(null)}).strict().refine(data=>(data.latitude===null)===(data.longitude===null));
@@ -19,7 +20,11 @@ export function stageOrigin():string|null{
   try{const raw=process.env.STAGING_AUTH_ORIGIN;if(!raw)return null;const u=new URL(raw);return u.protocol==='https:' && raw===u.origin ? u.origin : null}catch{return null}
 }
 // Auth can be trialled without exposing draft or review APIs. Still staging-only.
-export function stageAuthEnabled(){return process.env.STAGING_AUTH_ENABLED==='true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL && !!stageOrigin()}
+export function stageAuthEnabled(){return !productionRuntime() && process.env.STAGING_AUTH_ENABLED==='true' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY && !!process.env.DATABASE_URL && !!stageOrigin()}
+// The flag is only an operator assertion about the provider configuration;
+// it does not verify direct Supabase enforcement or represent production auth.
+export function stagingLoginCaptchaRequired(){return process.env.STAGING_LOGIN_CAPTCHA_REQUIRED==='true'}
+export function stagingLoginEnabled(){return stageAuthEnabled() && (!stagingLoginCaptchaRequired() || (process.env.SUPABASE_CAPTCHA_ENFORCED==='true' && !!process.env.TURNSTILE_SITE_KEY))}
 export function registrationEnabled(){return process.env.ACCOUNT_SIGNUP_ENABLED==='true' && process.env.SUPABASE_CAPTCHA_ENFORCED==='true' && !!process.env.TURNSTILE_SITE_KEY && stageAuthEnabled()}
 export function allowedStageOrigin(req:Request){return !!stageOrigin() && req.headers.get('origin')===stageOrigin()}
 function cookieSession(req:Request):string|null{
