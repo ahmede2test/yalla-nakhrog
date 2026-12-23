@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');const fs=require('node:fs');const {PGlite}=require('@electric-sql/pglite');
 (async()=>{const db=new PGlite();try{
  await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
- for(const f of ['20261221142859_closed_place_drafts.sql','20261221142907_private_draft_access.sql','20261221142926_private_review_workflow.sql','20261222130000_draft_branches_offers.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ for(const f of ['20261221142859_closed_place_drafts.sql','20261221142907_private_draft_access.sql','20261221142926_private_review_workflow.sql','20261222112423_test_draft_branches_offers.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002';await db.query('insert into auth.users values($1),($2)',[a,b]);
  async function as(user,fn){await db.exec('begin;set local role authenticated');try{await db.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:user,role:'authenticated'})]);const r=await fn();await db.exec('commit');return r}catch(e){await db.exec('rollback');throw e}}
  const draft=(await as(a,()=>db.query("insert into app_private.place_drafts(owner_id,name,category) values($1,'test','cafe') returning id",[a]))).rows[0].id;

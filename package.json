@@ -18,7 +18,11 @@
     "test:place-image": "node tests/place-image.cjs",
     "test:header-add": "node tests/header-add-responsive.cjs",
     "test:draft-extras": "node tests/draft-extras.cjs",
-    "test:demo-ui": "node tests/demo-ui.cjs"
+    "test:demo-ui": "node tests/demo-ui.cjs",
+    "test:test-cleanup": "node tests/test-cleanup.cjs",
+    "test:csv-import": "node tests/csv-import.cjs",
+    "test:owner-notices": "node tests/owner-notices.cjs",
+    "test:pwa-smoke": "node tests/pwa-smoke.cjs"
   },
   "dependencies": {
     "@fontsource/cairo": "^5.3.1",
