@@ -12,7 +12,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   await new Promise((ok,fail)=>{const t=setTimeout(()=>fail(Error('Postgres startup timeout '+logs)),15000);server.stderr.on('data',()=>{if(logs.includes('database system is ready to accept connections')){clearTimeout(t);ok()}});server.once('exit',code=>{clearTimeout(t);fail(Error('postgres exited '+code+' '+logs))})});
   async function connect(){const c=new Client({host:dir,port,user:'postgres',database:'postgres',statement_timeout:10000});await c.connect();clients.push(c);return c}
   const db=await connect(),a=await connect(),b=await connect();
-  for(const f of ['auth-fixture.sql','workflow-fixture.sql','workflow-rpc-experiment.sql','password-finalize-experiment.sql'])await db.query(fs.readFileSync('experiments/production-observed-core/'+f,'utf8'));
+  for(const f of ['auth-fixture.sql','workflow-fixture.sql','workflow-rpc-experiment.sql','workflow-csv-experiment.sql','password-finalize-experiment.sql'])await db.query(fs.readFileSync('experiments/production-observed-core/'+f,'utf8'));
   async function blocked(c){const pid=c.processID;for(let n=0;n<100;n++){const r=await db.query('select cardinality(pg_blocking_pids($1)) > 0 as blocked',[pid]);if(r.rows[0].blocked)return;await new Promise(r=>setTimeout(r,20))}throw Error('expected transaction was not blocked')}
   async function assume(c,uid,sid,aal){await c.query('set local role authenticated');await c.query("select set_config('fixture.sub',$1,true),set_config('fixture.claims',$2,true)",[uid,JSON.stringify({sub:uid,session_id:sid,aal})])}
   const owner='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',admin='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb',ownerSession='11111111-1111-4111-8111-111111111111',adminSession='22222222-2222-4222-8222-222222222222';
@@ -38,6 +38,27 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   await b.query('begin');await b.query("update auth.users set encrypted_password='fixture-reset-3' where id=$1",[owner]);
   await a.query('begin');const finishing=a.query('select app.experimental_finalize_password($1,$2,$3::timestamptz,2) as ok',[owner,session,started]);await blocked(a);await b.query('commit');assert.equal((await finishing).rows[0].ok,false);await a.query('commit');
   assert.deepEqual((await db.query('select must_change,pw_version from app.accounts where user_id=$1',[owner])).rows[0],{must_change:true,pw_version:3});
-  console.log('Isolated PostgreSQL observed-schema concurrency passed: approval/delete and both reset/finalize lock orders. Simulated Auth and local fixture only.');
+  // Two identical retries overlap: only one batch writes rows and audit.
+  const batch='55555555-5555-4555-8555-555555555555',rows=[{name:'مكان استيراد تجريبي',category:'cafe',address:'',phone:'',hours:'',description:''}];
+  await a.query('begin');await assume(a,admin,adminSession,'aal2');
+  assert.equal((await a.query('select public.experimental_csv_import($1,$2,$3::jsonb) as n',[batch,owner,JSON.stringify(rows)])).rows[0].n,1);
+  await b.query('begin');await assume(b,admin,adminSession,'aal2');
+  const retry=b.query('select public.experimental_csv_import($1,$2,$3::jsonb) as n',[batch,owner,JSON.stringify(rows)]);await blocked(b);await a.query('commit');assert.equal((await retry).rows[0].n,1);await b.query('commit');
+  assert.equal((await db.query("select count(*)::int n from app.places where name='مكان استيراد تجريبي'")).rows[0].n,1);
+  assert.equal((await db.query("select count(*)::int n from app.audit where action='csv_import' and target=$1",[batch])).rows[0].n,1);
+  // Same batch ID with a different payload is a conflict, not a silent retry.
+  const conflictBatch='66666666-6666-4666-8666-666666666666';
+  await a.query('begin');await assume(a,admin,adminSession,'aal2');await a.query('select public.experimental_csv_import($1,$2,$3::jsonb)',[conflictBatch,owner,JSON.stringify(rows)]);
+  await b.query('begin');await assume(b,admin,adminSession,'aal2');const conflict=b.query('select public.experimental_csv_import($1,$2,$3::jsonb)',[conflictBatch,owner,JSON.stringify([{...rows[0],name:'اسم مختلف'}])]);
+  await blocked(b);await a.query('commit');await assert.rejects(conflict,e=>e.code==='23505');await b.query('rollback');
+  assert.equal((await db.query("select count(*)::int n from app.places where name='اسم مختلف'")).rows[0].n,0);
+  // If the first transaction rolls back, its waiting retry performs the import.
+  const rollbackBatch='77777777-7777-4777-8777-777777777777',rollbackRows=[{...rows[0],name:'استيراد بعد التراجع'}];
+  await a.query('begin');await assume(a,admin,adminSession,'aal2');await a.query('select public.experimental_csv_import($1,$2,$3::jsonb)',[rollbackBatch,owner,JSON.stringify(rollbackRows)]);
+  await b.query('begin');await assume(b,admin,adminSession,'aal2');const retryAfterRollback=b.query('select public.experimental_csv_import($1,$2,$3::jsonb) as n',[rollbackBatch,owner,JSON.stringify(rollbackRows)]);
+  await blocked(b);await a.query('rollback');assert.equal((await retryAfterRollback).rows[0].n,1);await b.query('commit');
+  assert.equal((await db.query("select count(*)::int n from app.places where name='استيراد بعد التراجع'")).rows[0].n,1);
+  assert.equal((await db.query("select count(*)::int n from app.audit where action='csv_import' and target=$1",[rollbackBatch])).rows[0].n,1);
+  console.log('Isolated PostgreSQL concurrency passed: approval/delete, reset/finalize, CSV same-batch retry and payload conflict. Simulated Auth and local fixture only.');
  }finally{for(const c of clients)await c.end().catch(()=>{});if(server){server.kill('SIGTERM');await Promise.race([new Promise(r=>server.once('exit',r)),new Promise(r=>setTimeout(r,3000))])}fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});
