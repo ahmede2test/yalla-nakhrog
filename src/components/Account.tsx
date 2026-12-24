@@ -5,7 +5,13 @@ import SignupCaptcha from './SignupCaptcha';
 import LocalPasswordGate from './LocalPasswordGate';
 import {LockKeyhole,Mail,ArrowLeft,LogOut} from 'lucide-react';
 type Props={loginEnabled:boolean;signupEnabled:boolean;captchaSiteKey?:string;loginCaptchaRequired?:boolean;localCandidatePassword?:boolean};
-async function request(path:string,method='GET',body?:unknown){const res=await fetch(path,{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const data=await res.json();if(!res.ok)throw Error(data.error||'تعذّرت العملية، حاول لاحقًا');return data}
+const uncertainSignup='تعذّر التأكد من وصول طلب التسجيل. راجع بريدك وانتظر قليلًا قبل إعادة المحاولة.';
+async function request(path:string,method='GET',body?:unknown){
+ const signup=path==='/api/account/register'&&method==='POST';let res:Response;
+ try{res=await fetch(path,{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined})}catch{throw Error(signup?uncertainSignup:'تعذّر الاتصال بالخدمة.')}
+ let data;try{data=await res.json()}catch{throw Error(signup?uncertainSignup:'تعذّر قراءة رد الخدمة.')}
+ if(!res.ok)throw Error(signup&&res.status>=500?uncertainSignup:typeof data?.error==='string'?data.error:'تعذّرت العملية، حاول لاحقًا');return data;
+}
 export default function Account({loginEnabled,signupEnabled,captchaSiteKey,loginCaptchaRequired=false,localCandidatePassword=false}:Props){
  const [captchaToken,setCaptchaToken]=useState(''),[captchaVersion,setCaptchaVersion]=useState(0);
  const handleCaptcha=useCallback((token:string)=>setCaptchaToken(token),[]);

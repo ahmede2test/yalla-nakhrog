@@ -26,7 +26,7 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await assert.rejects(queue(null,0),e=>e.code==='22023');
  const [{id:first}]=await own('select public.experimental_place_submit($1) as id',[place]);
  assert.equal((await queue())[0].name,'اسم أول');
- assert.deepEqual(Object.keys((await queue())[0]).sort(),['address','category','description','hours','id','name','phone','place_id']);
+ assert.deepEqual(Object.keys((await queue())[0]).sort(),['address','category','description','hours','id','name','phone','place_id','submitted_at']);
  assert.deepEqual(await queue(first,1),[]);
  assert.deepEqual(await ownerList(owner,place,1),[]);
  const [{id:secondPlace}]=await save(null,'مكان ثان');
@@ -69,10 +69,25 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  const [{id:third}]=await own('select public.experimental_place_submit($1) as id',[place]);
  await mod('select public.experimental_review($1,$2,$3)',[third,'approved','']);
  assert.equal((await pub())[0].name,'اسم معدل');
+ // Owner sees only their own submission history, including the reviewer's note.
+ const history=(id,at=null,cursor=null,limit=25)=>run('authenticated',id,'aal1','select id,place_id,name,status,decision_note,submitted_at::text as submitted_at from public.experimental_owner_submissions($1,$2,$3)',[at,cursor,limit]);
+ const ownerHistory=await history(owner);assert.equal(ownerHistory.length,3);
+ assert.deepEqual(new Set(ownerHistory.map(x=>x.id)),new Set([first,second,third]));
+ assert.equal(ownerHistory.find(x=>x.id===second).decision_note,'تعديل');
+ assert.deepEqual((await history(other)).map(x=>x.id),[otherSubmission]);
+ assert.deepEqual(Object.keys(ownerHistory[0]).sort(),['decision_note','id','name','place_id','status','submitted_at']);
+ const collected=[];let timestamp=null,cursor=null;
+ for(let i=0;i<4;i++){const rows=await history(owner,timestamp,cursor,1);if(!rows.length)break;collected.push(rows[0].id);timestamp=rows[0].submitted_at;cursor=rows[0].id}
+ assert.deepEqual(collected,ownerHistory.map(x=>x.id));
+ await assert.rejects(history(owner,ownerHistory[0].submitted_at,null),e=>e.code==='22023');
+ await assert.rejects(history(owner,null,null,101),e=>e.code==='22023');
+ await assert.rejects(run('anon',null,null,'select * from public.experimental_owner_submissions()'),e=>e.code==='42501');
+ await assert.rejects(run('authenticated',admin,'aal2','select * from public.experimental_owner_submissions()'),e=>e.code==='42501');
  await assert.rejects(run('authenticated',other,'aal1','select public.experimental_place_delete($1)',[place]),e=>e.code==='42501');
  await own('select public.experimental_place_delete($1)',[place]);
  assert.equal((await pub()).length,0);
  assert.deepEqual(await ownerList(owner),[]);
+ assert.deepEqual(await history(owner),[]);
  assert.deepEqual(await queue(),[]);
  assert.equal((await db.query('select count(*)::int as n from app.submissions where place_id=$1',[place])).rows[0].n,3);
  assert.equal((await db.query("select count(*)::int as n from app.audit where target=$1 and action='place_deleted'",[place])).rows[0].n,1);

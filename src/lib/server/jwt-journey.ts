@@ -4,6 +4,7 @@ import {createClient} from '@supabase/supabase-js';
 import {journeyPreviewEnabled} from './journey';
 import {verifiedSession,json,readDraft,readJson,draftId} from './drafts';
 import {decisionInput,submissionInput} from './reviews';
+import {journeyRows} from './journey-output';
 
 type Operation='draft-list'|'draft-create'|'draft-update'|'draft-delete'|'submission-list'|'submission-create'|'review-list'|'review-decide'|'publication-list'|'publication-unpublish';
 // Never enabled on production. This path requires separately deployed RPCs.
@@ -42,11 +43,12 @@ export async function handleJwtJourney(req:Request,operation:Operation,rawId?:st
   const {data,error}=await client.rpc(name,args);if(error)return rpcError(error,operation);
   if(operation==='draft-delete')return data===true?json({deleted:true}):json({error:'المسودة غير موجودة'},404);
   if(operation==='publication-unpublish')return data===true?json({unpublished:true}):json({error:'المكان غير متاح'},404);
-  if(!Array.isArray(data))return json({error:'تعذرت العملية'},503);
-  if(operation==='draft-list')return json({drafts:data});
-  if(operation==='submission-list'||operation==='review-list')return json({submissions:data});
-  if(operation==='publication-list')return json({publications:data});
-  if(!data[0])return json({error:operation.startsWith('draft-')?'المسودة غير موجودة':'الطلب غير متاح'},404);
-  return operation.startsWith('draft-')?json({draft:data[0]},operation==='draft-create'?201:200):json({submission:data[0]},operation==='submission-create'?201:200);
+  const rows=journeyRows(operation.startsWith('draft-')?'draft':operation==='publication-list'?'publication':'submission',data);
+  if(operation==='draft-list')return json({drafts:rows});
+  if(operation==='submission-list'||operation==='review-list')return json({submissions:rows});
+  if(operation==='publication-list')return json({publications:rows});
+  if(rows.length>1)return json({error:'تعذرت العملية'},503);
+  if(!rows[0])return json({error:operation.startsWith('draft-')?'المسودة غير موجودة':'الطلب غير متاح'},404);
+  return operation.startsWith('draft-')?json({draft:rows[0]},operation==='draft-create'?201:200):json({submission:rows[0]},operation==='submission-create'?201:200);
  }catch{console.error('JWT journey unavailable');return json({error:'تعذرت العملية'},503)}
 }
