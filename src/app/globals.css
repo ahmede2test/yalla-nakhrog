@@ -134,7 +134,6 @@ html{scroll-padding-top:calc(80px + env(safe-area-inset-top, 0px))}body{overflow
 /* Label every illustrative image without changing the card layout. */
 .detail-gallery button{position:relative}.demo-image-badge{position:absolute;inset:auto 8px 8px auto;z-index:2;padding:3px 7px;border-radius:4px;background:#292322e8;color:#fff;font-size:11px;font-weight:800;pointer-events:none}
 
-.beta-warning{position:relative;z-index:1100;background:#432e24;color:#fff;padding:10px 16px;text-align:center;font-size:14px;font-weight:800;line-height:1.7}
 
 /* Reviewed-only catalog: no stock photos or fabricated ratings. */
 .reviewed-layout{grid-template-columns:minmax(0,1fr)}
