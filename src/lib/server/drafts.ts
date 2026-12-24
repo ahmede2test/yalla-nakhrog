@@ -1,3 +1,4 @@
+import {providerFetch} from '@/lib/server/provider-fetch';
 import supabaseCA from './supabase-ca.json';
 import {isSupabasePoolerHost} from './supabase-pooler-host.cjs';
 import 'server-only';
@@ -41,7 +42,7 @@ export async function verifiedSession(req:Request): Promise<{userId:string;acces
   const session=cookieSession(req);
   const stored=session ? await sessionAccessToken(session) : null;
   if(!stored)return null;
-  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
   const {data,error}=await client.auth.getUser(stored.access_token);
   return !error && data.user && uuid.safeParse(data.user.id).success && stored.user_id===data.user.id
     ? {userId:data.user.id,accessToken:stored.access_token}:null;

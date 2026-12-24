@@ -1,3 +1,4 @@
+import {providerFetch} from '@/lib/server/provider-fetch';
 import {createClient} from '@supabase/supabase-js';
 import {z} from 'zod';
 import {registrationEnabled,stageOrigin,allowedStageOrigin,json,readJson,consumeStagingSigninQuota} from '@/lib/server/drafts';
@@ -10,7 +11,7 @@ export async function POST(req:Request){
  try{
   if(!await consumeStagingSigninQuota()){const response=json({error:'محاولات كثيرة، حاول لاحقًا'},429);response.headers.set('Retry-After','60');return response}
   const value=registration.safeParse(await readJson(req));if(!value.success)return json({error:'تأكد من البريد وكلمة السر؛ كلمة السر ١٢ حرفًا على الأقل'},400);
-  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:(url,init)=>fetch(url,{...init,redirect:'error',signal:AbortSignal.timeout(5000)})}});
+  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
   const {error}=await client.auth.signUp({email:value.data.email,password:value.data.password,options:{captchaToken:value.data.captchaToken,emailRedirectTo:`${stageOrigin()}/account`}});
   if(error){console.error('Registration provider rejected request');return json({error:'تعذّر إرسال الطلب، حاول لاحقًا'},503)}
   // Do not return a user, session, token, or account-existence indication.

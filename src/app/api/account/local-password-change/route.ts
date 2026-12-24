@@ -1,3 +1,4 @@
+import {providerFetch} from '@/lib/server/provider-fetch';
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {Pool} from 'pg';
@@ -42,7 +43,7 @@ export async function POST(req:Request){
   const parsed=input.safeParse(await readJson(req));if(!parsed.success)return responseError('INVALID_PASSWORD',400);
   const url=process.env.SUPABASE_URL!,key=process.env.SUPABASE_PUBLISHABLE_KEY!;
   // Get the email from the verified provider, never from the request body.
-  const providerClient=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:(target,init)=>fetch(target,{...init,redirect:'error',signal:AbortSignal.timeout(5000)})}});
+  const providerClient=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
   const {data,error}=await providerClient.auth.getUser(siteSession.accessToken);
   if(error||data.user?.id!==siteSession.userId||!data.user.email)return responseError('NOT_AUTHENTICATED',401);
   const challenges=[...parsed.data.captchaTokens];

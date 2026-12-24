@@ -1,3 +1,4 @@
+import {providerFetch} from '@/lib/server/provider-fetch';
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {draftId,json,verifiedSession} from './drafts';
@@ -12,7 +13,7 @@ export async function handleJwtImages(req:Request,op:Op,rawDraft:string,rawImage
   const d=draftId.safeParse(rawDraft),i=rawImage===undefined?null:draftId.safeParse(rawImage);
   if(!d.success||((op==='get'||op==='delete')&&(!i||!i.success)))return json({error:'بيانات غير صالحة'},400);
   const session=await verifiedSession(req);if(!session)return json({error:'يلزم تسجيل الدخول'},401);
-  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:`Bearer ${session.accessToken}`},fetch:(url,init)=>fetch(url,{...init,signal:AbortSignal.timeout(5000)})}});
+  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:`Bearer ${session.accessToken}`},fetch:providerFetch}});
   let name:string,args:Record<string,unknown>={p_draft:d.data};
   if(op==='create'){const bytes=await readPlaceImage(req);if(!bytes)return json({error:'اختر صورة JPEG أو PNG سليمة بحجم لا يزيد عن ٣ ميجابايت'},400);name='journey_image_create';args.p_data=bytes.toString('base64')}
   else if(op==='list')name='journey_image_list';else{name=op==='get'?'journey_image_get':'journey_image_delete';args.p_image=i?.data}

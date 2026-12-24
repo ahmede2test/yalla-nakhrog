@@ -1,3 +1,4 @@
+import {providerFetch} from '@/lib/server/provider-fetch';
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {journeyPreviewEnabled} from './journey';
@@ -20,7 +21,7 @@ function rpcError(error:{code?:string;message?:string},operation:Operation){
 export async function handleJwtJourney(req:Request,operation:Operation,rawId?:string){
  try{
   const session=await verifiedSession(req);if(!session)return json({error:'يلزم تسجيل الدخول'},401);
-  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:`Bearer ${session.accessToken}`},fetch:(url,init)=>fetch(url,{...init,signal:AbortSignal.timeout(5000)})}});
+  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:`Bearer ${session.accessToken}`},fetch:providerFetch}});
   let name:string,args:Record<string,unknown>={};let id:string|undefined;
   if(['draft-update','draft-delete','review-decide','publication-unpublish'].includes(operation)){const parsed=draftId.safeParse(rawId);if(!parsed.success)return json({error:'بيانات غير صالحة'},400);id=parsed.data}
   switch(operation){
