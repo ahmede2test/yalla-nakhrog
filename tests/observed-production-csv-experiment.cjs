@@ -19,7 +19,7 @@ const {previewCsv}=require('../src/lib/server/csv-review-preview.cjs');
  await assert.rejects(call(admin,'aal2',batch,owner,[row,{...row,name:''}]),e=>e.code==='22023');
  assert.equal((await db.query('select count(*)::int n from app.places')).rows[0].n,0);
  assert.equal((await db.query('select count(*)::int n from app.experimental_csv_receipts')).rows[0].n,0);
- for(const invalid of [[],[null],[{...row,extra:'x'}],[{...row,phone:'bad'}],Array(101).fill(row)])await assert.rejects(call(admin,'aal2',batch,owner,invalid),e=>e.code==='22023');
+ for(const invalid of [[],[null],[{...row,extra:'x'}],[{...row,phone:'bad'}],[{...row,name:'  اسم  '}],Array(101).fill(row)])await assert.rejects(call(admin,'aal2',batch,owner,invalid),e=>e.code==='22023');
  // A failure after inserting rows still rolls back the batch, rows, submissions and audit.
  await db.exec("create function app.fixture_csv_audit_failure() returns trigger language plpgsql as $$begin raise exception 'fixture error'; end$$; create trigger fixture_csv_audit_failure before insert on app.audit for each row execute function app.fixture_csv_audit_failure()");
  await assert.rejects(call(admin,'aal2',batch,owner,rows));
@@ -35,5 +35,22 @@ const {previewCsv}=require('../src/lib/server/csv-review-preview.cjs');
  assert.equal((await db.query("select count(*)::int n from app.submissions where status='pending'")).rows[0].n,2);
  assert.equal((await db.query("select count(*)::int n from app.audit where action='csv_import'")).rows[0].n,1);
  await assert.rejects(run('authenticated',admin,'aal2','select * from app.experimental_csv_receipts'),e=>e.code==='42501');
+ // The receipt contains identifiers and count, not a second copy of phone or file content.
+ const receipt=(await db.query('select to_jsonb(r) as v from app.experimental_csv_receipts r where batch_id=$1',[batch])).rows[0].v;
+ assert.deepEqual(Object.keys(receipt).sort(),['actor','batch_id','imported_count','owner_id','submission_ids']);
+ assert.equal(receipt.submission_ids.length,2);assert(!JSON.stringify(receipt).includes(row.phone));assert(!JSON.stringify(receipt).includes(row.name));
+ // Draft edits and review status changes do not replace the original reviewed snapshots.
+ const first=receipt.submission_ids[0];await db.query("update app.places set name='تعديل محلي' where id=(select place_id from app.submissions where id=$1)",[first]);
+ assert.equal((await call(admin,'aal2',batch,owner,rows))[0].n,2);
+ await run('authenticated',admin,'aal2','select public.experimental_review($1,$2,$3)',[first,'approved','']);
+ assert.equal((await call(admin,'aal2',batch,owner,rows))[0].n,2);
+ // A mutated snapshot conflicts; a missing snapshot fails closed instead of confirming.
+ const original=(await db.query('select snapshot from app.submissions where id=$1',[first])).rows[0].snapshot;
+ await db.query("update app.submissions set snapshot=jsonb_set(snapshot,'{phone}',to_jsonb('changed'::text)) where id=$1",[first]);
+ await assert.rejects(call(admin,'aal2',batch,owner,rows),e=>e.code==='23505');
+ await db.query('update app.submissions set snapshot=$2::jsonb where id=$1',[first,JSON.stringify(original)]);
+ await db.query('delete from app.submissions where id=$1',[first]);
+ await assert.rejects(call(admin,'aal2',batch,owner,rows),e=>e.code==='P0001');
+
  console.log('Observed-core CSV experiment: gated importer, exact-payload idempotency, pending snapshots and rollback on PGlite fixture. No real Supabase.');
  }finally{await db.close()}})().catch(e=>{console.error(e);process.exitCode=1});

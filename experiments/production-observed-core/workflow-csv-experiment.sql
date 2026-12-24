@@ -1,13 +1,15 @@
 -- DISPOSABLE LOCAL FIXTURE ONLY. Not a migration; never apply to Supabase.
 -- Reconstructed schema and fake claims, not a real Auth/RLS/permissions test.
--- Receipt stores the full submitted payload (including phone) for exact equality;
--- retention, sensitive-data handling, owner consent, SECURITY DEFINER ownership,
--- input parity, abuse limits and production schema MUST be redesigned/reviewed.
+-- Receipt stores IDs, not another copy of the submitted payload. Retry compares
+-- against the existing review snapshots; their integrity and retention must be
+-- assured independently. Owner consent, SECURITY DEFINER ownership, input parity,
+-- abuse limits and production schema MUST be redesigned/reviewed.
 begin;
 create table app.experimental_csv_receipts (
  actor uuid not null references auth.users(id), batch_id uuid not null,
- owner_id uuid not null references auth.users(id), payload jsonb not null,
+ owner_id uuid not null references auth.users(id), submission_ids uuid[] not null default array[]::uuid[],
  imported_count integer not null check(imported_count between 1 and 100),
+ check(cardinality(submission_ids) in (0, imported_count)),
  primary key(actor,batch_id)
 );
 alter table app.experimental_csv_receipts enable row level security;
@@ -16,7 +18,8 @@ revoke all on app.experimental_csv_receipts from public,anon,authenticated;
 create function public.experimental_csv_import(p_batch uuid,p_owner uuid,p_rows jsonb)
 returns integer language plpgsql security definer set search_path='' as $$
 declare actor_id uuid:=app.gate('admin'); inserted boolean; receipt app.experimental_csv_receipts%rowtype;
- item jsonb; field text; keys text[]; place_id uuid; place app.places%rowtype;
+ item jsonb; field text; keys text[]; place_id uuid; submission_id uuid; place app.places%rowtype;
+ ids uuid[]:=array[]::uuid[]; existing_rows jsonb; found_count bigint; unique_count bigint;
 begin
  if p_batch is null or p_owner is null or p_owner=actor_id or
     p_rows is null or jsonb_typeof(p_rows) is distinct from 'array' then
@@ -30,12 +33,22 @@ begin
  end if;
  -- The unique index serializes concurrent retries. The receipt and every row
  -- commit together; a conflicting payload is never treated as a retry.
- insert into app.experimental_csv_receipts(actor,batch_id,owner_id,payload,imported_count)
- values(actor_id,p_batch,p_owner,p_rows,pg_catalog.jsonb_array_length(p_rows))
+ insert into app.experimental_csv_receipts(actor,batch_id,owner_id,imported_count)
+ values(actor_id,p_batch,p_owner,pg_catalog.jsonb_array_length(p_rows))
  on conflict(actor,batch_id) do nothing returning true into inserted;
  if not coalesce(inserted,false) then
   select * into receipt from app.experimental_csv_receipts where actor=actor_id and batch_id=p_batch;
-  if not found or receipt.owner_id<>p_owner or receipt.payload is distinct from p_rows then
+  if not found or pg_catalog.cardinality(receipt.submission_ids)<>receipt.imported_count then
+   raise exception 'receipt unavailable' using errcode='P0001';
+  end if;
+  select pg_catalog.count(*),pg_catalog.count(distinct s.id),pg_catalog.jsonb_agg(s.snapshot order by r.ord)
+   into found_count,unique_count,existing_rows
+   from pg_catalog.unnest(receipt.submission_ids) with ordinality as r(id,ord)
+   join app.submissions s on s.id=r.id;
+  if found_count<>receipt.imported_count or unique_count<>receipt.imported_count then
+   raise exception 'receipt unavailable' using errcode='P0001';
+  end if;
+  if receipt.owner_id<>p_owner or existing_rows is distinct from p_rows then
    raise exception 'batch conflict' using errcode='23505';
   end if;
   return receipt.imported_count;
@@ -48,7 +61,9 @@ begin
    if pg_catalog.jsonb_typeof(item->field) is distinct from 'string' then raise exception 'invalid type' using errcode='22023'; end if;
   end loop;
   perform app.experimental_validate_place(item->>'name',item->>'category',item->>'address',item->>'phone',item->>'hours',item->>'description');
-  if (item->>'name') !~ '[[:alnum:]ء-ي٠-٩۰-۹]' or
+  -- Input names must already be trimmed so a stored snapshot matches a retry.
+  if (item->>'name') is distinct from pg_catalog.btrim(item->>'name') or
+     (item->>'name') !~ '[[:alnum:]ء-ي٠-٩۰-۹]' or
      (item->>'name') ~ '^[[:space:]]*[=+@-]' or
      (item->>'address') ~ '^[[:space:]]*[=+@-]' or
      (item->>'hours') ~ '^[[:space:]]*[=+@-]' or
@@ -59,8 +74,11 @@ begin
    values(p_owner,pg_catalog.btrim(item->>'name'),item->>'category',item->>'address',item->>'phone',item->>'hours',item->>'description') returning id into place_id;
   select * into place from app.places where id=place_id;
   insert into app.submissions(place_id,snapshot) values(place_id,pg_catalog.jsonb_build_object(
-   'name',place.name,'category',place.category,'address',place.address,'phone',place.phone,'hours',place.hours,'description',place.description));
+   'name',place.name,'category',place.category,'address',place.address,'phone',place.phone,'hours',place.hours,'description',place.description)) returning id into submission_id;
+  ids:=pg_catalog.array_append(ids,submission_id);
  end loop;
+ update app.experimental_csv_receipts set submission_ids=ids where actor=actor_id and batch_id=p_batch;
+ if not found then raise exception 'receipt unavailable' using errcode='P0001'; end if;
  insert into app.audit(actor,action,target) values(actor_id,'csv_import',p_batch);
  return pg_catalog.jsonb_array_length(p_rows);
 end $$;
