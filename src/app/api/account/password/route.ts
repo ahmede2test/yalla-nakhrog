@@ -3,7 +3,7 @@ import {NextRequest} from 'next/server';
 import {z} from 'zod';
 import {validNewPassword} from '@/lib/new-password.cjs';
 import {readJson} from '@/lib/server/drafts';
-import {accountClient,accountConfiguration,accountResponse} from '@/lib/server/account-session-client';
+import {accountClient,accountConfiguration,accountResponse,accountResponseClearingSession} from '@/lib/server/account-session-client';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -27,10 +27,10 @@ export async function POST(req:NextRequest){
   // A failure or network interruption may still mean the change committed.
   try{
    const changed=await client.auth.updateUser({current_password:data.data.currentPassword,password:data.data.newPassword});
-   if(changed.error||changed.data.user?.id!==checked.data.user.id)return accountResponse(uncertain,503,updates);
+   if(changed.error||changed.data.user?.id!==checked.data.user.id)return accountResponseClearingSession(req,uncertain,503,updates);
    // This does not unlock must_change. Finalization requires an independently
    // verified fresh login and a trusted, race-safe database transaction.
-   return accountResponse({passwordChanged:true,accessGranted:false,message:'تغيّرت كلمة السر. سجّل الدخول من جديد لاستكمال التحقق.'},200,updates);
-  }catch{return accountResponse(uncertain,503,updates)}
+   return accountResponseClearingSession(req,{passwordChanged:true,accessGranted:false,message:'تغيّرت كلمة السر. سجّل الدخول من جديد لاستكمال التحقق.'},200,updates);
+  }catch{return accountResponseClearingSession(req,uncertain,503,updates)}
  }catch{return accountResponse({error:'الخدمة غير متاحة'},503)}
 }

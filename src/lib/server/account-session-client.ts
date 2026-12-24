@@ -18,6 +18,18 @@ export function accountResponse(data:unknown,status:number,updates:CookieUpdate[
  for(const {name,value,options} of updates)response.cookies.set(name,value,{...options,domain:undefined,path:'/',secure:true,httpOnly:true,sameSite:'lax'});
  return response;
 }
+// Clears only this application's auth cookies. This is local browser cleanup;
+// it is not proof that Supabase revoked the corresponding server session.
+export function accountResponseClearingSession(req:NextRequest,data:unknown,status:number,updates:CookieUpdate[]=[]){
+ const response=accountResponse(data,status,updates);
+ const names=new Set([...req.cookies.getAll().map(c=>c.name),...updates.map(c=>c.name)]);
+ for(const name of names){
+  if(name===cookiePrefix||/^__Host-yn-account\.(0|[1-9][0-9]*)$/.test(name)){
+   response.cookies.set(name,'',{path:'/',secure:true,httpOnly:true,sameSite:'lax',maxAge:0});
+  }
+ }
+ return response;
+}
 export function accountClient(req:NextRequest,config:NonNullable<ReturnType<typeof accountConfiguration>>){
  if(!uniqueAccountCookies(req.headers.get('cookie'),cookiePrefix))throw Error('ambiguous cookies');
  const all=req.cookies.getAll().filter(c=>c.name===cookiePrefix||c.name.startsWith(cookiePrefix+'.'));
