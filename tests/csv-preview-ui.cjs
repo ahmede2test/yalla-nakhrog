@@ -22,6 +22,12 @@ const header='name,category,address,phone,hours,description\n';
   await input.setInputFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from(header+'مقهى,cafe,,,,\n,wrong,,,,\n')});
   await page.getByText('السطر 3 · يحتاج تصحيحًا').waitFor();await page.getByText('تحقق من: الاسم، التصنيف.').waitFor();
   assert.equal(await page.getByText('مقهى تجريبي',{exact:true}).count(),0);
+  await input.setInputFiles({name:'columns.csv',mimeType:'text/csv',buffer:Buffer.from(header+'مكان أول,cafe,,,,\nمكان,cafe,,,,,زيادة\n,,,,,\nمكان آخر,cafe,,,,\n')});
+  await page.getByText('الملف: columns.csv — 2 صالح، 2 به أخطاء.').waitFor();
+  await page.getByText('السطر 3 · يحتاج تصحيحًا').waitFor();await page.getByText('تحقق من: عدد الأعمدة.').waitFor();
+  await page.getByText('السطر 4 · يحتاج تصحيحًا').waitFor();await page.getByText('تحقق من: الاسم، التصنيف.').waitFor();
+  await page.screenshot({path:`${dir}/column-errors-mock.jpg`,fullPage:true});
+
   await input.setInputFiles({name:'markup.csv',mimeType:'text/csv',buffer:Buffer.from(header+'<img src=x onerror=alert(1)>,cafe,,,,\n')});
   await page.getByText('<img src=x onerror=alert(1)>',{exact:true}).waitFor();assert.equal(await page.locator('.csv-preview-row img').count(),0);
   await input.setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:Buffer.from([0xff])});await page.getByText(/تعذّرت قراءة الملف/).waitFor();
