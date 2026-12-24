@@ -3,6 +3,7 @@
 // No Supabase, real GoTrue, real provider sessions or customer data.
 const {spawn,execFileSync}=require('node:child_process'),{Client}=require('pg');
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net');
+const {exerciseCsvSqlGuard}=require('./csv-sql-guard-corpus.cjs');
 (async()=>{const native=process.env.PG_NATIVE_DIR;if(!native)throw Error('PG_NATIVE_DIR is required');
  const bin=path.resolve(native,'bin'),lib=path.resolve(native,'lib'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'yn-observed-pg-')),data=path.join(dir,'data'),env={...process.env,LD_LIBRARY_PATH:[lib,process.env.LD_LIBRARY_PATH].filter(Boolean).join(':')};fs.chmodSync(dir,0o700);let server;const clients=[];
  try{
@@ -13,6 +14,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   async function connect(){const c=new Client({host:dir,port,user:'postgres',database:'postgres',statement_timeout:10000});await c.connect();clients.push(c);return c}
   const db=await connect(),a=await connect(),b=await connect();
   for(const f of ['auth-fixture.sql','workflow-fixture.sql','workflow-rpc-experiment.sql','workflow-csv-experiment.sql','password-finalize-experiment.sql'])await db.query(fs.readFileSync('experiments/production-observed-core/'+f,'utf8'));
+  await exerciseCsvSqlGuard(value=>db.query('select app.experimental_validate_csv_row($1::jsonb)',[JSON.stringify(value)]));
+  // Known mismatch: with this fixture's C locale, a Japanese-only name is
+  // valid in JavaScript but conservatively rejected by the SQL letter check.
+  const {previewCsv}=require('../src/lib/server/csv-review-preview.cjs');
+  const japanese=previewCsv(Buffer.from('name,category,address,phone,hours,description\n東京,cafe,,,,\n'))[0];
+  assert.deepEqual(japanese.errors,[]);
+  await assert.rejects(db.query('select app.experimental_validate_csv_row($1::jsonb)',[JSON.stringify(japanese.value)]),e=>e.code==='22023');
+
   async function blocked(c){const pid=c.processID;for(let n=0;n<100;n++){const r=await db.query('select cardinality(pg_blocking_pids($1)) > 0 as blocked',[pid]);if(r.rows[0].blocked)return;await new Promise(r=>setTimeout(r,20))}throw Error('expected transaction was not blocked')}
   async function assume(c,uid,sid,aal){await c.query('set local role authenticated');await c.query("select set_config('fixture.sub',$1,true),set_config('fixture.claims',$2,true)",[uid,JSON.stringify({sub:uid,session_id:sid,aal})])}
   const owner='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',admin='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb',ownerSession='11111111-1111-4111-8111-111111111111',adminSession='22222222-2222-4222-8222-222222222222';
@@ -59,6 +68,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   await blocked(b);await a.query('rollback');assert.equal((await retryAfterRollback).rows[0].n,1);await b.query('commit');
   assert.equal((await db.query("select count(*)::int n from app.places where name='استيراد بعد التراجع'")).rows[0].n,1);
   assert.equal((await db.query("select count(*)::int n from app.audit where action='csv_import' and target=$1",[rollbackBatch])).rows[0].n,1);
-  console.log('Isolated PostgreSQL concurrency passed: approval/delete, reset/finalize, CSV same-batch retry and payload conflict. Simulated Auth and local fixture only.');
+  console.log('Isolated PostgreSQL fixture passed: CSV input guard corpus, known C-locale mismatch, approval/delete, reset/finalize, CSV retries and conflict. Simulated Auth only.');
  }finally{for(const c of clients)await c.end().catch(()=>{});if(server){server.kill('SIGTERM');await Promise.race([new Promise(r=>server.once('exit',r)),new Promise(r=>setTimeout(r,3000))])}fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

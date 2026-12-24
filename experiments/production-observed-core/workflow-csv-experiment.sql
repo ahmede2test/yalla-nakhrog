@@ -15,10 +15,59 @@ create table app.experimental_csv_receipts (
 alter table app.experimental_csv_receipts enable row level security;
 revoke all on app.experimental_csv_receipts from public,anon,authenticated;
 
+
+-- Test-only UTF-16 unit count matches JavaScript String.length for valid text.
+-- Not a general Unicode security library or proof of production parity.
+create function app.experimental_csv_utf16_length(value text) returns integer
+language sql immutable strict set search_path='' as $$
+ select pg_catalog.char_length(value) + pg_catalog.char_length(value)
+  - pg_catalog.char_length(pg_catalog.regexp_replace(value,U&'[\+010000-\+10FFFF]','','g'))
+$$;
+
+create function app.experimental_validate_csv_row(item jsonb) returns void
+language plpgsql immutable set search_path='' as $$
+declare keys text[]; field text; value text; name text; phone text;
+ -- ECMAScript whitespace used by trim()/\s, plus C0 control characters.
+ ws constant text:=U&'[[:space:]\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]';
+ name_forbidden constant text:=U&'[\0001-\001F\007F-\009F\2028\2029\202A-\202E\2066-\2069]';
+ text_forbidden constant text:=U&'[\0001-\0008\000B\000C\000D\000E-\001F\007F-\009F\202A-\202E\2066-\2069]';
+begin
+ if pg_catalog.jsonb_typeof(item) is distinct from 'object' then raise exception 'invalid row' using errcode='22023'; end if;
+ select pg_catalog.array_agg(key order by key) into keys from pg_catalog.jsonb_object_keys(item) as t(key);
+ if keys is distinct from array['address','category','description','hours','name','phone']::text[] then raise exception 'invalid columns' using errcode='22023'; end if;
+ foreach field in array keys loop
+  if pg_catalog.jsonb_typeof(item->field) is distinct from 'string' then raise exception 'invalid type' using errcode='22023'; end if;
+  value:=item->>field;
+  -- The application sends normalized data. Reject a bypass that is not NFC;
+  -- provider/PostgreSQL Unicode version differences still require review.
+  if value is distinct from pg_catalog.normalize(value,'NFC') then raise exception 'not normalized' using errcode='22023'; end if;
+ end loop;
+ name:=item->>'name';phone:=item->>'phone';
+ if name='' or app.experimental_csv_utf16_length(name)>80 or
+    name ~ name_forbidden or name ~ '^[=+@-]' or
+    name is distinct from pg_catalog.btrim(pg_catalog.regexp_replace(name,ws||'+',' ','g')) or
+    name !~ '[[:alnum:]ء-ي٠-٩۰-۹]' then
+  raise exception 'invalid name' using errcode='22023';
+ end if;
+ if (item->>'category') not in ('restaurant','cafe','entertainment') then raise exception 'invalid category' using errcode='22023'; end if;
+ foreach field in array array['address','hours','description'] loop
+  value:=item->>field;
+  if app.experimental_csv_utf16_length(value)>(case when field='description' then 1000 else 500 end) or
+     value ~ text_forbidden or value ~ ('^'||ws||'|'||ws||'$') or value ~ '^[=+@-]' then
+   raise exception 'invalid text' using errcode='22023';
+  end if;
+ end loop;
+ if app.experimental_csv_utf16_length(phone)>30 or phone is distinct from pg_catalog.btrim(phone) or
+    (phone<>'' and phone !~ '^\+?[0-9٠-٩۰-۹ ()-]+$') then
+  raise exception 'invalid phone' using errcode='22023';
+ end if;
+end $$;
+revoke all on function app.experimental_csv_utf16_length(text),app.experimental_validate_csv_row(jsonb) from public,anon,authenticated;
+
 create function public.experimental_csv_import(p_batch uuid,p_owner uuid,p_rows jsonb)
 returns integer language plpgsql security definer set search_path='' as $$
 declare actor_id uuid:=app.gate('admin'); inserted boolean; receipt app.experimental_csv_receipts%rowtype;
- item jsonb; field text; keys text[]; place_id uuid; submission_id uuid; place app.places%rowtype;
+ item jsonb; place_id uuid; submission_id uuid; place app.places%rowtype;
  ids uuid[]:=array[]::uuid[]; existing_rows jsonb; found_count bigint; unique_count bigint;
 begin
  if p_batch is null or p_owner is null or p_owner=actor_id or
@@ -54,22 +103,7 @@ begin
   return receipt.imported_count;
  end if;
  for item in select value from pg_catalog.jsonb_array_elements(p_rows) loop
-  if pg_catalog.jsonb_typeof(item) is distinct from 'object' then raise exception 'invalid row' using errcode='22023'; end if;
-  select pg_catalog.array_agg(key order by key) into keys from pg_catalog.jsonb_object_keys(item) as t(key);
-  if keys is distinct from array['address','category','description','hours','name','phone']::text[] then raise exception 'invalid columns' using errcode='22023'; end if;
-  foreach field in array keys loop
-   if pg_catalog.jsonb_typeof(item->field) is distinct from 'string' then raise exception 'invalid type' using errcode='22023'; end if;
-  end loop;
-  perform app.experimental_validate_place(item->>'name',item->>'category',item->>'address',item->>'phone',item->>'hours',item->>'description');
-  -- Input names must already be trimmed so a stored snapshot matches a retry.
-  if (item->>'name') is distinct from pg_catalog.btrim(item->>'name') or
-     (item->>'name') !~ '[[:alnum:]ء-ي٠-٩۰-۹]' or
-     (item->>'name') ~ '^[[:space:]]*[=+@-]' or
-     (item->>'address') ~ '^[[:space:]]*[=+@-]' or
-     (item->>'hours') ~ '^[[:space:]]*[=+@-]' or
-     (item->>'description') ~ '^[[:space:]]*[=+@-]' or
-     ((item->>'phone')<>'' and (item->>'phone') !~ '^\+?[0-9٠-٩۰-۹ ()-]+$')
-  then raise exception 'invalid value' using errcode='22023'; end if;
+  perform app.experimental_validate_csv_row(item);
   insert into app.places(owner_id,name,category,address,phone,hours,description)
    values(p_owner,pg_catalog.btrim(item->>'name'),item->>'category',item->>'address',item->>'phone',item->>'hours',item->>'description') returning id into place_id;
   select * into place from app.places where id=place_id;

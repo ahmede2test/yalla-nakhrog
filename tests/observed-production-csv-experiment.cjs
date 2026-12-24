@@ -2,8 +2,13 @@
 // PGlite fixture, synthetic claims and reconstructed schema. No Supabase.
 const {PGlite}=require('@electric-sql/pglite'),fs=require('node:fs'),assert=require('node:assert/strict');
 const {previewCsv}=require('../src/lib/server/csv-review-preview.cjs');
+const {exerciseCsvSqlGuard}=require('./csv-sql-guard-corpus.cjs');
 (async()=>{const db=new PGlite();try{
  for(const f of ['auth-fixture.sql','workflow-fixture.sql','workflow-rpc-experiment.sql','workflow-csv-experiment.sql'])await db.exec(fs.readFileSync('experiments/production-observed-core/'+f,'utf8'));
+ await exerciseCsvSqlGuard(value=>db.query('select app.experimental_validate_csv_row($1::jsonb)',[JSON.stringify(value)]));
+ const grants=(await db.query("select has_function_privilege('anon','app.experimental_validate_csv_row(jsonb)','execute') as anon_ok,has_function_privilege('authenticated','app.experimental_validate_csv_row(jsonb)','execute') as user_ok")).rows[0];
+ assert.deepEqual(grants,{anon_ok:false,user_ok:false});
+
  const owner='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',other='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb',admin='cccccccc-cccc-4ccc-cccc-cccccccccccc',session='33333333-3333-4333-8333-333333333333',batch='44444444-4444-4444-8444-444444444444';
  for(const id of [owner,other,admin]){await db.query('insert into auth.users(id) values($1)',[id]);await db.query("update app.accounts set must_change=false,pw_changed_at=now()-interval '1 hour' where user_id=$1",[id]);}
  await db.query("update app.accounts set role='admin' where user_id=$1",[admin]);await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[session,admin]);
@@ -17,6 +22,7 @@ const {previewCsv}=require('../src/lib/server/csv-review-preview.cjs');
  await assert.rejects(call(owner,'aal2',batch,owner,rows),e=>e.code==='42501');
  await assert.rejects(call(admin,'aal2',batch,admin,rows),e=>e.code==='22023');
  await assert.rejects(call(admin,'aal2',batch,owner,[row,{...row,name:''}]),e=>e.code==='22023');
+ await assert.rejects(call(admin,'aal2',batch,owner,[row,{...row,description:'مريب\u202e'}]),e=>e.code==='22023');
  assert.equal((await db.query('select count(*)::int n from app.places')).rows[0].n,0);
  assert.equal((await db.query('select count(*)::int n from app.experimental_csv_receipts')).rows[0].n,0);
  for(const invalid of [[],[null],[{...row,extra:'x'}],[{...row,phone:'bad'}],[{...row,name:'  اسم  '}],Array(101).fill(row)])await assert.rejects(call(admin,'aal2',batch,owner,invalid),e=>e.code==='22023');
@@ -52,5 +58,5 @@ const {previewCsv}=require('../src/lib/server/csv-review-preview.cjs');
  await db.query('delete from app.submissions where id=$1',[first]);
  await assert.rejects(call(admin,'aal2',batch,owner,rows),e=>e.code==='P0001');
 
- console.log('Observed-core CSV experiment: gated importer, exact-payload idempotency, pending snapshots and rollback on PGlite fixture. No real Supabase.');
+ console.log('Observed-core CSV experiment: input guards, gated importer, exact-payload idempotency, pending snapshots and rollback on PGlite fixture. No real Supabase.');
  }finally{await db.close()}})().catch(e=>{console.error(e);process.exitCode=1});
