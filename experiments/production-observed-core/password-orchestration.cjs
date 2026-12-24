@@ -1,4 +1,5 @@
 'use strict';
+const {validNewPassword}=require('../../src/lib/new-password.cjs');
 // LOCAL EXPERIMENT ONLY. Not imported by app routes; never use real credentials.
 // The provider must enforce the old password atomically on update, verify the
 // authenticated user's claims, and issue a genuinely fresh session. Database
@@ -29,7 +30,7 @@ function makeObservedDatabaseAdapter({query,provider}){
 }
 async function changeObservedPassword({principal,currentPassword,newPassword},deps){
  if(!principal||typeof principal.userId!=='string'||!uuid.test(principal.userId)||typeof principal.email!=='string'||!principal.email||principal.email.length>254)return {status:401,error:'NOT_AUTHENTICATED'};
- if(typeof currentPassword!=='string'||!currentPassword||currentPassword.length>128||typeof newPassword!=='string'||newPassword.length<12||newPassword.length>72||newPassword===currentPassword)return {status:400,error:'INVALID_PASSWORD'};
+ if(typeof currentPassword!=='string'||!currentPassword||currentPassword.length>128||!validNewPassword(newPassword)||newPassword===currentPassword)return {status:400,error:'INVALID_PASSWORD'};
  if(!deps||['readGate','authenticate','updatePassword','databaseTime','finalize','isAuthenticatedSession'].some(k=>typeof deps[k]!=='function'))return {status:503,error:'UNAVAILABLE'};
  let attempted=false;
  try{

@@ -1,3 +1,4 @@
+import {validNewPassword} from '@/lib/new-password.cjs';
 import {providerFetch} from '@/lib/server/provider-fetch';
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
@@ -14,7 +15,7 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 // LOCAL FAKE SERVICES ONLY. Not a production password-change API: there is no
 // production role, real MFA/CAPTCHA integration, rate limiting or live review.
-const input=z.object({currentPassword:z.string().min(1).max(128),newPassword:z.string().min(12).max(72),captchaTokens:z.tuple([z.string().min(1).max(2048),z.string().min(1).max(2048)])}).strict().refine(x=>x.captchaTokens[0]!==x.captchaTokens[1]);
+const input=z.object({currentPassword:z.string().min(1).max(128),newPassword:z.string().refine(validNewPassword),captchaTokens:z.tuple([z.string().min(1).max(2048),z.string().min(1).max(2048)])}).strict().refine(x=>x.captchaTokens[0]!==x.captchaTokens[1]);
 let fixturePool:Pool|undefined;
 function pool(){
  if(!fixturePool){const target=new URL(process.env.DATABASE_URL!);for(const key of ['sslmode','sslcert','sslkey','sslrootcert'])target.searchParams.delete(key);

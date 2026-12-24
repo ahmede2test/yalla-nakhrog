@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
+import {validNewPassword} from '@/lib/new-password.cjs';
 
 type Props={onSessionEnded:(message:string)=>void;onLogout:()=>Promise<void>;logoutBusy:boolean};
 // Local fixture UI only; it is not a production first-login gate or real CAPTCHA.
@@ -13,6 +14,7 @@ export default function LocalPasswordGate({onSessionEnded,onLogout,logoutBusy}:P
   }).catch(()=>{if(!controller.signal.aborted)setGate('failed')});return()=>controller.abort();
  },[retry]);
  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setNotice('');
+  if(!validNewPassword(next)){setNotice('كلمة السر الجديدة لازم تكون ١٢ حرفًا على الأقل وبحد أقصى ٧٢ بايت.');return}
   if(next!==confirm){setNotice('كلمتا السر الجديدتان غير متطابقتين.');return}
   if(next===current){setNotice('اختار كلمة سر جديدة مختلفة.');return}
   if(!captchaOne||!captchaTwo||captchaOne===captchaTwo){setNotice('أدخل رمزي اختبار مختلفين.');return}
