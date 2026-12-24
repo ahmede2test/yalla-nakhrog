@@ -4,6 +4,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {z} from 'zod';
 import {providerFetch} from '@/lib/server/provider-fetch';
 import {readJson} from '@/lib/server/drafts';
+import {uniqueAccountCookies} from '@/lib/server/account-cookie-header.cjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -35,10 +36,10 @@ function respond(data:unknown,status:number,updates:CookieUpdate[]=[]){
  return response;
 }
 function clientFor(req:NextRequest,config:NonNullable<ReturnType<typeof configuration>>){
- const all=req.cookies.getAll();
- // A duplicate auth cookie is ambiguous and must not be interpreted as a session.
- const names=all.filter(c=>c.name===cookiePrefix||c.name.startsWith(cookiePrefix+'.')).map(c=>c.name);
- if(new Set(names).size!==names.length)throw Error('ambiguous cookies');
+ // NextRequest.cookies is name-keyed and can already have collapsed duplicate
+ // cookies; inspect the original header before accessing that parsed map.
+ if(!uniqueAccountCookies(req.headers.get('cookie'),cookiePrefix))throw Error('ambiguous cookies');
+ const all=req.cookies.getAll().filter(c=>c.name===cookiePrefix||c.name.startsWith(cookiePrefix+'.'));
  const jar=new Map(all.map(c=>[c.name,c.value])),updates:CookieUpdate[]=[];
  const client=createServerClient(config.url,config.key,{
   cookieOptions:{name:cookiePrefix,path:'/',secure:true,httpOnly:true,sameSite:'lax'},
