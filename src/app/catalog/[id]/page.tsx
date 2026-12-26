@@ -7,6 +7,7 @@ import {FavoriteButton} from '@/components/CatalogFavorites';
 import CatalogMap from '@/components/CatalogMap';
 import PlaceGallery from '@/components/PlaceGallery';
 import SuggestedPlaces,{CATEGORY_LABELS} from '@/components/SuggestedPlaces';
+import ShareButton from '@/components/ShareButton';
 import type {SuggestedPlace} from '@/components/SuggestedPlaces';
 import {catalogDetail,catalogEnabled,searchCatalog} from '@/lib/server/catalog';
 import {z} from 'zod';
@@ -70,7 +71,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <h1>{place.name}</h1>
      <p className="catalog-detail-address"><MapPin size={18}/>{place.address||'العنوان غير متاح حاليًا'}</p>
      <div className="pd-head-actions">
-      <FavoriteButton id={place.id}/>
+      <FavoriteButton id={place.id}/><ShareButton name={place.name}/>
       {telHref&&<a className="pd-call-btn" href={telHref}><Phone size={17}/> اتصل بالمكان</a>}
      </div>
     </header>

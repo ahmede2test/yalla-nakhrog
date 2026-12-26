@@ -48,4 +48,21 @@ assert.match(css, /\.pd-side\{position:sticky/, 'css sticky sidebar');
 assert.match(css, /\.sug-card\{/, 'css suggested cards');
 assert.match(css, /\.sug-circle\{/, 'css overlapping circle thumb');
 
+// --- Reference actions implemented with real behavior ---
+assert.match(page, /<ShareButton/, 'detail share button wired');
+const shareBtn = read('src/components/ShareButton.tsx');
+assert.match(shareBtn, /navigator\.share/, 'share uses native sheet');
+assert.match(shareBtn, /clipboard\.writeText/, 'share falls back to copy link');
+assert.match(gallery, /pd-lightbox/, 'gallery lightbox');
+assert.match(gallery, /aria-modal="true"/, 'lightbox modal semantics');
+assert.match(gallery, /Escape/, 'lightbox keyboard close');
+const layout = read('src/app/layout.tsx');
+assert.match(layout, /<BackToTop\/>/, 'back-to-top mounted globally');
+const backToTop = read('src/components/BackToTop.tsx');
+assert.match(backToTop, /العودة للأعلى/, 'back-to-top labelled');
+assert.match(backToTop, /scrollY>600/, 'back-to-top appears after scroll');
+
+// --- Still honestly absent (need data-model fields, never faked) ---
+assert.doesNotMatch(page, /اكتب تقييم|إبلاغ|ابعت رسالة|المنيو/, 'no fake rating/report/message/menu controls');
+
 console.log('place detail reference-structure guard checks passed');

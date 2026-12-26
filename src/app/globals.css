@@ -481,3 +481,20 @@ body:has(.account-page-split) .site-footer{display:none}
 .site-footer-bottom{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;max-width:1180px;margin:0 auto;width:calc(100% - 40px);padding:18px 0;text-align:start}
 @media(max-width:980px){.site-footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:640px){.site-footer-inner{grid-template-columns:minmax(0,1fr)}}
+.pd-share-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#385b4d;border:1px solid #d9e2d9;font:inherit;font-weight:800;border-radius:10px;padding:11px 18px;min-height:46px;cursor:pointer;transition:border-color .18s ease,color .18s ease}
+.pd-share-btn:hover{border-color:#385b4d;color:#292c29}
+button.pd-gallery-main{border:0;padding:0;background:#f3eee6;cursor:zoom-in;width:100%;text-align:start}
+.pd-lightbox{position:fixed;inset:0;z-index:1200;background:rgba(20,22,20,.93);display:grid;place-items:center;padding:56px 16px}
+.pd-lightbox>img{max-width:min(94vw,1100px);max-height:82vh;object-fit:contain;border-radius:12px;display:block}
+.pd-lightbox-close,.pd-lightbox-nav{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;display:grid;place-items:center;cursor:pointer}
+.pd-lightbox-close{top:16px;inset-inline-end:16px}
+.pd-lightbox-prev{top:50%;transform:translateY(-50%);inset-inline-start:14px}
+.pd-lightbox-next{top:50%;transform:translateY(-50%);inset-inline-end:14px}
+.pd-lightbox-close:hover,.pd-lightbox-nav:hover{background:rgba(255,255,255,.25)}
+.pd-lightbox-counter{position:absolute;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:4px 14px}
+.back-to-top{position:fixed;bottom:20px;inset-inline-end:18px;z-index:900;width:48px;height:48px;border-radius:50%;border:1px solid #eee4df;background:#fff;color:#a43d3f;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(41,44,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.back-to-top.is-visible{opacity:1;transform:none;pointer-events:auto}
+.back-to-top:hover{background:#a43d3f;color:#fff}
+body:has(.account-page-split) .back-to-top{display:none}
+@media(max-width:700px){.back-to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
