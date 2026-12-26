@@ -40,7 +40,7 @@ export function accountResponseClearingSession(req:NextRequest,data:unknown,stat
  const response=accountResponse(data,status,updates);
  const names=new Set([...req.cookies.getAll().map(c=>c.name),...updates.map(c=>c.name)]);
  for(const name of names){
-  if(name===cookiePrefix||/^__Host-yn-account\.(0|[1-9][0-9]*)$/.test(name)){
+  if(name===cookiePrefix||/^__Host-yn-account(\.(0|[1-9][0-9]*)|(-code-verifier|-flows-code-verifier|-flow-[a-z0-9_-]{8,64}-code-verifier)(\.(0|[1-9][0-9]*))?)$/i.test(name)){
    response.cookies.set(name,'',{path:'/',secure:true,httpOnly:true,sameSite:'lax',maxAge:0});
   }
  }
@@ -48,13 +48,17 @@ export function accountResponseClearingSession(req:NextRequest,data:unknown,stat
 }
 export function accountClient(req:NextRequest,config:NonNullable<ReturnType<typeof accountConfiguration>>){
  if(!uniqueAccountCookies(req.headers.get('cookie'),cookiePrefix))throw Error('ambiguous cookies');
- const all=req.cookies.getAll().filter(c=>c.name===cookiePrefix||c.name.startsWith(cookiePrefix+'.'));
+ // @supabase/ssr writes PKCE flow cookies ('<prefix>-flow-<hash>-code-verifier')
+ // during signUp; they must pass through getAll/setAll or signUp throws before
+ // the request ever reaches the provider.
+ const isAccountCookie=(name:string)=>name===cookiePrefix||name.startsWith(cookiePrefix+'.')||(name.startsWith(cookiePrefix+'-')&&name.includes('-code-verifier'));
+ const all=req.cookies.getAll().filter(c=>isAccountCookie(c.name));
  const jar=new Map(all.map(c=>[c.name,c.value])),updates:CookieUpdate[]=[];
  const client=createServerClient(config.url,config.key,{
   cookieOptions:{name:cookiePrefix,path:'/',secure:true,httpOnly:true,sameSite:'lax'},
   cookies:{
    getAll:()=>Array.from(jar,([name,value])=>({name,value})),
-   setAll:(items)=>{for(const item of items){if(item.name!==cookiePrefix&&!item.name.startsWith(cookiePrefix+'.'))throw Error('unexpected auth cookie');jar.set(item.name,item.value);updates.push(item)}}
+   setAll:(items)=>{for(const item of items){if(!isAccountCookie(item.name))throw Error('unexpected auth cookie');jar.set(item.name,item.value);updates.push(item)}}
   },
   global:{fetch:providerFetch}
  });

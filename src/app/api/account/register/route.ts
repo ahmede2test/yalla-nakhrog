@@ -22,14 +22,23 @@ export async function POST(req:NextRequest){
    if(!value.success)return accountResponse({error:'تأكد من البريد وكلمة السر؛ استخدم ١٢ حرفًا على الأقل وبحد أقصى ٧٢ بايت'},400);
    const {client,updates}=accountClient(req,config);
    const {data,error}=await client.auth.signUp({email:value.data.email,password:value.data.password,options:{emailRedirectTo:`${config.origin}/account`,...((value.data.captchaToken)?{captchaToken:value.data.captchaToken}:{})}});
-   if(error){console.error('Live registration rejected');return accountResponse({error:uncertain},503,updates)}
+   if(error){
+    // Log only the provider error code/status (never email or password) so
+    // signup failures stay diagnosable from server logs.
+    console.error('Live registration rejected',error.code??'',error.status??'');
+    if(error.code==='user_already_exists')return accountResponse({error:'البريد ده مسجل عندنا بالفعل. جرّب تسجيل الدخول، أو استخدم «نسيت كلمة السر» لو نسيتها.'},409,updates);
+    if(error.code==='weak_password')return accountResponse({error:'كلمة السر ضعيفة. اختار كلمة سر من ١٢ حرفًا على الأقل فيها حروف وأرقام ورموز.'},400,updates);
+    if(error.status===429||(error.code??'').includes('rate_limit'))return accountResponse({error:'محاولات كثيرة دلوقتي. استنى شوية وجرّب تاني.'},429,updates);
+    if(error.code==='validation_failed')return accountResponse({error:'تأكد من صحة البريد الإلكتروني وكلمة السر، ثم جرّب تاني.'},400,updates);
+    return accountResponse({error:uncertain},503,updates);
+   }
    if(data.session){
     // Confirmation disabled at the provider for this deployment: the user is
     // signed in immediately and cookies are set on this response.
     return accountResponse({message:'تم إنشاء الحساب وتسجيل دخولك. تقدر تضيف مكانك من مساحة صاحب المكان.',authenticated:true},201,updates);
    }
    return accountResponse({message:'لو البريد متاح للتسجيل، هتوصلك رسالة لإكمال الخطوات.'},202,updates);
-  }catch{console.error('Live registration unavailable');return accountResponse({error:uncertain},503)}
+  }catch(err){console.error('Live registration unavailable',err instanceof Error?err.name:'unknown');return accountResponse({error:uncertain},503)}
  }
  if(!registrationEnabled())return json({error:'إنشاء الحسابات غير متاح حاليًا'},503);
  if(!allowedStageOrigin(req))return json({error:'الطلب غير مسموح'},403);
