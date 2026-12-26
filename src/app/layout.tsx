@@ -9,17 +9,60 @@ import SiteFooter from '@/components/SiteFooter';
 import BackToTop from '@/components/BackToTop';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8b3034' };
+const SITE_URL = 'https://yalla-nakhrog.vercel.app';
+const SITE_DESCRIPTION = 'يلا نخرج هو دليلك لمطاعم وكافيهات وأماكن الخروج في شبين الكوم والمنوفية: اكتشف أماكن حلوة قريبة منك، وشوف العنوان والمواعيد والصور، واحفظ أماكنك المفضلة. وعندك مكان؟ ضيفه وابعته للمراجعة عشان يوصل للناس.';
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'يلا نخرج | دليلك للخروجات في شبين الكوم',
-  description: 'اكتشف مطاعم وكافيهات وأماكن خروجات شبين الكوم مع يلا نخرج.',
+  description: SITE_DESCRIPTION,
   applicationName: 'يلا نخرج',
-  // Keep the demo out of search results until real content and launch review are ready.
-  robots: { index: false, follow: false },
+  keywords: ['يلا نخرج', 'خروجات شبين الكوم', 'مطاعم شبين الكوم', 'كافيهات شبين الكوم', 'أماكن خروج المنوفية'],
+  // Owner-approved launch: the public guide is meant to be found on Google
+  // and shared with rich previews. Private/demo routes stay noindexed via
+  // scoped X-Robots-Tag headers in next.config.ts.
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
+  alternates: { canonical: '/' },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'يلا نخرج', statusBarStyle: 'default' },
   other: { 'apple-mobile-web-app-capable': 'yes' },
-  icons: { apple: '/pwa/icon-180.png' },
+  icons: {
+    icon: [
+      { url: '/brand/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/pwa/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/pwa/icon-180.png',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'ar_EG',
+    url: '/',
+    siteName: 'يلا نخرج',
+    title: 'يلا نخرج | خروجات حلوة قريبة منك في شبين الكوم',
+    description: SITE_DESCRIPTION,
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'يلا نخرج — أجواء كافيهات شبين الكوم' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'يلا نخرج | خروجات حلوة قريبة منك في شبين الكوم',
+    description: SITE_DESCRIPTION,
+    images: ['/og-image.jpg'],
+  },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/><BackToTop/></body></html>;
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'يلا نخرج',
+    url: `${SITE_URL}/`,
+    inLanguage: 'ar-EG',
+    description: SITE_DESCRIPTION,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/explore?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/><BackToTop/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema)}}/></body></html>;
 }
