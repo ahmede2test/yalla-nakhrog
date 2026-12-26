@@ -26,6 +26,11 @@ assert.deepEqual(oh.computeOpenStatus({from: '09:00', to: '23:00'}, sunEarlyCair
 assert.deepEqual(oh.computeOpenStatus({from: '18:00', to: '02:00', days: [6]}, sunEarlyCairo).state, 'open');
 // Sundays-only hours are closed on Saturday morning
 assert.deepEqual(oh.computeOpenStatus({from: '09:00', to: '23:00', days: [7]}, satMorningCairo).state, 'closed');
+// Midnight closing written as 24:00 (CSV/API entry) must still compute:
+// Sat 22:00 Cairo is inside 09:00-24:00; Sun 00:30 Cairo is already closed.
+assert.deepEqual(oh.computeOpenStatus({from: '09:00', to: '24:00'}, new Date('2026-12-26T20:00:00Z')).state, 'open');
+assert.deepEqual(oh.computeOpenStatus({from: '09:00', to: '24:00'}, sunEarlyCairo).state, 'closed');
+assert.deepEqual(oh.computeOpenStatus({from: '00:00', to: '24:00'}, satMorningCairo).state, 'open');
 // Missing from/to never guesses
 assert.deepEqual(oh.computeOpenStatus({from: '09:00'}, satMorningCairo).state, 'unknown');
 assert.match(oh.describeOpeningHours({always24: true}), /٢٤/);

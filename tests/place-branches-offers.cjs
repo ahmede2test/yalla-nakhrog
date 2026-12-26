@@ -54,5 +54,9 @@ assert.match(page, /openingHours:\(p\.openingHours/, 'detail page passes real ho
 for (const cls of ['pd-tabs', 'pd-cover-avatar', 'pd-offer', 'pd-branch', 'owner-offer-row', 'sug-open-chip']) {
   assert.ok(css.includes('.' + cls), `CSS defines .${cls}`);
 }
+// Photo-count chip sits opposite the avatar circle (inline-end) so the two
+// never collide on the cover; a soft bottom gradient keeps it legible.
+assert.match(css, /\.pd-cover-count\{[^}]*inset-inline-end/, 'photo count chip avoids the avatar corner');
+assert.match(css, /\.pd-cover::after\{[^}]*linear-gradient/, 'cover has the soft bottom gradient');
 
 console.log('BRANCHES/OFFERS + REFERENCE DETAIL OK');
