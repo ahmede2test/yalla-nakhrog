@@ -496,3 +496,16 @@ body:has(.account-page-split) .back-to-top{display:none}
 @media(max-width:700px){.back-to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 .admin-account-list{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none}.admin-account-list li{border:1px solid #ebe8e2;border-radius:12px;padding:14px 16px;display:grid;gap:4px}.admin-account-list li strong{font-size:16px;overflow-wrap:anywhere}.admin-account-list li span{color:#566057;font-size:14px;line-height:1.7}
+.yn-map-tiles{filter:saturate(1.38) contrast(1.07) brightness(1.01)}
+.yn-map-frame{position:relative}
+.yn-map-frame:fullscreen{height:100%;background:#fff}
+.yn-map-frame:fullscreen .explore-map{height:100%!important}
+.leaflet-control-zoom{border:1px solid rgba(0,0,0,.12)!important;box-shadow:0 1px 5px rgba(0,0,0,.22)!important;border-radius:8px!important;overflow:hidden}
+.leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;font-size:19px!important;color:#333!important}
+.yn-map-tools{position:absolute;top:104px;right:10px;z-index:600;display:flex;flex-direction:column;gap:8px}
+.yn-map-tool-button{width:44px;height:44px;min-width:44px;border:1px solid rgba(0,0,0,.12);border-radius:8px;background:#fff;color:#8b3034;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.22);cursor:pointer}
+.yn-map-tool-button:active{transform:translateY(1px)}
+.yn-map-tool-message{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:600;margin:0;max-width:calc(100% - 24px);background:rgba(255,255,255,.96);color:#5a3b34;border:1px solid rgba(0,0,0,.08);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.yn-cluster{box-shadow:0 0 0 6px rgba(163,61,63,.18),0 3px 10px rgba(41,44,41,.35)}
+.map-extra button{width:44px!important;height:44px!important}
+@media(max-width:700px){.yn-map-tools{top:100px}}

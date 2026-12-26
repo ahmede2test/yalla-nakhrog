@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'يلا نخرج', statusBarStyle: 'default' },
+  other: { 'apple-mobile-web-app-capable': 'yes' },
   icons: { apple: '/pwa/icon-180.png' },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
