@@ -1,0 +1,22 @@
+import 'server-only';
+import {createClient} from '@supabase/supabase-js';
+import {z} from 'zod';
+import {providerFetch} from './provider-fetch';
+import {productionRuntime} from './environment-gate';
+
+// Default off. Never set the flag until the database function, ownership and
+// direct-provider permissions have been independently reviewed and approved.
+export function productionCatalogEnabled(){
+ if(!productionRuntime() || process.env.PRODUCTION_CATALOG_ENABLED!=='true' || !process.env.SUPABASE_PUBLISHABLE_KEY)return false;
+ try{const raw=process.env.SUPABASE_URL||'';const u=new URL(raw);return u.protocol==='https:' && raw===u.origin && /^[a-z0-9-]+\.supabase\.co$/.test(u.hostname)}catch{return false}
+}
+const place=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(120),category:z.enum(['restaurant','cafe','entertainment']),address:z.string().max(500),description:z.string().max(3000),phone:z.string().max(30).optional(),hours:z.string().max(500).optional()});
+const input=z.object({query:z.string().max(120),category:z.enum(['','restaurant','cafe','entertainment','food']),offset:z.number().int().min(0).max(9980),id:z.string().uuid().nullable()});
+export async function readProductionCatalog(query:string,category:string,offset:number,id:string|null){
+ if(!productionCatalogEnabled())throw new Error('Production catalog unavailable');
+ const args=input.parse({query,category,offset,id});
+ const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
+ const {data,error}=await client.rpc('yn_public_catalog',{p_query:args.query,p_category:args.category,p_offset:args.offset,p_id:args.id});
+ if(error)throw new Error('Production catalog unavailable');
+ return z.array(place).max(21).parse(data);
+}

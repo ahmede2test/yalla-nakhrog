@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-labelledby="title">
+  <title id="title">صورة افتراضية للمكان</title>
+  <rect width="800" height="360" fill="#f6eee8"/>
+  <circle cx="400" cy="180" r="115" fill="#ecded6"/>
+  <path d="M332 264V143l68-49 68 49v121" fill="#fffaf6" stroke="#89383d" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M375 264v-72a25 25 0 0 1 50 0v72M315 264h170" fill="none" stroke="#89383d" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="413" cy="229" r="4" fill="#89383d"/>
+</svg>

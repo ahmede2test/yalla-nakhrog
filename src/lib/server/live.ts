@@ -1,0 +1,158 @@
+import 'server-only';
+import {createClient} from '@supabase/supabase-js';
+import {NextRequest} from 'next/server';
+import {z} from 'zod';
+import {providerFetch} from './provider-fetch';
+import {accountClient,accountConfiguration,accountResponse} from './account-session-client';
+import {readJson,draftId} from './drafts';
+import {cleanPlaceFields} from './place-fields.cjs';
+import {previewCsv} from './csv-review-preview.cjs';
+
+// Live journey: enabled only by explicit env flag plus a valid Supabase
+// project URL/key. Every call carries the signed-in user's own access token;
+// the database functions re-check account role, must_change and session
+// freshness, so the publishable key alone grants nothing.
+export function liveEnabled(){
+ if(process.env.LIVE_JOURNEY_ENABLED!=='true')return false;
+ try{
+  const raw=process.env.SUPABASE_URL||'',u=new URL(raw);
+  return u.protocol==='https:'&&raw===u.origin&&/^[a-z0-9-]+\.supabase\.co$/.test(u.hostname)&&!!process.env.SUPABASE_PUBLISHABLE_KEY;
+ }catch{return false}
+}
+
+export type LiveSession={token:string;userId:string;updates:ReturnType<typeof accountClient>['updates'];origin:string};
+
+export async function liveSession(req:NextRequest):Promise<LiveSession|null>{
+ const config=accountConfiguration(req);
+ if(!config)return null;
+ try{
+  const {client,updates}=accountClient(req,config);
+  const {data,error}=await client.auth.getSession();
+  if(error||!data.session)return null;
+  const check=await client.auth.getUser(data.session.access_token);
+  if(check.error||!check.data.user)return null;
+  return {token:data.session.access_token,userId:check.data.user.id,updates,origin:config.origin};
+ }catch{return null}
+}
+
+export function liveClient(token:string){
+ return createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{
+  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
+  global:{headers:{Authorization:`Bearer ${token}`},fetch:providerFetch}});
+}
+
+export async function liveRpcState(token:string){
+ const {data,error}=await liveClient(token).rpc('yn_account_state');
+ if(error)throw new Error('state unavailable');
+ return z.object({role:z.enum(['owner','admin']),must_change:z.boolean()}).parse(data);
+}
+
+// After a password change the old sessions are deleted by the database
+// trigger; the fresh login session is newer than pw_changed_at, which is
+// exactly what yn_complete_password_change verifies before unlocking.
+export async function liveTryComplete(token:string):Promise<boolean>{
+ const {data,error}=await liveClient(token).rpc('yn_complete_password_change');
+ return !error&&data===true;
+}
+
+type Op='draft-list'|'draft-create'|'draft-update'|'draft-delete'|'submission-list'|'submission-create'|'review-list'|'review-decide'|'publication-list'|'publication-unpublish';
+const draftOut=z.object({id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),published:z.boolean().optional()});
+const submissionOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),status:z.enum(['pending','approved','rejected','withdrawn']),decision_note:z.string().nullable(),submitted_at:z.string()});
+const reviewOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),submitted_at:z.string()});
+const decision=z.object({decision:z.enum(['approved','rejected']),note:z.string().trim().max(500)}).strict().refine(v=>v.decision!=='rejected'||!!v.note);
+const submitInput=z.object({draftId:z.string().uuid()}).strict();
+
+function rpcFailure(error:{code?:string},op:Op,respond:(d:unknown,s:number)=>Response){
+ if(error.code==='42501')return respond({error:op.startsWith('review-')?'غير مصرح':'المكان غير متاح أو الحساب غير مفعّل'},403);
+ if(error.code==='23505')return respond({error:'يوجد طلب قيد المراجعة لهذه المسودة بالفعل'},409);
+ if(error.code==='P0001')return respond({error:op==='review-decide'?'الطلب لم يعد قيد المراجعة':'لا يمكن تنفيذ الطلب في حالته الحالية؛ يوجد طلب قيد المراجعة أو تغيّرت الحالة'},409);
+ if(error.code==='22023'||error.code==='23514')return respond({error:'بيانات غير صالحة'},400);
+ console.error('Live journey RPC failed');
+ return respond({error:'تعذّرت العملية'},503);
+}
+
+export async function handleLiveJourney(req:NextRequest,op:Op,rawId?:string){
+ const session=await liveSession(req);
+ if(!session)return accountResponse({error:'يلزم تسجيل الدخول'},401);
+ const respond=(data:unknown,status:number)=>accountResponse(data,status,session.updates);
+ if(!['GET','HEAD'].includes(req.method.toUpperCase())&&req.headers.get('origin')!==session.origin){
+  return respond({error:'الطلب غير مسموح'},403);
+ }
+ try{
+  let id:string|undefined;
+  if(['draft-update','draft-delete','review-decide','publication-unpublish'].includes(op)){
+   const parsed=draftId.safeParse(rawId);
+   if(!parsed.success)return respond({error:'بيانات غير صالحة'},400);
+   id=parsed.data;
+  }
+  const client=liveClient(session.token);
+  let name:string,args:Record<string,unknown>={};
+  switch(op){
+   case 'draft-list':name='yn_owner_places';break;
+   case 'publication-list':name='yn_owner_publications';break;
+   case 'submission-list':name='yn_owner_submissions';break;
+   case 'review-list':name='yn_review_queue';break;
+   case 'draft-create':case 'draft-update':{
+    const value=cleanPlaceFields(await readJson(req));
+    if(!value)return respond({error:'بيانات غير صالحة'},400);
+    name='yn_place_save';
+    args={p_id:id??null,p_name:value.name,p_category:value.category,p_address:value.address,p_phone:value.phone,p_hours:value.hours,p_description:value.description};
+    break;
+   }
+   case 'draft-delete':name='yn_place_delete';args={p_id:id};break;
+   case 'publication-unpublish':name='yn_owner_unpublish';args={p_id:id};break;
+   case 'submission-create':{
+    const parsed=submitInput.safeParse(await readJson(req));
+    if(!parsed.success)return respond({error:'بيانات غير صالحة'},400);
+    name='yn_place_submit';args={p_id:parsed.data.draftId};break;
+   }
+   case 'review-decide':{
+    const parsed=decision.safeParse(await readJson(req));
+    if(!parsed.success)return respond({error:'بيانات غير صالحة'},400);
+    name='yn_review_decide';args={p_submission:id,p_decision:parsed.data.decision,p_note:parsed.data.note};break;
+   }
+  }
+  const {data,error}=await client.rpc(name,args);
+  if(error)return rpcFailure(error,op,respond);
+  if(op==='draft-list')return respond({drafts:z.array(draftOut).max(200).parse(data)},200);
+  if(op==='submission-list')return respond({submissions:z.array(submissionOut).max(200).parse(data)},200);
+  if(op==='review-list')return respond({submissions:z.array(reviewOut).max(200).parse(data)},200);
+  if(op==='publication-list')return respond({publications:z.array(z.object({id:z.string().uuid(),name:z.string(),visible:z.boolean()})).max(200).parse(data)},200);
+  if(op==='draft-delete')return respond({deleted:true},200);
+  if(op==='publication-unpublish')return respond({unpublished:true},200);
+  if(op==='review-decide')return respond({decided:true},200);
+  const returnedId=z.string().uuid().parse(data);
+  return op==='submission-create'
+   ?respond({submission:{id:returnedId}},201)
+   :respond({draft:{id:returnedId}},op==='draft-create'?201:200);
+ }catch{console.error('Live journey unavailable');return respond({error:'تعذّرت العملية'},503)}
+}
+
+// CSV import (six columns). Valid rows become drafts and are submitted for
+// review immediately; nothing is published without an admin decision.
+export async function handleLiveCsvImport(req:NextRequest){
+ const session=await liveSession(req);
+ if(!session)return accountResponse({error:'يلزم تسجيل الدخول'},401);
+ if(req.headers.get('origin')!==session.origin)return accountResponse({error:'الطلب غير مسموح'},403,session.updates);
+ const respond=(data:unknown,status:number)=>accountResponse(data,status,session.updates);
+ try{
+  const text=await req.text();
+  const bytes=new TextEncoder().encode(text);
+  let rows;
+  try{rows=previewCsv(bytes)}catch{return respond({error:'تعذّرت قراءة الملف. تأكد من ترميز UTF-8 والأعمدة الستة وترتيبها name,category,address,phone,hours,description.'},400)}
+  const client=liveClient(session.token);
+  let imported=0,submitted=0;
+  const failed:{line:number;error:string}[]=[];
+  for(const row of rows){
+   if(row.errors.length||!row.value){failed.push({line:row.line,error:'صف غير صالح: '+row.errors.join(', ')});continue}
+   const v=row.value;
+   const saved=await client.rpc('yn_place_save',{p_id:null,p_name:v.name,p_category:v.category,p_address:v.address,p_phone:v.phone,p_hours:v.hours,p_description:v.description});
+   if(saved.error){failed.push({line:row.line,error:'تعذّر حفظ الصف'});continue}
+   imported++;
+   const sent=await client.rpc('yn_place_submit',{p_id:saved.data});
+   if(sent.error){failed.push({line:row.line,error:'حُفظت المسودة ولم تُرسل للمراجعة'});continue}
+   submitted++;
+  }
+  return respond({imported,submitted,failed},200);
+ }catch{console.error('Live CSV import unavailable');return respond({error:'تعذّر استيراد الملف'},503)}
+}

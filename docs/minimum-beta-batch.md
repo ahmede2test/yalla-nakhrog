@@ -1,0 +1,7 @@
+# Minimum beta: review reason and premium foundation
+
+This batch adds mandatory rejection reasons in the review API and database constraints for future writes (the constraints are NOT VALID for historic rows). It provides validation in the existing local test review screen. SQL and HTTP behavior are tested using PGlite and simulated Supabase Auth; screenshots at 320, 390, 768 and 1440 are local mocked review UI only. Nothing has been tested with a live reviewer or end-to-end on Vercel.
+
+Test-only migrations add `plan` and `premium_until` to the private catalog. `app_private.set_premium` allows a reviewer only when the request claims AAL2, checks expiry, and sets/clears both fields. Tests use simulated claims in a rolled-back local transaction. This is not a working admin button or complete 2FA: the app's current server session flow does not pass an independently verified AAL2 claim to database requests. Do not enable any endpoint until MFA is genuinely implemented and validated end-to-end. Expired `premium_until` must be treated as inactive; automated expiry behavior, audit history and public display are not implemented. There is no payment.
+
+Test project migrations: `20261222120735_test_rejection_reason`, `20261222120741_test_premium_foundation`, `20261222120858_test_premium_plan`. Production untouched. Registration, public publication and upload gates remain closed. No user data was deleted. Legal review, CAPTCHA, backups/restore, monitoring, real account isolation and Vercel verification remain outstanding.

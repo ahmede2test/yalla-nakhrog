@@ -1,0 +1,3 @@
+'use client';
+import Link from 'next/link';import {usePathname} from 'next/navigation';import {Home,Compass,Plus,Heart,UserRound} from 'lucide-react';
+export default function MobileNav(){const path=usePathname();return <nav className="mobile-nav" aria-label="التنقل السفلي">{[{href:'/',label:'الرئيسية',Icon:Home},{href:'/explore',label:'استكشف',Icon:Compass},{href:'/add-place',label:'ضيف مكان',Icon:Plus},{href:'/favorites',label:'المفضلة',Icon:Heart},{href:'/account',label:'حسابي',Icon:UserRound}].map(({href,label,Icon})=><Link key={href} href={href} aria-current={path===href?'page':undefined}><Icon size={21}/><span>{label}</span></Link>)}</nav>}

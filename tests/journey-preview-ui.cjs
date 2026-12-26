@@ -1,0 +1,14 @@
+// Preview-gated UI with mocked APIs; this is NOT a real-account or Vercel test.
+const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox']});try{for(const width of [320,390,768,1440]){
+ const page=await browser.newPage({viewport:{width,height:900}});let drafts=[],submissions=[],calls=0;const id='10000000-0000-4000-8000-000000000001';const dir=`docs/visual-checks/journey-preview/${width}`;fs.mkdirSync(dir,{recursive:true});
+ await page.route('**/api/staging/session',r=>r.fulfill({json:{authenticated:true}}));
+ await page.route('**/api/drafts',async r=>{if(r.request().method()==='POST'){const body=r.request().postDataJSON();drafts=[{id,...body}];return r.fulfill({json:{draft:drafts[0]}})}return r.fulfill({json:{drafts}})});
+ await page.route('**/api/submissions',async r=>{if(r.request().method()==='POST')submissions=[{id,name:drafts[0].name,status:'pending',decision_note:null}];return r.fulfill({json:{submissions}})});
+ await page.route('**/api/review',r=>r.fulfill({json:{submissions:submissions.map(s=>({...s,category:'cafe',address:'عنوان اختباري',description:'وصف اختباري',hours:'',latitude:null,longitude:null}))}}));
+ await page.route('**/api/review/*',r=>{calls++;return r.fulfill({json:{submission:{status:'rejected'}}})});
+ page.on('dialog',d=>d.accept());
+ await page.goto('http://127.0.0.1:3024/account');await page.getByRole('heading',{name:'أهلًا برجوعك'}).waitFor();await page.screenshot({path:`${dir}/account-mock.jpg`,fullPage:true});
+ await page.goto('http://127.0.0.1:3024/add-place/form');await page.getByLabel('اسم المكان').fill('مكان اختبار غير حقيقي');await page.getByLabel('عنوان المكان').fill('عنوان اختباري');await page.getByRole('button',{name:'حفظ المسودة'}).click();await page.getByText('تم حفظ المسودة. لم تُرسل للمراجعة بعد.').waitFor();await page.screenshot({path:`${dir}/owner-mock.jpg`,fullPage:true});await page.getByRole('button',{name:'إرسال للمراجعة'}).click();await page.getByText('قيد المراجعة',{exact:true}).waitFor();
+ await page.goto('http://127.0.0.1:3024/admin');await page.getByRole('heading',{name:'مكان اختبار غير حقيقي'}).waitFor();await page.getByRole('button',{name:'رفض تجريبي'}).click();await page.getByText('اكتب سبب الرفض قبل حفظ القرار.').waitFor();assert.equal(calls,0);await page.screenshot({path:`${dir}/admin-mock.jpg`,fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.getByLabel('الملاحظة (مطلوبة عند الرفض)').fill('عنوان ناقص');await page.getByRole('button',{name:'رفض تجريبي'}).click();await page.getByText('اتسجل القرار التجريبي. المكان لم يُنشر.').waitFor();assert.equal(calls,1);await page.close();console.log(`Preview journey UI (mock APIs) ${width} passed`);
+ }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,4 @@
+import {authorizeUser,json,readJson,draftId} from '@/lib/server/drafts';
+import {editorialEnabled,candidateInput,updateCandidate} from '@/lib/server/editorial';
+export const runtime='nodejs';export const dynamic='force-dynamic';
+export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){if(!editorialEnabled())return json({error:'الخدمة غير مفعّلة'},503);try{const user=await authorizeUser(req);if(user instanceof Response)return user;const id=draftId.safeParse((await params).id);const data=candidateInput.safeParse(await readJson(req));if(!id.success||!data.success)return json({error:'بيانات غير صالحة'},400);const result=await updateCandidate(user,id.data,data.data);if(!result.authorized)return json({error:'غير مصرح'},403);return result.candidate?json({candidate:result.candidate}):json({error:'المسودة غير متاحة'},404)}catch{console.error('Editorial update failed');return json({error:'تعذرت العملية'},503)}}

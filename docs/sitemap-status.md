@@ -1,0 +1,9 @@
+# Sitemap and catalog data boundary
+
+The sitemap index is empty while `CATALOG_API_ENABLED` is off. When enabled, `DATABASE_URL` and a fixed HTTPS `SITEMAP_ORIGIN` are required; missing configuration or database failure yields 503 rather than falling back to demo or guessing a host. Every page is `no-store`, reads the database's current `visible=true` IDs, and contains at most 50,000 URLs; the index limits itself to 42,950 pages to stay within the SQL integer offset. Pagination does not provide a single consistent snapshot across requests: updates between requests can temporarily skip or duplicate entries. Every individual response nevertheless reads only entries currently visible in its DB snapshot. General `noindex` headers remain in place before launch.
+
+`npm run test:backend-e2e` passes with PGlite/mock Auth, including a local 61-record fixture (constraints relaxed only in the ephemeral test database), published and hidden entries, and invalid page numbers. It does not test the 50,000-entry boundary, concurrent publication changes, a live Vercel deployment, or CDN behavior. Live Vercel hidden-place, search, and sitemap checks remain a condition before the closed beta. Production was not touched.
+
+Migration `20261222114956_catalog_sitemap.sql` was applied to `yalla-nakhrog-test`; read-only verification reported zero visible entries, execute access for anon and no direct anon table select. The local migration matches the test migration's behavior; SQL has not been compared byte-for-byte.
+
+The public catalog adapter validates the reviewed public snapshot and does not fill missing ratings, images or offers with demo values. It is used by the existing catalog routes, but the main home, explore and detail screens still use demo data. Their real-data connection is not complete.

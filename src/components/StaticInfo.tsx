@@ -1,0 +1,2 @@
+import Link from 'next/link';import SiteHeader from './SiteHeader';
+export default function StaticInfo({title,children}:{title:string;children:React.ReactNode}){return <><SiteHeader/><main className="demo-shell"><article className="demo-narrow"><span className="demo-eyebrow">مسودة توضيحية · ليست صياغة قانونية نهائية</span><h1>{title}</h1>{children}<Link className="demo-outline" href="/">العودة للرئيسية</Link></article></main></>}

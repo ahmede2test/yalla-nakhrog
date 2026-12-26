@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {uniqueAccountCookies}=require('../src/lib/server/account-cookie-header.cjs');
+const p='__Host-yn-account';
+assert.equal(uniqueAccountCookies(null,p),true);
+assert.equal(uniqueAccountCookies(`other=a; ${p}=abc`,p),true);
+assert.equal(uniqueAccountCookies(`${p}.0=one; ${p}.1=two`,p),true);
+assert.equal(uniqueAccountCookies(`${p}=a; ${p}=b`,p),false);
+assert.equal(uniqueAccountCookies(`${p}.0=a; other=x; ${p}.0=b`,p),false);
+assert.equal(uniqueAccountCookies(`other=a; other=b; ${p}=abc`,p),true);
+assert.equal(uniqueAccountCookies(`${p}-other=a; ${p}-other=b`,p),true);
+console.log('Raw auth cookie duplicate checks passed');

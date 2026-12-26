@@ -1,0 +1,5 @@
+import {authorizeUser,json,readJson} from '@/lib/server/drafts';
+import {editorialEnabled,candidateInput,listCandidates,createCandidate} from '@/lib/server/editorial';
+export const runtime='nodejs';export const dynamic='force-dynamic';
+export async function GET(req:Request){if(!editorialEnabled())return json({error:'الخدمة غير مفعّلة'},503);try{const user=await authorizeUser(req);if(user instanceof Response)return user;const candidates=await listCandidates(user);return candidates===null?json({error:'غير مصرح'},403):json({candidates})}catch{console.error('Editorial list failed');return json({error:'تعذرت العملية'},503)}}
+export async function POST(req:Request){if(!editorialEnabled())return json({error:'الخدمة غير مفعّلة'},503);try{const user=await authorizeUser(req);if(user instanceof Response)return user;const data=candidateInput.safeParse(await readJson(req));if(!data.success)return json({error:'بيانات غير صالحة'},400);const candidate=await createCandidate(user,data.data);return candidate===null?json({error:'غير مصرح'},403):json({candidate},201)}catch{console.error('Editorial create failed');return json({error:'تعذرت العملية'},503)}}

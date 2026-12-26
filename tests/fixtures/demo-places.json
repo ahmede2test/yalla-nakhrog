@@ -1,0 +1,812 @@
+[
+  {
+    "id": 1,
+    "name": "سفرة وونس",
+    "english": "Illustrative example 1",
+    "category": "مطاعم",
+    "subtype": "أكل شرقي",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 1، شبين الكوم",
+    "image": "/images/restaurant.webp",
+    "gallery": [
+      "/images/restaurant.webp",
+      "/images/restaurant-2.webp",
+      "/images/restaurant-3.webp"
+    ],
+    "description": "أطباق شرقية ولمّة دافية على سفرة مليانة حكايات.",
+    "lat": 30.5574,
+    "lng": 31.0101,
+    "rating": 4,
+    "reviews": 12,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "حكاية طاسة",
+    "english": "Illustrative example 2",
+    "category": "مطاعم",
+    "subtype": "مشويات",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 2، شبين الكوم",
+    "image": "/images/restaurant-2.webp",
+    "gallery": [
+      "/images/restaurant-2.webp",
+      "/images/restaurant-3.webp",
+      "/images/restaurant.webp"
+    ],
+    "description": "نكهات مشوية ومقبلات خفيفة في جو مريح.",
+    "lat": 30.558400000000002,
+    "lng": 31.0101,
+    "rating": 4.1,
+    "reviews": 19,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "بيت الزعتر",
+    "english": "Illustrative example 3",
+    "category": "مطاعم",
+    "subtype": "معجنات",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 3، شبين الكوم",
+    "image": "/images/restaurant-3.webp",
+    "gallery": [
+      "/images/restaurant-3.webp",
+      "/images/restaurant.webp",
+      "/images/restaurant-2.webp"
+    ],
+    "description": "وصفات بسيطة وأكل طازة يناسب خروجة العيلة.",
+    "lat": 30.5594,
+    "lng": 31.0101,
+    "rating": 4.2,
+    "reviews": 26,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "باب الفرن",
+    "english": "Illustrative example 4",
+    "category": "مطاعم",
+    "subtype": "أكل بيتي",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 4، شبين الكوم",
+    "image": "/images/restaurant.webp",
+    "gallery": [
+      "/images/restaurant.webp",
+      "/images/restaurant-2.webp",
+      "/images/restaurant-3.webp"
+    ],
+    "description": "أطباق شرقية ولمّة دافية على سفرة مليانة حكايات.",
+    "lat": 30.5604,
+    "lng": 31.0101,
+    "rating": 4.3,
+    "reviews": 33,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "لمة وملح",
+    "english": "Illustrative example 5",
+    "category": "مطاعم",
+    "subtype": "برجر",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 5، شبين الكوم",
+    "image": "/images/restaurant-2.webp",
+    "gallery": [
+      "/images/restaurant-2.webp",
+      "/images/restaurant-3.webp",
+      "/images/restaurant.webp"
+    ],
+    "description": "نكهات مشوية ومقبلات خفيفة في جو مريح.",
+    "lat": 30.561400000000003,
+    "lng": 31.0101,
+    "rating": 4.4,
+    "reviews": 40,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "رشة فلفل",
+    "english": "Illustrative example 6",
+    "category": "مطاعم",
+    "subtype": "أكل شرقي",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 6، شبين الكوم",
+    "image": "/images/restaurant-3.webp",
+    "gallery": [
+      "/images/restaurant-3.webp",
+      "/images/restaurant.webp",
+      "/images/restaurant-2.webp"
+    ],
+    "description": "وصفات بسيطة وأكل طازة يناسب خروجة العيلة.",
+    "lat": 30.5574,
+    "lng": 31.0101,
+    "rating": 4.5,
+    "reviews": 47,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "لقمة وسعادة",
+    "english": "Illustrative example 7",
+    "category": "مطاعم",
+    "subtype": "مشويات",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 7، شبين الكوم",
+    "image": "/images/restaurant.webp",
+    "gallery": [
+      "/images/restaurant.webp",
+      "/images/restaurant-2.webp",
+      "/images/restaurant-3.webp"
+    ],
+    "description": "أطباق شرقية ولمّة دافية على سفرة مليانة حكايات.",
+    "lat": 30.558400000000002,
+    "lng": 31.0101,
+    "rating": 4.6,
+    "reviews": 54,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "طبق وحكاية",
+    "english": "Illustrative example 8",
+    "category": "مطاعم",
+    "subtype": "معجنات",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 8، شبين الكوم",
+    "image": "/images/restaurant-2.webp",
+    "gallery": [
+      "/images/restaurant-2.webp",
+      "/images/restaurant-3.webp",
+      "/images/restaurant.webp"
+    ],
+    "description": "نكهات مشوية ومقبلات خفيفة في جو مريح.",
+    "lat": 30.5594,
+    "lng": 31.0101,
+    "rating": 4.7,
+    "reviews": 61,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "فرن الحارة",
+    "english": "Illustrative example 9",
+    "category": "مطاعم",
+    "subtype": "أكل بيتي",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 9، شبين الكوم",
+    "image": "/images/restaurant-3.webp",
+    "gallery": [
+      "/images/restaurant-3.webp",
+      "/images/restaurant.webp",
+      "/images/restaurant-2.webp"
+    ],
+    "description": "وصفات بسيطة وأكل طازة يناسب خروجة العيلة.",
+    "lat": 30.5604,
+    "lng": 31.0101,
+    "rating": 4.8,
+    "reviews": 68,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "مائدة نور",
+    "english": "Illustrative example 10",
+    "category": "مطاعم",
+    "subtype": "برجر",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 10، شبين الكوم",
+    "image": "/images/restaurant.webp",
+    "gallery": [
+      "/images/restaurant.webp",
+      "/images/restaurant-2.webp",
+      "/images/restaurant-3.webp"
+    ],
+    "description": "أطباق شرقية ولمّة دافية على سفرة مليانة حكايات.",
+    "lat": 30.561400000000003,
+    "lng": 31.0101,
+    "rating": 4,
+    "reviews": 75,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "بن وورد",
+    "english": "Illustrative example 11",
+    "category": "كافيهات",
+    "subtype": "قهوة مختصة",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 1، شبين الكوم",
+    "image": "/images/cafe.webp",
+    "gallery": [
+      "/images/cafe.webp",
+      "/images/cafe-2.webp",
+      "/images/cafe-3.webp"
+    ],
+    "description": "قهوة على رواقة ومساحة حلوة للّمة والكلام.",
+    "lat": 30.5574,
+    "lng": 31.011100000000003,
+    "rating": 4,
+    "reviews": 12,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "ركن القهوة",
+    "english": "Illustrative example 12",
+    "category": "كافيهات",
+    "subtype": "حلويات",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 2، شبين الكوم",
+    "image": "/images/cafe-2.webp",
+    "gallery": [
+      "/images/cafe-2.webp",
+      "/images/cafe-3.webp",
+      "/images/cafe.webp"
+    ],
+    "description": "مشروبات دافية وحلويات تخلي اليوم ألطف.",
+    "lat": 30.558400000000002,
+    "lng": 31.011100000000003,
+    "rating": 4.1,
+    "reviews": 19,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "مزاج الصبح",
+    "english": "Illustrative example 13",
+    "category": "كافيهات",
+    "subtype": "كوفي شوب",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 3، شبين الكوم",
+    "image": "/images/cafe-3.webp",
+    "gallery": [
+      "/images/cafe-3.webp",
+      "/images/cafe.webp",
+      "/images/cafe-2.webp"
+    ],
+    "description": "ركن هادي لمشروبك المفضل وقعدة مع صحابك.",
+    "lat": 30.5594,
+    "lng": 31.011100000000003,
+    "rating": 4.2,
+    "reviews": 26,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "فنجان وحكاية",
+    "english": "Illustrative example 14",
+    "category": "كافيهات",
+    "subtype": "فطور",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 4، شبين الكوم",
+    "image": "/images/cafe.webp",
+    "gallery": [
+      "/images/cafe.webp",
+      "/images/cafe-2.webp",
+      "/images/cafe-3.webp"
+    ],
+    "description": "قهوة على رواقة ومساحة حلوة للّمة والكلام.",
+    "lat": 30.5604,
+    "lng": 31.011100000000003,
+    "rating": 4.3,
+    "reviews": 33,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 15,
+    "name": "سحابة بن",
+    "english": "Illustrative example 15",
+    "category": "كافيهات",
+    "subtype": "قهوة مختصة",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 5، شبين الكوم",
+    "image": "/images/cafe-2.webp",
+    "gallery": [
+      "/images/cafe-2.webp",
+      "/images/cafe-3.webp",
+      "/images/cafe.webp"
+    ],
+    "description": "مشروبات دافية وحلويات تخلي اليوم ألطف.",
+    "lat": 30.561400000000003,
+    "lng": 31.011100000000003,
+    "rating": 4.4,
+    "reviews": 40,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 16,
+    "name": "قهوة ع الماشي",
+    "english": "Illustrative example 16",
+    "category": "كافيهات",
+    "subtype": "حلويات",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 6، شبين الكوم",
+    "image": "/images/cafe-3.webp",
+    "gallery": [
+      "/images/cafe-3.webp",
+      "/images/cafe.webp",
+      "/images/cafe-2.webp"
+    ],
+    "description": "ركن هادي لمشروبك المفضل وقعدة مع صحابك.",
+    "lat": 30.5574,
+    "lng": 31.011100000000003,
+    "rating": 4.5,
+    "reviews": 47,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 17,
+    "name": "رواق",
+    "english": "Illustrative example 17",
+    "category": "كافيهات",
+    "subtype": "كوفي شوب",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 7، شبين الكوم",
+    "image": "/images/cafe.webp",
+    "gallery": [
+      "/images/cafe.webp",
+      "/images/cafe-2.webp",
+      "/images/cafe-3.webp"
+    ],
+    "description": "قهوة على رواقة ومساحة حلوة للّمة والكلام.",
+    "lat": 30.558400000000002,
+    "lng": 31.011100000000003,
+    "rating": 4.6,
+    "reviews": 54,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 18,
+    "name": "رشة قرفة",
+    "english": "Illustrative example 18",
+    "category": "كافيهات",
+    "subtype": "فطور",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 8، شبين الكوم",
+    "image": "/images/cafe-2.webp",
+    "gallery": [
+      "/images/cafe-2.webp",
+      "/images/cafe-3.webp",
+      "/images/cafe.webp"
+    ],
+    "description": "مشروبات دافية وحلويات تخلي اليوم ألطف.",
+    "lat": 30.5594,
+    "lng": 31.011100000000003,
+    "rating": 4.7,
+    "reviews": 61,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 19,
+    "name": "البلكونة",
+    "english": "Illustrative example 19",
+    "category": "كافيهات",
+    "subtype": "قهوة مختصة",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 9، شبين الكوم",
+    "image": "/images/cafe-3.webp",
+    "gallery": [
+      "/images/cafe-3.webp",
+      "/images/cafe.webp",
+      "/images/cafe-2.webp"
+    ],
+    "description": "ركن هادي لمشروبك المفضل وقعدة مع صحابك.",
+    "lat": 30.5604,
+    "lng": 31.011100000000003,
+    "rating": 4.8,
+    "reviews": 68,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 20,
+    "name": "كوب وكتاب",
+    "english": "Illustrative example 20",
+    "category": "كافيهات",
+    "subtype": "حلويات",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 10، شبين الكوم",
+    "image": "/images/cafe.webp",
+    "gallery": [
+      "/images/cafe.webp",
+      "/images/cafe-2.webp",
+      "/images/cafe-3.webp"
+    ],
+    "description": "قهوة على رواقة ومساحة حلوة للّمة والكلام.",
+    "lat": 30.561400000000003,
+    "lng": 31.011100000000003,
+    "rating": 4,
+    "reviews": 75,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 21,
+    "name": "فاصل ولعب",
+    "english": "Illustrative example 21",
+    "category": "ترفيه",
+    "subtype": "ألعاب",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 1، شبين الكوم",
+    "image": "/images/fun.webp",
+    "gallery": [
+      "/images/fun.webp",
+      "/images/fun-2.webp",
+      "/images/fun-3.webp"
+    ],
+    "description": "وقت مليان ضحك وأنشطة بسيطة لكل الصحاب.",
+    "lat": 30.5574,
+    "lng": 31.0121,
+    "rating": 4,
+    "reviews": 12,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 22,
+    "name": "دائرة المرح",
+    "english": "Illustrative example 22",
+    "category": "ترفيه",
+    "subtype": "أنشطة عائلية",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 2، شبين الكوم",
+    "image": "/images/fun-2.webp",
+    "gallery": [
+      "/images/fun-2.webp",
+      "/images/fun-3.webp",
+      "/images/fun.webp"
+    ],
+    "description": "خروجة مختلفة فيها لعب ولمّة للعيلة.",
+    "lat": 30.558400000000002,
+    "lng": 31.0121,
+    "rating": 4.1,
+    "reviews": 19,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 23,
+    "name": "ألوان تايم",
+    "english": "Illustrative example 23",
+    "category": "ترفيه",
+    "subtype": "تجارب",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 3، شبين الكوم",
+    "image": "/images/fun-3.webp",
+    "gallery": [
+      "/images/fun-3.webp",
+      "/images/fun.webp",
+      "/images/fun-2.webp"
+    ],
+    "description": "مساحة خفيفة لتجربة حاجة جديدة وذكريات حلوة.",
+    "lat": 30.5594,
+    "lng": 31.0121,
+    "rating": 4.2,
+    "reviews": 26,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 24,
+    "name": "حدوتة لاند",
+    "english": "Illustrative example 24",
+    "category": "ترفيه",
+    "subtype": "ألعاب جماعية",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 4، شبين الكوم",
+    "image": "/images/fun.webp",
+    "gallery": [
+      "/images/fun.webp",
+      "/images/fun-2.webp",
+      "/images/fun-3.webp"
+    ],
+    "description": "وقت مليان ضحك وأنشطة بسيطة لكل الصحاب.",
+    "lat": 30.5604,
+    "lng": 31.0121,
+    "rating": 4.3,
+    "reviews": 33,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 25,
+    "name": "نقطة لعب",
+    "english": "Illustrative example 25",
+    "category": "ترفيه",
+    "subtype": "ألعاب",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 5، شبين الكوم",
+    "image": "/images/fun-2.webp",
+    "gallery": [
+      "/images/fun-2.webp",
+      "/images/fun-3.webp",
+      "/images/fun.webp"
+    ],
+    "description": "خروجة مختلفة فيها لعب ولمّة للعيلة.",
+    "lat": 30.561400000000003,
+    "lng": 31.0121,
+    "rating": 4.4,
+    "reviews": 40,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 26,
+    "name": "كوكب صغير",
+    "english": "Illustrative example 26",
+    "category": "ترفيه",
+    "subtype": "أنشطة عائلية",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 6، شبين الكوم",
+    "image": "/images/fun-3.webp",
+    "gallery": [
+      "/images/fun-3.webp",
+      "/images/fun.webp",
+      "/images/fun-2.webp"
+    ],
+    "description": "مساحة خفيفة لتجربة حاجة جديدة وذكريات حلوة.",
+    "lat": 30.5574,
+    "lng": 31.0121,
+    "rating": 4.5,
+    "reviews": 47,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 27,
+    "name": "جولة وضحكة",
+    "english": "Illustrative example 27",
+    "category": "ترفيه",
+    "subtype": "تجارب",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 7، شبين الكوم",
+    "image": "/images/fun.webp",
+    "gallery": [
+      "/images/fun.webp",
+      "/images/fun-2.webp",
+      "/images/fun-3.webp"
+    ],
+    "description": "وقت مليان ضحك وأنشطة بسيطة لكل الصحاب.",
+    "lat": 30.558400000000002,
+    "lng": 31.0121,
+    "rating": 4.6,
+    "reviews": 54,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 28,
+    "name": "مساحة فرح",
+    "english": "Illustrative example 28",
+    "category": "ترفيه",
+    "subtype": "ألعاب جماعية",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 8، شبين الكوم",
+    "image": "/images/fun-2.webp",
+    "gallery": [
+      "/images/fun-2.webp",
+      "/images/fun-3.webp",
+      "/images/fun.webp"
+    ],
+    "description": "خروجة مختلفة فيها لعب ولمّة للعيلة.",
+    "lat": 30.5594,
+    "lng": 31.0121,
+    "rating": 4.7,
+    "reviews": 61,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 29,
+    "name": "يوم مختلف",
+    "english": "Illustrative example 29",
+    "category": "ترفيه",
+    "subtype": "ألعاب",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 9، شبين الكوم",
+    "image": "/images/fun-3.webp",
+    "gallery": [
+      "/images/fun-3.webp",
+      "/images/fun.webp",
+      "/images/fun-2.webp"
+    ],
+    "description": "مساحة خفيفة لتجربة حاجة جديدة وذكريات حلوة.",
+    "lat": 30.5604,
+    "lng": 31.0121,
+    "rating": 4.8,
+    "reviews": 68,
+    "hours": "يوميًا، ١٢ ظهرًا – ١٢ منتصف الليل",
+    "offer": "خصم توضيحي ١٥٪ على اختيارات محددة",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  },
+  {
+    "id": 30,
+    "name": "لعبة ولمّة",
+    "english": "Illustrative example 30",
+    "category": "ترفيه",
+    "subtype": "أنشطة عائلية",
+    "area": "منطقة تجريبية",
+    "address": "شارع توضيحي 10، شبين الكوم",
+    "image": "/images/fun.webp",
+    "gallery": [
+      "/images/fun.webp",
+      "/images/fun-2.webp",
+      "/images/fun-3.webp"
+    ],
+    "description": "وقت مليان ضحك وأنشطة بسيطة لكل الصحاب.",
+    "lat": 30.561400000000003,
+    "lng": 31.0121,
+    "rating": 4,
+    "reviews": 75,
+    "hours": "يوميًا، ١٠ صباحًا – ١١ مساءً",
+    "offer": "مشروب توضيحي مع الطلب",
+    "features": [
+      "مناسب للعائلات",
+      "واي فاي",
+      "جلسات داخلية"
+    ]
+  }
+]

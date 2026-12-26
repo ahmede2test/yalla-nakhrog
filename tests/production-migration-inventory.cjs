@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {records}=require('../scripts/inventory-migrations.cjs');
+assert(records.length>0);
+for(const row of records)assert.equal(row.disposition,'manual-review-not-approved');
+const find=fragment=>records.find(r=>r.file.includes(fragment));
+assert(find('test_data_registry').signals.includes('test-registry-or-cleanup'));
+assert(find('test_project_automark_accounts').signals.includes('test-registry-or-cleanup'));
+assert(find('test_demo_catalog').signals.includes('test-or-preview'));
+assert(find('stage_one_safe_owner_controls').signals.includes('security-definer'));
+assert(find('private_review_workflow').signals.includes('rls-policy'));
+console.log(`Read-only inventory passed for ${records.length} migrations; none approved for production.`);
