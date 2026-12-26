@@ -17,6 +17,7 @@ assert.match(migration, /'image_count', \(select count\(\*\)::integer from app_p
 assert.match(migration, /'image_count', \(select count\(\*\)::integer from app_private\.submission_images/, 'review queue image_count');
 assert.match(migration, /p\.published is not null and p\.deleted_at is null/, 'public image only for published places');
 assert.match(migration, /grant execute on function public\.yn_place_image_data\(uuid, integer\) to anon, authenticated/, 'public image grant');
+assert.match(migration, /create schema if not exists app_private;/, 'private schema created (absent on live project)');
 assert.match(migration, /revoke all on app_private\.draft_images from public, anon, authenticated/, 'draft images locked down');
 
 // --- Live images server helper + routes ---

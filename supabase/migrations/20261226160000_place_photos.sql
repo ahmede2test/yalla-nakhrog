@@ -6,6 +6,10 @@
 -- nothing to anon/authenticated and live outside the exposed API schemas.
 begin;
 
+-- The live project only exposes app/public; the private schema itself is
+-- created here (not on the PostgREST exposed-schemas list).
+create schema if not exists app_private;
+
 create table if not exists app_private.draft_images (
  id uuid primary key default gen_random_uuid(),
  place_id uuid not null references app.places(id) on delete cascade,
