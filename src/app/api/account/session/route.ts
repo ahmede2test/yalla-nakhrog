@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {readJson} from '@/lib/server/drafts';
 import {accountClient,accountConfiguration,accountResponse,hasPwChangeMarker,pwChangeMarkerClear} from '@/lib/server/account-session-client';
 import {liveRpcState,liveTryComplete} from '@/lib/server/live';
+import {mfaStepUpRequired} from '@/lib/server/account-mfa';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -17,7 +18,7 @@ export const dynamic='force-dynamic';
 // set directly in the database, which also advances pw_changed_at.
 const credentials=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(128),captchaToken:z.string().min(1).max(2048).optional()}).strict();
 type Config=NonNullable<ReturnType<typeof accountConfiguration>>;
-type SessionState={authenticated:boolean;role?:string;mustChange?:boolean;email?:string};
+type SessionState={authenticated:boolean;role?:string;mustChange?:boolean;email?:string;mfaRequired?:boolean};
 async function stateFromToken(token:string,email:string|undefined,canComplete:boolean):Promise<{state:SessionState;attempted:boolean}>{
  let attempted=false;
  try{
@@ -40,6 +41,7 @@ async function stateFor(req:NextRequest,config:Config){
  const checked=await client.auth.getUser(data.session.access_token);
  if(checked.error||!checked.data.user)return {updates,state:{authenticated:false} as SessionState};
  const {state,attempted}=await stateFromToken(data.session.access_token,checked.data.user.email,hasPwChangeMarker(req));
+ if(await mfaStepUpRequired(client))state.mfaRequired=true;
  return {updates:attempted?[...updates,pwChangeMarkerClear]:updates,state};
 }
 export async function GET(req:NextRequest){
@@ -60,7 +62,8 @@ export async function POST(req:NextRequest){
   const {data,error}=await client.auth.signInWithPassword({email:value.data.email,password:value.data.password,...(value.data.captchaToken?{options:{captchaToken:value.data.captchaToken}}:{})});
   if(error||!data.user||!data.session)return accountResponse({error:'تعذّر تسجيل الدخول؛ تأكد من البريد وكلمة السر أو أكّد بريدك أولًا'},401,updates);
   const {state,attempted}=await stateFromToken(data.session.access_token,data.user.email,hasPwChangeMarker(req));
-  return accountResponse({authenticated:true,role:state.role,mustChange:state.mustChange??false,...(state.email?{email:state.email}:{})},200,attempted?[...updates,pwChangeMarkerClear]:updates);
+  if(await mfaStepUpRequired(client))state.mfaRequired=true;
+  return accountResponse({authenticated:true,role:state.role,mustChange:state.mustChange??false,...(state.email?{email:state.email}:{}),...(state.mfaRequired?{mfaRequired:true}:{})},200,attempted?[...updates,pwChangeMarkerClear]:updates);
  }catch{return accountResponse({error:'خدمة الحسابات غير متاحة حاليًا'},503)}
 }
 export async function DELETE(req:NextRequest){
