@@ -65,4 +65,19 @@ assert.match(backToTop, /scrollY>600/, 'back-to-top appears after scroll');
 // --- Still honestly absent (need data-model fields, never faked) ---
 assert.doesNotMatch(page, /اكتب تقييم|إبلاغ|ابعت رسالة|المنيو/, 'no fake rating/report/message/menu controls');
 
+// --- Reference richness, still with real data only (MarkedPlace parity batch) ---
+const amenitiesLib = read('src/lib/amenities.ts');
+assert.match(amenitiesLib, /detectAmenities/, 'amenities derived from the owner description text');
+assert.match(amenitiesLib, /wa\.me/, 'whatsapp link built from the real phone number');
+assert.match(page, /pd-cover/, 'photo cover hero on the real detail page');
+assert.match(page, /مزايا المكان/, 'amenities card on the real detail page');
+assert.match(page, /whatsappLink/, 'detail whatsapp action wired to real phone');
+assert.match(page, /pd-dir-btn/, 'detail directions action in the header');
+assert.match(css, /\.pd-cover\{/, 'css photo cover');
+assert.match(css, /\.pd-amenity-chip\{/, 'css amenity chips');
+assert.match(css, /\.pd-whatsapp-btn\{/, 'css whatsapp button');
+const explore = read('src/components/ExploreClient.tsx');
+assert.match(explore, /reviewed-placeholder-\$\{place\.category\}/, 'explore card category placeholder');
+assert.match(explore, /explore-amenity-chip/, 'explore card amenity chips');
+
 console.log('place detail reference-structure guard checks passed');

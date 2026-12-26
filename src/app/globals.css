@@ -496,7 +496,7 @@ body:has(.account-page-split) .back-to-top{display:none}
 @media(max-width:700px){.back-to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 .admin-account-list{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none}.admin-account-list li{border:1px solid #ebe8e2;border-radius:12px;padding:14px 16px;display:grid;gap:4px}.admin-account-list li strong{font-size:16px;overflow-wrap:anywhere}.admin-account-list li span{color:#566057;font-size:14px;line-height:1.7}
-.yn-map-tiles{filter:saturate(1.65) contrast(1.1) brightness(1.01)}
+.yn-map-tiles{filter:saturate(2.05) contrast(1.12) brightness(1.02)}
 .yn-map-frame{position:relative}
 .yn-map-frame:fullscreen{height:100%;background:#fff}
 .yn-map-frame:fullscreen .explore-map{height:100%!important}
@@ -512,3 +512,19 @@ body:has(.account-page-split) .back-to-top{display:none}
 .leaflet-control-attribution{background:rgba(255,255,255,.55)!important;color:#666!important;font-size:9px!important;line-height:1.25;padding:1px 6px!important;border-radius:6px 0 0 0;box-shadow:none!important}
 .leaflet-control-attribution a{color:#666!important}
 .leaflet-control-attribution{margin:0!important}
+/* Reference-parity richness: photo cover, amenity chips, WhatsApp/directions actions, category placeholders */
+.pd-cover{position:relative;border-radius:16px;overflow:hidden;margin-bottom:16px}
+.pd-cover img{width:100%;height:clamp(180px,34vw,320px);object-fit:cover;display:block}
+.pd-cover-count{position:absolute;bottom:10px;inset-inline-start:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(20,10,10,.68);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.pd-amenities{display:flex;flex-wrap:wrap;gap:8px}
+.pd-amenity-chip{display:inline-flex;align-items:center;gap:6px;background:#f7ece4;color:#8b3034;border:1px solid #ecd9ca;border-radius:999px;padding:6px 13px;font-weight:700;font-size:14px}
+.pd-amenities-note{margin-top:10px}
+.pd-whatsapp-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1faa55;color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;text-decoration:none}
+.pd-whatsapp-btn:hover{background:#178a45}
+.pd-dir-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#8b3034;border:1.5px solid #8b3034;border-radius:999px;padding:8px 18px;font-weight:800;text-decoration:none}
+.reviewed-media .reviewed-placeholder{height:190px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.92)}
+.reviewed-placeholder-cafe{background:radial-gradient(circle at 22% 18%,rgba(255,255,255,.28),transparent 45%),radial-gradient(circle at 82% 85%,rgba(255,255,255,.18),transparent 50%),linear-gradient(135deg,#7a3b2e,#b96a4b 55%,#e0a370)}
+.reviewed-placeholder-restaurant{background:radial-gradient(circle at 22% 18%,rgba(255,255,255,.28),transparent 45%),radial-gradient(circle at 82% 85%,rgba(255,255,255,.18),transparent 50%),linear-gradient(135deg,#8b3034,#b85450 55%,#d98a6a)}
+.reviewed-placeholder-entertainment{background:radial-gradient(circle at 22% 18%,rgba(255,255,255,.28),transparent 45%),radial-gradient(circle at 82% 85%,rgba(255,255,255,.18),transparent 50%),linear-gradient(135deg,#274156,#3f6d8e 55%,#7fb0c9)}
+.explore-amenities{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.explore-amenity-chip{display:inline-flex;align-items:center;gap:5px;background:#f7ece4;color:#8b3034;border:1px solid #ecd9ca;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
