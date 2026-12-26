@@ -472,3 +472,12 @@ body:has(.account-page-split) .site-footer{display:none}
 @media(max-width:760px){.sug-grid{grid-template-columns:minmax(0,1fr)}.pd-side{grid-template-columns:minmax(0,1fr)}.pd-card{padding:19px}}
 @media(prefers-reduced-motion:reduce){.sug-card,.sug-media>img{transition:none}.sug-card:hover{transform:none}.sug-card:hover .sug-media>img{transform:none}}
 .header-login-checking{min-width:104px;text-align:center;opacity:.78}
+.site-footer{background:#2e4a3e}
+.site-footer-inner{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1fr);gap:36px;padding:48px 20px 34px}
+.site-footer nav span{display:block;color:#d8e2d9;padding:5px 0;font-size:14px;font-weight:700}
+.site-footer-slogan{font-size:clamp(27px,3vw,36px);font-weight:900;line-height:1.55;color:#fff;align-self:start}
+.site-footer-slogan em{font-style:normal;color:#eda583}
+.site-footer-slogan span{color:#d9a441;font-size:.62em;vertical-align:top}
+.site-footer-bottom{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;max-width:1180px;margin:0 auto;width:calc(100% - 40px);padding:18px 0;text-align:start}
+@media(max-width:980px){.site-footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:640px){.site-footer-inner{grid-template-columns:minmax(0,1fr)}}
