@@ -71,4 +71,22 @@ assert.match(css, /\.yn-map-loading\{/, 'css map bar');
 assert.match(css, /\.yg-hero\{/, 'css guide hero');
 assert.match(css, /prefers-reduced-motion:reduce\)\{[^}]*\.yn-skel\{animation:none\}/, 'css reduced motion for skeletons');
 
+// --- Refresh-flash audit (2026-12-26): header never shows the wrong account state ---
+const header = read('src/components/SiteHeader.tsx');
+assert.match(header, /\[accountChecked,setAccountChecked\]=useState\(false\)/, 'header checked state');
+assert.match(header, /setAccountChecked\(true\)/, 'header settles checked state');
+assert.match(header, /header-login-checking/, 'header neutral checking label');
+assert.match(header, /'حسابي'/, 'header neutral label while checking');
+const headerCss = read('src/app/globals.css');
+assert.match(headerCss, /\.header-login-checking\{/, 'header checking min-width reserves space');
+
+// --- Map sharpness: retina tiles on hi-dpi screens ---
+assert.match(map, /retinaTiles/, 'map retina detection');
+assert.match(map, /@2x/, 'map retina tile suffix');
+
+// --- Demo explore map placeholder is a skeleton, not lone text ---
+const demoExplore = read('src/components/Explore.tsx');
+assert.doesNotMatch(demoExplore, /<div className="map-loading">جاري/, 'demo map no lone loading text');
+assert.match(demoExplore, /map-loading yn-skel/, 'demo map skeleton');
+
 console.log('instant loading + guide redesign guard checks passed');
