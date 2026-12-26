@@ -172,7 +172,8 @@ html{scroll-padding-top:calc(80px + env(safe-area-inset-top, 0px))}body{overflow
 .account-card-primary{border-color:#8b3034;background:#fdf7f5}
 .account-logout-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:20px;border:1px solid #ead9d3;background:#fff;color:#8b3034;font:inherit;font-weight:800;border-radius:10px;padding:13px 18px;min-height:48px;cursor:pointer}
 .account-logout-btn:disabled{opacity:.6;cursor:not-allowed}
-.mfa-qr{width:180px;height:180px;background:#fff;border:1px solid #eee4df;border-radius:12px;padding:8px}
+.mfa-qr{display:block;width:180px;height:180px;background:#fff;border:1px solid #eee4df;border-radius:12px;padding:8px}
+.mfa-qr svg{width:100%;height:100%;display:block}
 .mfa-secret{font-family:ui-monospace,monospace;background:#f8f0e8;border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;user-select:all}
 @media(max-width:700px){.account-identity{flex-wrap:wrap}.account-identity .account-role-badge{margin-inline-start:0}}
 /* Keep both the label and icon centered, including narrow mobile headers. */

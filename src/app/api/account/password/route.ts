@@ -3,7 +3,7 @@ import {NextRequest} from 'next/server';
 import {z} from 'zod';
 import {validNewPassword} from '@/lib/new-password.cjs';
 import {readJson} from '@/lib/server/drafts';
-import {accountClient,accountConfiguration,accountResponse,accountResponseClearingSession,pwChangeMarkerSet} from '@/lib/server/account-session-client';
+import {accountClient,accountConfiguration,accountResponse,accountResponseClearingSession,pwChangeMarkerSet,freshSession} from '@/lib/server/account-session-client';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -25,7 +25,9 @@ export async function POST(req:NextRequest){
   const data=input.safeParse(await readJson(req));
   if(!data.success)return accountResponse({error:'تأكد من كلمة السر الحالية والجديدة'},400);
   const {client,updates}=accountClient(req,config);
-  const checked=await client.auth.getUser();
+  const fresh=await freshSession(client);
+  if(!fresh)return accountResponse({error:'يلزم تسجيل الدخول'},401,updates);
+  const checked=await client.auth.getUser(fresh.access_token);
   if(checked.error||!checked.data.user)return accountResponse({error:'يلزم تسجيل الدخول'},401,updates);
   // Production must enforce current_password at the provider, not only here.
   // The existing database trigger invalidates sessions on password update.

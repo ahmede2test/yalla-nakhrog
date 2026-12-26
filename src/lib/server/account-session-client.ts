@@ -77,3 +77,20 @@ export function accountClient(req:NextRequest,config:NonNullable<ReturnType<type
  });
  return {client,updates};
 }
+// Returns the stored session, explicitly refreshing it when the access
+// token has expired. getSession already refreshes internally; the extra
+// refreshSession retry rescues transient provider failures and refresh
+// rotation races (parallel session fetches from header + page) that
+// would otherwise look like a logout. Successful refreshes write the
+// rotated cookies through the client's setAll into `updates`.
+export async function freshSession(client:ReturnType<typeof accountClient>['client']){
+ try{
+  const current=await client.auth.getSession();
+  if(current.data?.session)return current.data.session;
+ }catch{}
+ try{
+  const refreshed=await client.auth.refreshSession();
+  if(refreshed.data?.session)return refreshed.data.session;
+ }catch{}
+ return null;
+}

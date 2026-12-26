@@ -3,7 +3,7 @@ import {createClient} from '@supabase/supabase-js';
 import {NextRequest} from 'next/server';
 import {z} from 'zod';
 import {providerFetch} from './provider-fetch';
-import {accountClient,accountConfiguration,accountResponse} from './account-session-client';
+import {accountClient,accountConfiguration,accountResponse,freshSession} from './account-session-client';
 import {readJson,draftId} from './drafts';
 import {cleanPlaceFields} from './place-fields.cjs';
 import {previewCsv} from './csv-review-preview.cjs';
@@ -27,11 +27,11 @@ export async function liveSession(req:NextRequest):Promise<LiveSession|null>{
  if(!config)return null;
  try{
   const {client,updates}=accountClient(req,config);
-  const {data,error}=await client.auth.getSession();
-  if(error||!data.session)return null;
-  const check=await client.auth.getUser(data.session.access_token);
+  const session=await freshSession(client);
+  if(!session)return null;
+  const check=await client.auth.getUser(session.access_token);
   if(check.error||!check.data.user)return null;
-  return {token:data.session.access_token,userId:check.data.user.id,updates,origin:config.origin};
+  return {token:session.access_token,userId:check.data.user.id,updates,origin:config.origin};
  }catch{return null}
 }
 

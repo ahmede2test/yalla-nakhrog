@@ -1,7 +1,7 @@
 import {NextRequest} from 'next/server';
 import {z} from 'zod';
 import {readJson} from '@/lib/server/drafts';
-import {accountClient,accountConfiguration,accountResponse,hasPwChangeMarker,pwChangeMarkerClear} from '@/lib/server/account-session-client';
+import {accountClient,accountConfiguration,accountResponse,freshSession,hasPwChangeMarker,pwChangeMarkerClear} from '@/lib/server/account-session-client';
 import {liveRpcState,liveTryComplete} from '@/lib/server/live';
 import {mfaStepUpRequired} from '@/lib/server/account-mfa';
 
@@ -36,11 +36,11 @@ async function stateFromToken(token:string,email:string|undefined,canComplete:bo
 }
 async function stateFor(req:NextRequest,config:Config){
  const {client,updates}=accountClient(req,config);
- const {data,error}=await client.auth.getSession();
- if(error||!data.session||!data.session.user)return {updates,state:null as null|SessionState};
- const checked=await client.auth.getUser(data.session.access_token);
+ const session=await freshSession(client);
+ if(!session)return {updates,state:null as null|SessionState};
+ const checked=await client.auth.getUser(session.access_token);
  if(checked.error||!checked.data.user)return {updates,state:{authenticated:false} as SessionState};
- const {state,attempted}=await stateFromToken(data.session.access_token,checked.data.user.email,hasPwChangeMarker(req));
+ const {state,attempted}=await stateFromToken(session.access_token,checked.data.user.email,hasPwChangeMarker(req));
  if(await mfaStepUpRequired(client))state.mfaRequired=true;
  return {updates:attempted?[...updates,pwChangeMarkerClear]:updates,state};
 }
