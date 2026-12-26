@@ -121,6 +121,26 @@ html{scroll-padding-top:calc(80px + env(safe-area-inset-top, 0px))}body{overflow
 
 .owner-coordinates{border:1px solid #ddd;border-radius:8px;padding:14px;display:grid;gap:12px}.owner-coordinates legend{font-weight:700;padding:0 5px}.owner-coordinates p{margin:0;font-size:.9rem}
 .account-recovery-link{border:0;background:transparent;color:#8b3034;text-decoration:underline;font:inherit;cursor:pointer;margin-top:14px;padding:4px}
+.account-identity{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.account-role-badge{background:#8b3034;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:6px 14px}
+.account-email{font-weight:700;color:#3d2c2c;overflow-wrap:anywhere}
+.account-active{display:inline-flex;align-items:center;gap:7px;color:#526b56;font-weight:700;font-size:13px}
+.account-live-dot{width:9px;height:9px;border-radius:50%;background:#4c956c;flex:none}
+.account-cards{display:grid;gap:12px;margin:18px 0}
+.account-card-link{display:grid;gap:5px;border:1px solid #eee4df;border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit;background:#fbf9f6;transition:border-color .15s}
+.account-card-link:hover{border-color:#8b3034}
+.account-card-link svg{color:#8b3034}
+.account-card-link strong{font-size:17px}
+.account-card-link span{color:#687268;font-size:14px;line-height:1.8}
+.account-card-link em{font-style:normal;color:#8b3034;font-weight:800;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.account-password-box{border-top:1px solid #eee7e2;margin-top:20px;padding-top:18px}
+.account-password-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.account-password-head svg{color:#8b3034;flex:none;margin-top:3px}
+.account-password-head p{margin:4px 0 0;color:#687268;font-size:13px;line-height:1.8}
+.account-secondary-btn{margin-inline-start:auto;flex:none;border:1px solid #8b3034;background:#fff;color:#8b3034;font-weight:800;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer;font:inherit;font-size:14px}
+.account-secondary-btn:disabled{opacity:.6;cursor:not-allowed}
+.account-card h3{font-size:19px;margin:18px 0 6px}
+@media(max-width:700px){.account-secondary-btn{margin-inline-start:0}}
 /* Keep both the label and icon centered, including narrow mobile headers. */
 .header-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;line-height:1.2}
 @media(max-width:360px){.header-add{width:auto;height:auto;padding:0 8px;font-size:11px;overflow:visible}.header-add .add-text{display:inline}.header-add .add-icon svg{width:18px;height:18px}}
