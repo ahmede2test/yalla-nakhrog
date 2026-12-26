@@ -7,6 +7,7 @@ import {accountClient,accountConfiguration,accountResponse,freshSession} from '.
 import {readJson,draftId} from './drafts';
 import {cleanPlaceFields} from './place-fields.cjs';
 import {previewCsv} from './csv-review-preview.cjs';
+import {extractYouTubeId,youtubeWatchUrl} from '@/lib/video';
 
 // Live journey: enabled only by explicit env flag plus a valid Supabase
 // project URL/key. Every call carries the signed-in user's own access token;
@@ -58,10 +59,16 @@ export async function liveTryComplete(token:string):Promise<boolean>{
 }
 
 type Op='draft-list'|'draft-create'|'draft-update'|'draft-delete'|'submission-list'|'submission-create'|'review-list'|'review-decide'|'publication-list'|'publication-unpublish';
-const draftOut=z.object({id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),published:z.boolean().optional()});
+const openingHoursOut=z.object({always24:z.boolean().optional(),from:z.string().optional(),to:z.string().optional(),days:z.array(z.number()).optional()}).nullable().optional();
+const menuItemsOut=z.array(z.object({name:z.string(),price:z.string(),description:z.string().optional()})).nullable().optional();
+const draftOut=z.object({id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),published:z.boolean().optional(),video_url:z.string().nullable().optional(),facebook_url:z.string().nullable().optional(),instagram_url:z.string().nullable().optional(),website_url:z.string().nullable().optional(),opening_hours:openingHoursOut,menu_items:menuItemsOut});
 const submissionOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),status:z.enum(['pending','approved','rejected','withdrawn']),decision_note:z.string().nullable(),image_count:z.number().int().min(0).optional(),submitted_at:z.string()});
-const reviewOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),image_count:z.number().int().min(0).optional(),submitted_at:z.string()});
+const reviewOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),image_count:z.number().int().min(0).optional(),submitted_at:z.string(),video_url:z.string().nullable().optional(),facebook_url:z.string().nullable().optional(),instagram_url:z.string().nullable().optional(),website_url:z.string().nullable().optional(),opening_hours:openingHoursOut,menu_items:menuItemsOut});
 const coordsInput=z.object({latitude:z.number().finite().min(-90).max(90).nullable().optional(),longitude:z.number().finite().min(-180).max(180).nullable().optional()}).refine(v=>(v.latitude??null)===(v.longitude??null)||((v.latitude==null)===(v.longitude==null)));
+const openingHoursInput=z.object({always24:z.boolean().optional(),from:z.string().regex(/^\d{2}:\d{2}$/).optional(),to:z.string().regex(/^\d{2}:\d{2}$/).optional(),days:z.array(z.number().int().min(1).max(7)).max(7).optional()}).strict().refine(v=>v.always24===true||((v.from===undefined)===(v.to===undefined)),{message:'opening from/to together'}).nullable().optional();
+const menuItemsInput=z.array(z.object({name:z.string().trim().min(1).max(80),price:z.string().trim().min(1).max(40),description:z.string().trim().max(200).optional()}).strict()).max(40).nullable().optional();
+const urlText=z.string().trim().max(500).refine(v=>v===''||/^https?:\/\//i.test(v)).nullable().optional();
+const extrasInput=z.object({video_url:urlText,facebook_url:urlText,instagram_url:urlText,website_url:urlText,opening_hours:openingHoursInput,menu_items:menuItemsInput}).strict();
 const decision=z.object({decision:z.enum(['approved','rejected']),note:z.string().trim().max(500)}).strict().refine(v=>v.decision!=='rejected'||!!v.note);
 const submitInput=z.object({draftId:z.string().uuid()}).strict();
 
@@ -101,12 +108,16 @@ export async function handleLiveJourney(req:NextRequest,op:Op,rawId?:string){
     const record=raw as Record<string,unknown>;
     const coords=coordsInput.safeParse({latitude:record.latitude,longitude:record.longitude});
     if(!coords.success)return respond({error:'إحداثيات غير صالحة؛ اكتب خط العرض وخط الطول معًا أو سيبهما فارغين'},400);
-    const {latitude:securedLat,longitude:securedLng,...sixFields}=record;
-    void securedLat;void securedLng;
+    const extras=extrasInput.safeParse({video_url:record.video_url??null,facebook_url:record.facebook_url??null,instagram_url:record.instagram_url??null,website_url:record.website_url??null,opening_hours:record.opening_hours??null,menu_items:record.menu_items??null});
+    if(!extras.success)return respond({error:'بيانات إضافية غير صالحة؛ راجع رابط الفيديو وروابط التواصل والمواعيد والمنيو.'},400);
+    let videoUrl=extras.data.video_url||null;
+    if(videoUrl){const vid=extractYouTubeId(videoUrl);if(!vid)return respond({error:'رابط الفيديو غير صالح؛ الصق رابط فيديو يوتيوب.'},400);videoUrl=youtubeWatchUrl(vid)}
+    const {latitude:securedLat,longitude:securedLng,video_url:secVideo,facebook_url:secFb,instagram_url:secIg,website_url:secWeb,opening_hours:secHours,menu_items:secMenu,...sixFields}=record;
+    void securedLat;void securedLng;void secVideo;void secFb;void secIg;void secWeb;void secHours;void secMenu;
     const value=cleanPlaceFields(sixFields);
     if(!value)return respond({error:'بيانات غير صالحة'},400);
     name='yn_place_save';
-    args={p_id:id??null,p_name:value.name,p_category:value.category,p_address:value.address,p_phone:value.phone,p_hours:value.hours,p_description:value.description,p_latitude:coords.data.latitude??null,p_longitude:coords.data.longitude??null};
+    args={p_id:id??null,p_name:value.name,p_category:value.category,p_address:value.address,p_phone:value.phone,p_hours:value.hours,p_description:value.description,p_latitude:coords.data.latitude??null,p_longitude:coords.data.longitude??null,p_video_url:videoUrl,p_facebook_url:extras.data.facebook_url||null,p_instagram_url:extras.data.instagram_url||null,p_website_url:extras.data.website_url||null,p_opening_hours:extras.data.opening_hours??null,p_menu_items:extras.data.menu_items??null};
     break;
    }
    case 'draft-delete':name='yn_place_delete';args={p_id:id};break;

@@ -3,10 +3,11 @@ import Link from 'next/link';
 import {useMemo,useRef,useState} from 'react';
 import {Armchair,Bike,Car,Clock,Clock3,Coffee,CreditCard,Gamepad2,Laptop,MapPin,Phone,Search,Sparkles,Sun,Tv,Users,UtensilsCrossed,Wifi,type LucideIcon} from 'lucide-react';
 import {detectAmenities} from '@/lib/amenities';
+import {computeOpenStatus,type OpeningHours} from '@/lib/opening-hours';
 import CatalogMap, {type MapBounds} from './CatalogMap';
 import {FavoriteButton} from './CatalogFavorites';
 
-export type ExplorePlace={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string|null;hours?:string|null;latitude?:number|null;longitude?:number|null;imageCount?:number};
+export type ExplorePlace={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string|null;hours?:string|null;latitude?:number|null;longitude?:number|null;imageCount?:number;openingHours?:OpeningHours|null};
 
 const categories=['الكل','مطاعم وكافيهات','مطاعم','كافيهات','ترفيه'];
 const labels:Record<ExplorePlace['category'],string>={restaurant:'مطعم',cafe:'كافيه',entertainment:'ترفيه'};
@@ -41,7 +42,7 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
   <section className="results-panel explore-results">
    <div className="results-heading"><div><h2>الأماكن المنشورة</h2><p>صفحة {page} · عرض {places.length} مكان</p></div></div>
    <div className="results-list">{places.map(place=><article className={`explore-card reviewed-card${highlightedId===place.id?' is-highlighted':''}`} key={place.id} ref={el=>{cardRefs.current.set(place.id,el)}} onMouseEnter={()=>setHighlightedId(place.id)} onMouseLeave={()=>setHighlightedId(null)} onFocus={()=>setHighlightedId(place.id)} onBlur={()=>setHighlightedId(null)}>
-    <div className="reviewed-media">{(place.imageCount??0)>0?<img src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} loading="lazy" width={800} height={450}/>:<div className={`reviewed-placeholder reviewed-placeholder-${place.category}`} role="img" aria-label="صورة توضيحية للمكان"><CategoryGlyph category={place.category}/></div>}<span className="explore-card-chip">{labels[place.category]}</span><span className="explore-card-fav"><FavoriteButton id={place.id}/></span></div>
+    <div className="reviewed-media">{(place.imageCount??0)>0?<img src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} loading="lazy" width={800} height={450}/>:<div className={`reviewed-placeholder reviewed-placeholder-${place.category}`} role="img" aria-label="صورة توضيحية للمكان"><CategoryGlyph category={place.category}/></div>}<span className="explore-card-chip">{labels[place.category]}</span>{place.openingHours?(()=>{const s=computeOpenStatus(place.openingHours);return s.state==='unknown'?null:<span className={`explore-open-chip${s.state==='closed'?' is-closed':''}`}>{s.label}</span>})():null}<span className="explore-card-fav"><FavoriteButton id={place.id}/></span></div>
     <div className="explore-card-body"><h3><Link href={`${detailBase}/${place.id}`}>{place.name}</Link></h3>{place.description&&<p>{place.description}</p>}{detectAmenities(place.description).length>0&&<div className="explore-amenities">{detectAmenities(place.description).slice(0,3).map(a=>{const Icon=AMENITY_ICONS[a.id]??Sparkles;return <span key={a.id} className="explore-amenity-chip"><Icon size={13}/>{a.label}</span>})}</div>}{place.address&&<div className="card-location"><MapPin size={15}/>{place.address}</div>}{place.hours&&<div className="card-meta-line"><Clock size={15}/>{place.hours}</div>}{place.phone&&<div className="card-meta-line"><Phone size={15}/><span dir="ltr">{place.phone}</span></div>}<Link className="explore-quick" href={`${detailBase}/${place.id}`}>تفاصيل المكان ←</Link></div>
    </article>)}</div>
    {places.length===0&&<div className="explore-empty"><Search size={30}/><h3>{unavailable?'الدليل تحت التجهيز':query||category!=='الكل'?'مفيش أماكن مطابقة':'لا توجد أماكن منشورة في الصفحة دي'}</h3><p>{unavailable?'الأماكن تظهر هنا بعد تجهيز الخدمة ومراجعتها.':query||category!=='الكل'?'جرّب كلمة أو قسم تاني.':'الأماكن بتظهر بعد مراجعتها والموافقة على نشرها.'}</p></div>}
