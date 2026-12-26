@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import {Coffee, Gamepad2, Phone, Search, UtensilsCrossed} from 'lucide-react';
 import {FavoriteButton} from './CatalogFavorites';
+import {computeOpenStatus, type OpeningHours} from '../lib/opening-hours';
 
 export type SuggestedPlace = {
  id:string; name:string; category:'restaurant'|'cafe'|'entertainment';
- address:string; description:string; phone?:string; imageCount:number;
+ address:string; description:string; phone?:string; imageCount:number; openingHours?:OpeningHours|null;
 };
 
 export const CATEGORY_LABELS: Record<SuggestedPlace['category'], string> = {
@@ -23,14 +24,16 @@ export default function SuggestedPlaces({places}:{places:SuggestedPlace[]}){
   {places.map(p => {
    const hasPhoto = p.imageCount > 0;
    const photo = hasPhoto ? `/api/places/${p.id}/image?n=0` : '/images/place-placeholder.svg';
+   const openStatus = computeOpenStatus(p.openingHours ?? undefined);
    return <article key={p.id} className="sug-card">
     <div className="sug-media">
      <img src={photo} alt={hasPhoto ? `صورة ${p.name}` : ''} loading="lazy" width={800} height={450}/>
      <span className="sug-chips">
       <span className="sug-chip">شبين الكوم</span>
       <span className="sug-chip">{CATEGORY_LABELS[p.category]}</span>
+      {openStatus.state !== 'unknown' && <span className={`sug-chip sug-open-chip${openStatus.state === 'closed' ? ' is-closed' : ''}`}>{openStatus.label}</span>}
      </span>
-     {hasPhoto && <span className="sug-circle" aria-hidden="true"><img src={photo} alt="" loading="lazy"/></span>}
+     <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={photo} alt="" loading="lazy"/> : <CategoryIcon category={p.category} size={26}/>}</span>
     </div>
     <div className="sug-body">
      <h3><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>

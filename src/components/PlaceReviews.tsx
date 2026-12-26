@@ -44,7 +44,7 @@ export default function PlaceReviews({placeId, data}: {placeId: string; data: Pl
     } finally { setBusy(false); }
   }
 
-  return <section className="pd-card" aria-label="تقييمات المكان">
+  return <section className="pd-card" id="pd-reviews" aria-label="تقييمات المكان">
     <h2 className="pd-card-title"><span>التقييمات</span><span className="pd-title-icon"><MessageSquareText size={20}/></span></h2>
     {data.count > 0 && data.average !== null ? (
       <div className="pd-reviews-summary">
