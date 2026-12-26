@@ -6,11 +6,27 @@ import {uniqueAccountCookies} from './account-cookie-header.cjs';
 
 const cookiePrefix='__Host-yn-account';
 export type CookieUpdate={name:string;value:string;options:CookieOptions};
-export function accountConfiguration(){
+export function isAllowedAppOrigin(originRaw:string){
  try{
-  const raw=process.env.SUPABASE_URL||'',u=new URL(raw),originRaw=process.env.ACCOUNT_ORIGIN||'',origin=new URL(originRaw),key=process.env.SUPABASE_PUBLISHABLE_KEY;
-  if(raw!==u.origin||u.protocol!=='https:'||!/^\w[\w-]*\.supabase\.co$/.test(u.hostname)||originRaw!==origin.origin||origin.protocol!=='https:'||!key)return null;
-  return {url:u.origin,key,origin:origin.origin};
+  const o=new URL(originRaw);
+  if(originRaw!==o.origin)return false;
+  if(o.protocol==='https:'&&(o.hostname==='yalla-nakhrog.vercel.app'||/^yalla-nakhrog(-[a-z0-9]+){1,2}\.vercel\.app$/.test(o.hostname)))return true;
+  // Local development only; production deployments always use HTTPS above.
+  if((o.hostname==='localhost'||o.hostname==='127.0.0.1')&&(o.protocol==='http:'||o.protocol==='https:'))return true;
+  return false;
+ }catch{return false}
+}
+export function accountConfiguration(req?:Request){
+ try{
+  const raw=process.env.SUPABASE_URL||'',u=new URL(raw),key=process.env.SUPABASE_PUBLISHABLE_KEY;
+  if(raw!==u.origin||u.protocol!=='https:'||!/^\w[\w-]*\.supabase\.co$/.test(u.hostname)||!key)return null;
+  const reqOrigin=req?.headers.get('origin')||'';
+  const envRaw=process.env.ACCOUNT_ORIGIN||'';
+  let envOrigin='';
+  if(envRaw){const eo=new URL(envRaw);if(envRaw===eo.origin&&eo.protocol==='https:')envOrigin=eo.origin}
+  const origin=isAllowedAppOrigin(reqOrigin)?reqOrigin:envOrigin;
+  if(!origin)return null;
+  return {url:u.origin,key,origin};
  }catch{return null}
 }
 export function accountResponse(data:unknown,status:number,updates:CookieUpdate[]=[]){

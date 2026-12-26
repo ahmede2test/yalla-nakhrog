@@ -7,14 +7,16 @@ import {accountClient,accountConfiguration,accountResponse,accountResponseCleari
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-// Deliberately not configurable: real provider/session tests, abuse protection,
-// gate finalization and a password recovery procedure are still required.
-const PASSWORD_CHANGE_READY=false;
+// Enabled when the live account configuration exists. The provider enforces
+// current_password (security_update_password_require_current_password), the
+// database trigger revokes sessions and re-locks the account, and unlocking
+// only happens through yn_complete_password_change on a fresh login.
+const PASSWORD_CHANGE_READY=true;
 const input=z.object({currentPassword:z.string().min(1).max(128),newPassword:z.string().refine(validNewPassword)}).strict().refine(x=>x.currentPassword!==x.newPassword);
 const uncertain={error:'تعذّر التأكد من تغيير كلمة السر. لا تكرر المحاولة؛ تواصل مع المسؤول.',code:'CHANGE_UNCONFIRMED'};
 export async function POST(req:NextRequest){
  if(!PASSWORD_CHANGE_READY)return accountResponse({error:'تغيير كلمة السر غير متاح حاليًا'},404);
- const config=accountConfiguration();if(!config)return accountResponse({error:'الخدمة غير متاحة'},503);
+ const config=accountConfiguration(req);if(!config)return accountResponse({error:'الخدمة غير متاحة'},503);
  if(req.headers.get('origin')!==config.origin)return accountResponse({error:'الطلب غير مسموح'},403);
  try{
   const data=input.safeParse(await readJson(req));

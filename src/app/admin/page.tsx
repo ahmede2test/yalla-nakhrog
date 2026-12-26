@@ -7,5 +7,9 @@ import DemoDashboard from '@/components/DemoDashboard';
 import ReviewTest from '@/components/ReviewTest';
 import {ownerPublicationEnabled} from '@/lib/server/owner-publication';
 import {journeyPreviewEnabled} from '@/lib/server/journey';
+import {liveEnabled} from '@/lib/server/live';
 export const dynamic='force-dynamic';
-export default function Page(){return <><SiteHeader/>{productionRuntime()?<ServiceNotReady title="لوحة المراجعة غير متاحة حاليًا" description="لوحة المراجعة لسه تحت التجهيز."/>:journeyPreviewEnabled()?<ReviewTest sixFieldMode={observedJourneyEnabled()} captchaLoginViaAccount={stagingLoginCaptchaRequired()} publishesApprovals={ownerPublicationEnabled()||observedJourneyEnabled()} csvPreviewEnabled={process.env.CSV_REVIEW_PREVIEW_ENABLED==='true'}/>:<DemoDashboard admin/>}</>}
+export default function Page(){
+ if(liveEnabled())return <><SiteHeader/><ReviewTest sixFieldMode publishesApprovals sessionPath="/api/account/session" live/></>;
+ return <><SiteHeader/>{productionRuntime()?<ServiceNotReady title="لوحة المراجعة غير متاحة حاليًا" description="لوحة المراجعة لسه تحت التجهيز."/>:journeyPreviewEnabled()?<ReviewTest sixFieldMode={observedJourneyEnabled()} captchaLoginViaAccount={stagingLoginCaptchaRequired()} publishesApprovals={ownerPublicationEnabled()||observedJourneyEnabled()} csvPreviewEnabled={process.env.CSV_REVIEW_PREVIEW_ENABLED==='true'}/>:<DemoDashboard admin/>}</>;
+}
