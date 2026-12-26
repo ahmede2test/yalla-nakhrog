@@ -1,8 +1,13 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {Armchair,ArrowRight,BadgeCheck,Bike,BookOpenText,Camera,Car,Clock3,Coffee,CreditCard,Gamepad2,Images,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Sun,Tv,Users,UtensilsCrossed,Wifi,type LucideIcon} from 'lucide-react';
+import {Armchair,ArrowRight,AtSign,BadgeCheck,Bike,BookOpenText,Camera,Car,ClipboardList,Clock3,Coffee,CreditCard,Facebook,Gamepad2,Globe,Images,Instagram,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Sun,Tv,Users,UtensilsCrossed,Video,Wifi,type LucideIcon} from 'lucide-react';
 import {detectAmenities,whatsappLink} from '@/lib/amenities';
+import {computeOpenStatus,describeOpeningHours,type OpeningHours} from '@/lib/opening-hours';
+import {extractYouTubeId,youtubeEmbedUrl} from '@/lib/video';
+import PlaceReportButton from '@/components/PlaceReportButton';
+import PlaceReviews from '@/components/PlaceReviews';
+import {readPlaceReviews} from '@/lib/server/place-reviews';
 import SiteHeader from '@/components/SiteHeader';
 import {FavoriteButton} from '@/components/CatalogFavorites';
 import CatalogMap from '@/components/CatalogMap';
@@ -17,7 +22,7 @@ export const dynamic='force-dynamic';
 export const runtime='nodejs';
 // Keep unpublished material and the prelaunch directory out of search engines.
 export const metadata:Metadata={title:'تفاصيل المكان | يلا نخرج',robots:{index:false,follow:false}};
-type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number};
+type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number;video_url?:string;facebook_url?:string;instagram_url?:string;website_url?:string;opening_hours?:OpeningHours;openingHours?:OpeningHours;menu_items?:{name:string;price:string;description?:string}[];menuItems?:{name:string;price:string;description?:string}[]};
 const AR_COUNT=['٠','١','٢','٣','٤'];
 function CategoryIcon({category,size=18}:{category:Place['category'];size?:number}){
  return category==='restaurant'?<UtensilsCrossed size={size}/>:category==='cafe'?<Coffee size={size}/>:<Gamepad2 size={size}/>;
@@ -41,6 +46,12 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const waLink=whatsappLink(place.phone);
  const directionsHref=hasCoords?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}`:null;
  const amenities=detectAmenities(place.description);
+ const openingHours=place.openingHours??place.opening_hours??null;
+ const openStatus=computeOpenStatus(openingHours);
+ const structuredHours=describeOpeningHours(openingHours);
+ const videoId=extractYouTubeId(place.video_url);
+ const menuItems=place.menuItems??place.menu_items??[];
+ const socials=[{label:'فيسبوك',href:place.facebook_url,Icon:Facebook},{label:'انستجرام',href:place.instagram_url,Icon:Instagram},{label:'الموقع الإلكتروني',href:place.website_url,Icon:Globe}].filter(s=>typeof s.href==='string'&&/^https?:\/\//i.test(s.href));
  const paragraphs=place.description.split(/\n+/).map(text=>text.trim()).filter(Boolean);
 
  // Suggested places: real published places only — same category first, then
@@ -64,6 +75,11 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
   }
  }catch{console.error('Suggested places unavailable');suggested=[]}
 
+ // Visitor reviews: real submitted rows only; any failure degrades to the
+ // empty state and never breaks the place itself.
+ let reviewsData:Awaited<ReturnType<typeof readPlaceReviews>>={average:null,count:0,reviews:[]};
+ try{reviewsData=await readPlaceReviews(place.id)}catch{console.error('Place reviews unavailable')}
+
  return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap">
   <Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link>
   <div className="pd-layout">
@@ -73,6 +89,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <div className="pd-head-tags">
       <span className="catalog-kicker"><ShieldCheck size={17}/> مكان تمت مراجعته</span>
       <span className="pd-tag"><CategoryIcon category={place.category} size={15}/>{CATEGORY_LABELS[place.category]}</span>
+      {openStatus.state!=='unknown'&&<span className={`pd-open-chip${openStatus.state==='closed'?' is-closed':''}`}><Clock3 size={15}/>{openStatus.label}</span>}
      </div>
      <h1>{place.name}</h1>
      <p className="catalog-detail-address"><MapPin size={18}/>{place.address||'العنوان غير متاح حاليًا'}</p>
@@ -81,12 +98,18 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
       {telHref&&<a className="pd-call-btn" href={telHref}><Phone size={17}/> اتصل بالمكان</a>}
       {waLink&&<a className="pd-whatsapp-btn" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> واتساب</a>}
       {directionsHref&&<a className="pd-dir-btn" href={directionsHref} target="_blank" rel="noreferrer"><Navigation size={17}/> الاتجاهات</a>}
+      <PlaceReportButton placeId={place.id} placeName={place.name}/>
      </div>
     </header>
 
     {imageCount>0&&<section className="pd-card catalog-detail-gallery" aria-label="معرض صور المكان">
      <CardTitle icon={Images}>معرض الصور</CardTitle>
      <PlaceGallery placeId={place.id} name={place.name} count={imageCount}/>
+    </section>}
+
+    {videoId&&<section className="pd-card" aria-label="فيديو المكان">
+     <CardTitle icon={Video}>فيديو المكان</CardTitle>
+     <div className="pd-video"><iframe src={youtubeEmbedUrl(videoId)} title={`فيديو ${place.name}`} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
     </section>}
 
     <section className="pd-card">
@@ -100,6 +123,17 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <p className="pd-muted pd-amenities-note">المزايا دي مذكورة في الوصف اللي كتبه صاحب المكان.</p>
     </section>}
 
+    {menuItems.length>0&&<section className="pd-card" aria-label="منيو المكان">
+     <CardTitle icon={ClipboardList}>المنيو</CardTitle>
+     <ul className="pd-menu-list">{menuItems.map((item,i)=>(
+      <li key={i} className="pd-menu-item">
+       <span className="pd-menu-text"><strong>{item.name}</strong>{item.description&&<small>{item.description}</small>}</span>
+       <span className="pd-menu-price">{item.price}</span>
+      </li>))}
+     </ul>
+     <p className="pd-muted pd-amenities-note">الأسعار والأصناف كما أرسلها صاحب المكان.</p>
+    </section>}
+
     {hasCoords&&<section className="pd-card">
      <CardTitle icon={MapPin}>الموقع على الخريطة</CardTitle>
      <div className="pd-map">
@@ -111,13 +145,16 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      </div>
     </section>}
 
-    <p className="pd-note">المعلومات المعروضة هي البيانات التي أرسلها صاحب المكان وراجعها الفريق ونشرها في دليل يلا نخرج.</p>
+    <PlaceReviews placeId={place.id} data={reviewsData}/>
+
+    <p className="pd-note">المعلومات المعروضة هي البيانات التي أرسلها صاحب المكان وراجعها الفريق ونشرها في دليل يلا نخرج. التقييمات مكتوبة من الزوار كما هي.</p>
    </div>
 
    <aside className="pd-side">
     <section className="pd-card">
      <CardTitle icon={Clock3}>ساعات العمل</CardTitle>
      {place.hours?<p className="pd-hours">{place.hours}</p>:<p className="pd-muted">لم تُضف مواعيد العمل بعد.</p>}
+     {structuredHours&&<p className="pd-muted pd-hours-structured">{structuredHours}{openStatus.state!=='unknown'&&<> · <strong>{openStatus.label}</strong></>}</p>}
     </section>
 
     <section className="pd-card">
@@ -129,6 +166,11 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      </>:<p className="pd-muted">رقم الهاتف غير متاح حاليًا.</p>}
      {place.address&&<p className="pd-side-address"><MapPin size={16}/> {place.address}</p>}
     </section>
+
+    {socials.length>0&&<section className="pd-card">
+     <CardTitle icon={AtSign}>تابعنا على</CardTitle>
+     <div className="pd-socials">{socials.map(s=>{const Icon=s.Icon;return <a key={s.label} href={s.href} target="_blank" rel="noreferrer noopener" aria-label={`${place.name} على ${s.label}`}><Icon size={20}/>{s.label}</a>})}</div>
+    </section>}
 
     <section className="pd-card">
      <CardTitle icon={LayoutGrid}>التصنيف والمنطقة</CardTitle>

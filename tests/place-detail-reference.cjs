@@ -30,9 +30,11 @@ assert.match(page, /telHref/, 'call link from real phone');
 
 // --- Nothing invented from the reference ---
 assert.doesNotMatch(page, /MarkedPlace/, 'no reference branding');
-assert.doesNotMatch(page + suggested, /مفتوح الآن|مفتوح طوال/, 'no invented open-now state');
+assert.match(page, /computeOpenStatus/, 'open-now state computed from structured owner hours only');
+assert.doesNotMatch(suggested, /مفتوح الآن|مفتوح طوال/, 'no invented open-now state on suggested cards');
 assert.doesNotMatch(suggested, /rating\s*[:=]|★/, 'no invented ratings');
-assert.doesNotMatch(page, /شاهد الفيديو/, 'no fake video card without a video field');
+assert.match(page, /extractYouTubeId/, 'video section embeds only validated YouTube ids from the owner video field');
+assert.match(page, /pd-video/, 'video section on the real detail page');
 
 // --- Gallery + suggested card components ---
 assert.match(gallery, /'use client'/, 'gallery is interactive');
@@ -62,8 +64,14 @@ const backToTop = read('src/components/BackToTop.tsx');
 assert.match(backToTop, /العودة للأعلى/, 'back-to-top labelled');
 assert.match(backToTop, /scrollY>600/, 'back-to-top appears after scroll');
 
-// --- Still honestly absent (need data-model fields, never faked) ---
-assert.doesNotMatch(page, /اكتب تقييم|إبلاغ|ابعت رسالة|المنيو/, 'no fake rating/report/message/menu controls');
+// --- Reference features now backed by real fields/systems (per-place optional) ---
+assert.match(page, /المنيو/, 'menu section rendered from owner menu_items');
+assert.match(page, /PlaceReviews/, 'real visitor reviews section wired');
+assert.match(page, /PlaceReportButton/, 'real report button wired');
+assert.match(page, /pd-open-chip/, 'computed open/closed chip on the detail page');
+assert.match(page, /facebook_url/, 'social links come from owner fields');
+// --- Still honestly absent ---
+assert.doesNotMatch(page, /ابعت رسالة/, 'no fake message inbox; contacting the owner goes through WhatsApp/phone');
 
 // --- Reference richness, still with real data only (MarkedPlace parity batch) ---
 const amenitiesLib = read('src/lib/amenities.ts');

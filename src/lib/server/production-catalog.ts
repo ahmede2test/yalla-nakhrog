@@ -10,7 +10,7 @@ export function productionCatalogEnabled(){
  if(!productionRuntime() || process.env.PRODUCTION_CATALOG_ENABLED!=='true' || !process.env.SUPABASE_PUBLISHABLE_KEY)return false;
  try{const raw=process.env.SUPABASE_URL||'';const u=new URL(raw);return u.protocol==='https:' && raw===u.origin && /^[a-z0-9-]+\.supabase\.co$/.test(u.hostname)}catch{return false}
 }
-const place=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(120),category:z.enum(['restaurant','cafe','entertainment']),address:z.string().max(500),description:z.string().max(3000),phone:z.string().max(30).optional(),hours:z.string().max(500).optional(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),image_count:z.number().int().min(0).optional()});
+const place=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(120),category:z.enum(['restaurant','cafe','entertainment']),address:z.string().max(500),description:z.string().max(3000),phone:z.string().max(30).optional(),hours:z.string().max(500).optional(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),image_count:z.number().int().min(0).optional(),video_url:z.string().max(500).optional(),facebook_url:z.string().max(500).optional(),instagram_url:z.string().max(500).optional(),website_url:z.string().max(500).optional(),opening_hours:z.object({always24:z.boolean().optional(),from:z.string().max(5).optional(),to:z.string().max(5).optional(),days:z.array(z.number().int().min(1).max(7)).max(7).optional()}).nullable().optional(),menu_items:z.array(z.object({name:z.string().max(120),price:z.string().max(60),description:z.string().max(300).optional()})).max(40).optional()});
 const input=z.object({query:z.string().max(120),category:z.enum(['','restaurant','cafe','entertainment','food']),offset:z.number().int().min(0).max(9980),id:z.string().uuid().nullable()});
 export async function readProductionCatalog(query:string,category:string,offset:number,id:string|null){
  if(!productionCatalogEnabled())throw new Error('Production catalog unavailable');
@@ -18,5 +18,5 @@ export async function readProductionCatalog(query:string,category:string,offset:
  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
  const {data,error}=await client.rpc('yn_public_catalog',{p_query:args.query,p_category:args.category,p_offset:args.offset,p_id:args.id});
  if(error)throw new Error('Production catalog unavailable');
- return z.array(place).max(21).parse(data).map(p=>({...p,imageCount:p.image_count??0}));
+ return z.array(place).max(21).parse(data).map(p=>({...p,imageCount:p.image_count??0,openingHours:p.opening_hours??null,menuItems:p.menu_items??[]}));
 }
