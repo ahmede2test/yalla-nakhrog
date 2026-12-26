@@ -1,0 +1,58 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = (f) => fs.readFileSync(f, 'utf8');
+
+const page = read('src/app/catalog/[id]/page.tsx');
+const owner = read('src/components/OwnerWorkspace.tsx');
+const suggested = read('src/components/SuggestedPlaces.tsx');
+const reviews = read('src/components/PlaceReviews.tsx');
+const css = read('src/app/globals.css');
+const live = read('src/lib/server/live.ts');
+const catalog = read('src/lib/server/production-catalog.ts');
+
+// --- Server schemas carry branches/offers end to end ---
+assert.match(catalog, /branches/, 'public catalog zod includes branches');
+assert.match(catalog, /offers/, 'public catalog zod includes offers');
+assert.match(live, /branchesInput/, 'owner input schema for branches');
+assert.match(live, /offersInput/, 'owner input schema for offers');
+assert.match(live, /p_branches/, 'save payload carries p_branches');
+assert.match(live, /p_offers/, 'save payload carries p_offers');
+assert.match(live, /ends_on/, 'offer date pair validated');
+
+// --- Owner form editors (optional, per place) ---
+assert.match(owner, /الفروع \(اختياري\)/, 'branches editor in owner form');
+assert.match(owner, /العروض \(اختياري\)/, 'offers editor in owner form');
+assert.match(owner, /setBranches/, 'branches state managed');
+assert.match(owner, /setOffers/, 'offers state managed');
+assert.match(owner, /branches:branches\.filter/, 'only filled branches submitted');
+assert.match(owner, /offers:offers\.filter/, 'only dated offers submitted');
+
+// --- Detail page: reference tabs + gated branches/offers ---
+assert.match(page, /pd-tabs/, 'reference tabs bar on detail page');
+assert.match(page, /البروفايل/, 'profile tab');
+assert.match(page, /المنيو/, 'menu tab when the place has a menu');
+assert.match(page, /id="pd-profile"/, 'profile anchor target');
+assert.match(page, /id="pd-menu"/, 'menu anchor target');
+assert.match(page, /pd-reviews/, 'reviews anchor target');
+assert.match(page, /اكتب تقييم/, 'write-review action');
+assert.match(page, /activeOffers/, 'offers filtered to the current Cairo date');
+assert.match(page, /العروض الحالية/, 'offers card when an offer is active today');
+assert.match(page, /الفروع/, 'branches card gated on owner branches');
+assert.match(page, /pd-branch-dir/, 'per-branch directions link');
+assert.match(page, /مزايا إضافية/, 'amenities card renamed to reference wording');
+assert.match(page, /شاهد الفيديو/, 'video card renamed to reference wording');
+assert.match(reviews, /id="pd-reviews"/, 'reviews section carries the tab anchor');
+
+// --- Suggested cards: always-on circle + honest open chip ---
+assert.match(suggested, /computeOpenStatus/, 'suggested open state computed from owner hours');
+assert.match(suggested, /openingHours/, 'suggested type carries opening hours');
+assert.match(suggested, /sug-open-chip/, 'open/closed chip on suggested cards');
+assert.doesNotMatch(suggested, /hasPhoto && <span className="sug-circle"/, 'circle is no longer photo-only');
+assert.match(page, /openingHours:\(p\.openingHours/, 'detail page passes real hours to suggested cards');
+
+// --- CSS for the new layout pieces ---
+for (const cls of ['pd-tabs', 'pd-cover-avatar', 'pd-offer', 'pd-branch', 'owner-offer-row', 'sug-open-chip']) {
+  assert.ok(css.includes('.' + cls), `CSS defines .${cls}`);
+}
+
+console.log('BRANCHES/OFFERS + REFERENCE DETAIL OK');

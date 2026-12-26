@@ -572,3 +572,26 @@ body:has(.account-page-split) .back-to-top{display:none}
 .owner-menu-row input{padding:9px 10px;border:1.5px solid #d8c4b8;border-radius:10px;background:#fff;font:inherit;min-width:0}
 @media(max-width:700px){.owner-menu-row{grid-template-columns:1fr 1fr}}
 .review-extras{margin-top:12px;border-top:1px dashed #d8c4b8;padding-top:10px}
+.pd-cover-avatar{display:block;width:92px;height:92px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 6px 18px rgba(41,44,41,.28);margin:-58px 0 6px;margin-inline-start:16px;background:#fff;position:relative;z-index:2}
+.pd-cover-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pd-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;border-top:1.5px solid #f0e2d8;padding-top:14px}
+.pd-tabs a{text-decoration:none;font-weight:800;color:#7a3b26;background:#faf3ec;border:1.5px solid #ecd9ca;border-radius:999px;padding:8px 18px;font-size:14px}
+.pd-tabs a:hover{background:#f6e7d9}
+.pd-offers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pd-offer{background:#fdf6ee;border:1.5px dashed #d99a63;border-radius:14px;padding:12px 16px}
+.pd-offer strong{color:#8a4b16}
+.pd-offer p{margin:4px 0}
+.pd-offer small{color:#8a6a4d;font-weight:700}
+.pd-branches{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pd-branch{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#faf6f1;border:1.5px solid #eee0d2;border-radius:14px;padding:12px 16px;flex-wrap:wrap}
+.pd-branch-text{display:grid;gap:2px}
+.pd-branch-text small{color:#6d5c4d}
+.pd-branch-dir{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;color:#0b6b3a;background:#e3f4e8;border:1.5px solid #bfe3cd;border-radius:999px;padding:7px 14px;font-size:13px}
+.owner-offer-row{display:grid;grid-template-columns:1.2fr 1.6fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.owner-offer-row input{padding:9px 10px;border:1.5px solid #d8c4b8;border-radius:10px;background:#fff;font:inherit;min-width:0}
+.owner-branch-row{grid-template-columns:1fr 2fr auto;margin-bottom:8px}
+@media(max-width:700px){.owner-offer-row{grid-template-columns:1fr 1fr}.pd-cover-avatar{width:72px;height:72px;margin-top:-44px}}
+.sug-open-chip{background:#e3f4e8!important;color:#14643a!important}
+.sug-open-chip.is-closed{background:#f3e7e4!important;color:#8b3034!important}
+.sug-circle{display:flex;align-items:center;justify-content:center;color:#0b6b3a}
+#pd-profile,#pd-menu,#pd-reviews{scroll-margin-top:90px}
