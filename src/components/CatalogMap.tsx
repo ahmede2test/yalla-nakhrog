@@ -49,8 +49,9 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    const map=L.map(container.current,{zoomControl:true,scrollWheelZoom:false,minZoom:12,maxZoom:17,maxBounds:[[30.15,30.55],[30.95,31.55]],maxBoundsViscosity:0.7}).setView(center,firstLocated?15:13);
    mapRef.current=map;
    L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+   const retinaTiles=typeof window!=='undefined'&&window.devicePixelRatio>1;
    const tiles=key
-    ?L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}`,{maxZoom:20,attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'})
+    ?L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}${retinaTiles?'@2x':''}.png?key=${encodeURIComponent(key)}`,{maxZoom:20,attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'})
     :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
    tiles.on('tileload',()=>{if(!disposed)setLoading(false)});tiles.on('load',()=>{if(!disposed)setLoading(false)});
    tiles.on('tileerror',()=>{if(!disposed){setLoading(false);setMessage('تعذّر تحميل خلفية الخريطة. تقدر تتصفح الأماكن من القائمة.')}});

@@ -17,7 +17,7 @@ import { mapAvailable } from '@/lib/map';
 import {filterPublicPlaces} from '@/lib/public-place-filter';
 const cats=['الكل','مطاعم وكافيهات','مطاعم','كافيهات','ترفيه','عروض'];
 const normalize=(value:string)=>value.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
-const MapView=dynamic(()=>import('./ExploreMap'),{ssr:false,loading:()=> <div className="map-loading">جاري تجهيز الخريطة…</div>});
+const MapView=dynamic(()=>import('./ExploreMap'),{ssr:false,loading:()=> <div className="map-loading yn-skel" aria-busy="true"><span className="yn-sr-only" role="status">بنجهّز الخريطة…</span></div>});
 type Bounds = {north:number;south:number;east:number;west:number};
 export default function Explore({places,ownerPlaces=[]}:{places:DemoPlace[];ownerPlaces?:PublicPlace[]}) {
  const [query,setQuery]=useState(''); const [category,setCategory]=useState('الكل'); const [subtype,setSubtype]=useState('الكل');

@@ -471,3 +471,4 @@ body:has(.account-page-split) .site-footer{display:none}
 @media(max-width:1020px){.pd-layout{grid-template-columns:minmax(0,1fr)}.pd-side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.pd-side .pd-card{min-width:0}}
 @media(max-width:760px){.sug-grid{grid-template-columns:minmax(0,1fr)}.pd-side{grid-template-columns:minmax(0,1fr)}.pd-card{padding:19px}}
 @media(prefers-reduced-motion:reduce){.sug-card,.sug-media>img{transition:none}.sug-card:hover{transform:none}.sug-card:hover .sug-media>img{transform:none}}
+.header-login-checking{min-width:104px;text-align:center;opacity:.78}
