@@ -5,7 +5,7 @@ export type Amenity = { id: string; label: string };
 
 const RULES: { id: string; label: string; pattern: RegExp }[] = [
   { id: 'wifi', label: 'واي فاي', pattern: /واي\s?فاي|wi-?fi|إنترنت مجاني|انترنت مجاني/i },
-  { id: 'outdoor', label: 'قعدة خارجية', pattern: /قعدة خارجية|جلسة خارجية|قعدة برا|outdoor/i },
+  { id: 'outdoor', label: 'قعدة خارجية', pattern: /قعدة خارجية|جلسة خارجية|قعدة[^،.]{0,30}خارجية|قعدة برا|outdoor/i },
   { id: 'indoor', label: 'قعدة داخلية', pattern: /قعدة داخلية|جلسة داخلية|قعدة جوه/i },
   { id: 'work', label: 'مناسب للشغل والمذاكرة', pattern: /شغل|مذاكرة|لابتوب|لاب توب|عمل عن بعد/i },
   { id: 'delivery', label: 'توصيل', pattern: /توصيل|ديليفري|طلب أونلاين|طلب اونلاين/i },
@@ -28,7 +28,7 @@ export function whatsappLink(phone?: string | null): string | null {
   const digits = phone.replace(/\D/g, '');
   let intl: string | null = null;
   if (/^20\d{10}$/.test(digits)) intl = digits;
-  else if (/^0\d{10}$/.test(digits)) intl = `20${digits}`;
+  else if (/^0\d{10}$/.test(digits)) intl = `20${digits.slice(1)}`;
   if (!intl) return null;
   if (!/^1[0125]\d{8}$/.test(intl.slice(2))) return null;
   return `https://wa.me/${intl}`;
