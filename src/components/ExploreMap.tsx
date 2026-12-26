@@ -12,8 +12,9 @@ export default function ExploreMap({places,onBoundsChange}:{places:DemoPlace[];o
  const container=useRef<HTMLDivElement>(null); const map=useRef<LeafletMap|null>(null); const cluster=useRef<MarkerClusterGroup|null>(null);
  useEffect(()=>{let disposed=false; let current:LeafletMap|null=null;
   async function setup(){if(!mapAvailable)return;const leaflet=await import('leaflet');const L=(leaflet as unknown as {default?:typeof import('leaflet')}).default ?? leaflet;(window as unknown as {L:typeof import('leaflet')}).L=L;await import('leaflet.markercluster');if(disposed||!container.current)return;
-   current=L.map(container.current,{zoomControl:true}).setView([30.559,31.009],14);map.current=current;
-   const tiles=L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${encodeURIComponent(mapTilerKey)}`,{maxZoom:20,attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});tiles.on('tileerror',()=>setMapMessage('تعذّر تحميل خلفية الخريطة. تقدر تستخدم قائمة النتائج.'));tiles.addTo(current);
+   current=L.map(container.current,{zoomControl:false}).setView([30.559,31.009],14);map.current=current;
+   L.control.zoom({position:'topright'}).addTo(current);
+   const tiles=L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${encodeURIComponent(mapTilerKey)}`,{maxZoom:20,className:'yn-map-tiles',attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});tiles.on('tileerror',()=>setMapMessage('تعذّر تحميل خلفية الخريطة. تقدر تستخدم قائمة النتائج.'));tiles.addTo(current);
    cluster.current=L.markerClusterGroup();current.addLayer(cluster.current);setReady(true);
    const observer = new ResizeObserver(()=>current?.invalidateSize());observer.observe(container.current); current.once('unload',()=>observer.disconnect());
    const update=()=>{if(!current)return;const b=current.getBounds();onBoundsChange({north:b.getNorth(),south:b.getSouth(),east:b.getEast(),west:b.getWest()})};current.on('moveend',update);update();
