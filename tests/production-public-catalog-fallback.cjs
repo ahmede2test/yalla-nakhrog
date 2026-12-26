@@ -18,7 +18,7 @@ async function run(mode,browser){const port=await freePort(),env={...process.env
     assert.equal(await page.getByText('سفرة وونس',{exact:true}).count(),0);assert.equal(await page.locator('a[href^="/place/"]').count(),0);
     assert(!((await response.text()).includes('سفرة وونس')),'mock place leaked in server response');
     if(path!=='/favorites')await page.getByText('الدليل تحت التجهيز',{exact:true}).first().waitFor();
-    if(path==='/')assert.equal(await page.locator('.hero-photo').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+    if(path==='/'){const heroBg=await page.locator('.hero-photo').evaluate(el=>getComputedStyle(el).backgroundImage);assert.notEqual(heroBg,'none');assert.match(heroBg,/hero-local/);}
    }
    assert.equal((await fetch(base+'/place/1')).status,404);
    assert.equal((await fetch(base+'/api/reviewed-places/aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa')).status,503);
