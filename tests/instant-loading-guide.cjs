@@ -89,4 +89,15 @@ const demoExplore = read('src/components/Explore.tsx');
 assert.doesNotMatch(demoExplore, /<div className="map-loading">جاري/, 'demo map no lone loading text');
 assert.match(demoExplore, /map-loading yn-skel/, 'demo map skeleton');
 
+// --- Map caption removed from view (client asked): sr-only status only ---
+assert.doesNotMatch(map, /<p role="status"><MapPin/, 'map visible caption removed');
+assert.match(map, /located\.length===0\?<p role="status" className="yn-sr-only">/, 'map empty status is sr-only');
+assert.match(map, /<p role="status" className="yn-sr-only">علامات الخريطة/, 'map populated status is sr-only');
+
+// --- About page copy reflects the live product (no stale pre-launch claims) ---
+const about = read('src/app/about/page.tsx');
+assert.doesNotMatch(about, /لم تُفعّل|لم يُفعّلا|الخروجات التجريبي|بعد تجهيز الدليل/, 'about no stale pre-launch copy');
+assert.match(about, /الدليل شغال دلوقتي/, 'about states live status');
+assert.match(about, /مفعّلة/, 'about activation stated');
+
 console.log('instant loading + guide redesign guard checks passed');
