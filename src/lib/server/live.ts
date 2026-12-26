@@ -56,9 +56,10 @@ export async function liveTryComplete(token:string):Promise<boolean>{
 }
 
 type Op='draft-list'|'draft-create'|'draft-update'|'draft-delete'|'submission-list'|'submission-create'|'review-list'|'review-decide'|'publication-list'|'publication-unpublish';
-const draftOut=z.object({id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),published:z.boolean().optional()});
+const draftOut=z.object({id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),published:z.boolean().optional()});
 const submissionOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),status:z.enum(['pending','approved','rejected','withdrawn']),decision_note:z.string().nullable(),submitted_at:z.string()});
-const reviewOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),submitted_at:z.string()});
+const reviewOut=z.object({id:z.string().uuid(),place_id:z.string().uuid(),name:z.string(),category:z.enum(['restaurant','cafe','entertainment']),address:z.string(),phone:z.string(),hours:z.string(),description:z.string(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),submitted_at:z.string()});
+const coordsInput=z.object({latitude:z.number().finite().min(-90).max(90).nullable().optional(),longitude:z.number().finite().min(-180).max(180).nullable().optional()}).refine(v=>(v.latitude??null)===(v.longitude??null)||((v.latitude==null)===(v.longitude==null)));
 const decision=z.object({decision:z.enum(['approved','rejected']),note:z.string().trim().max(500)}).strict().refine(v=>v.decision!=='rejected'||!!v.note);
 const submitInput=z.object({draftId:z.string().uuid()}).strict();
 
@@ -93,10 +94,17 @@ export async function handleLiveJourney(req:NextRequest,op:Op,rawId?:string){
    case 'submission-list':name='yn_owner_submissions';break;
    case 'review-list':name='yn_review_queue';break;
    case 'draft-create':case 'draft-update':{
-    const value=cleanPlaceFields(await readJson(req));
+    const raw=await readJson(req);
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return respond({error:'بيانات غير صالحة'},400);
+    const record=raw as Record<string,unknown>;
+    const coords=coordsInput.safeParse({latitude:record.latitude,longitude:record.longitude});
+    if(!coords.success)return respond({error:'إحداثيات غير صالحة؛ اكتب خط العرض وخط الطول معًا أو سيبهما فارغين'},400);
+    const {latitude:securedLat,longitude:securedLng,...sixFields}=record;
+    void securedLat;void securedLng;
+    const value=cleanPlaceFields(sixFields);
     if(!value)return respond({error:'بيانات غير صالحة'},400);
     name='yn_place_save';
-    args={p_id:id??null,p_name:value.name,p_category:value.category,p_address:value.address,p_phone:value.phone,p_hours:value.hours,p_description:value.description};
+    args={p_id:id??null,p_name:value.name,p_category:value.category,p_address:value.address,p_phone:value.phone,p_hours:value.hours,p_description:value.description,p_latitude:coords.data.latitude??null,p_longitude:coords.data.longitude??null};
     break;
    }
    case 'draft-delete':name='yn_place_delete';args={p_id:id};break;
