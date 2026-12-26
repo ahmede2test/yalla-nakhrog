@@ -52,10 +52,10 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    const tiles=key
     ?L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}`,{maxZoom:20,attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'})
     :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
-   tiles.on('load',()=>{if(!disposed)setLoading(false)});
+   tiles.on('tileload',()=>{if(!disposed)setLoading(false)});tiles.on('load',()=>{if(!disposed)setLoading(false)});
    tiles.on('tileerror',()=>{if(!disposed){setLoading(false);setMessage('تعذّر تحميل خلفية الخريطة. تقدر تتصفح الأماكن من القائمة.')}});
    tiles.addTo(map);
-   safety=setTimeout(()=>{if(!disposed)setLoading(false)},8000);
+   safety=setTimeout(()=>{if(!disposed)setLoading(false)},2500);
    const report=()=>{const b=map.getBounds();boundsCbRef.current?.({north:b.getNorth(),south:b.getSouth(),east:b.getEast(),west:b.getWest()})};
    map.on('moveend',report);report();
    onResize=()=>map.invalidateSize();
@@ -109,7 +109,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
  return <div style={{position:'relative'}}>
   <div ref={container} className="explore-map" style={{height:420,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
   <span style={{position:'absolute',top:10,insetInlineStart:10,zIndex:500,background:'rgba(255,255,255,.92)',border:'1px solid rgba(0,0,0,.08)',borderRadius:999,padding:'4px 12px',fontSize:12,fontWeight:700,color:'#9e2b25',boxShadow:'0 1px 4px rgba(0,0,0,.18)',pointerEvents:'none'}}>شبين الكوم • المنوفية</span>
-  {loading&&<div style={{position:'absolute',top:0,insetInline:0,height:420,zIndex:600,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(248,247,243,.45)',pointerEvents:'none'}}><span style={{background:'rgba(255,255,255,.92)',border:'1px solid rgba(0,0,0,.08)',borderRadius:999,padding:'6px 16px',fontSize:13,fontWeight:700,color:'#9e2b25'}}>بنحمّل الخريطة…</span></div>}
+  {loading&&<><div className="yn-map-loading" aria-hidden="true"><span/></div><p role="status" className="yn-sr-only">بنحمّل الخريطة…</p></>}
   {message?<p role="status">{message}</p>:located.length===0?<p role="status"><MapPin size={15}/> الخريطة جاهزة، وعلامات الأماكن هتظهر هنا لما أصحاب الأماكن يحددوا موقع أماكنهم وتتوافق عليها المراجعة.</p>:<p role="status">كل علامة على الخريطة لمكان منشور حدّد صاحبه موقعه ووافقت عليه المراجعة، والعلامة الدائرية فيها صورة المكان نفسه.</p>}
  </div>;
 }

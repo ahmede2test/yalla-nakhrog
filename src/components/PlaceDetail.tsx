@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { ArrowRight, Clock3, Heart, MapPin, Share2, MessageSquare, Flag, Image as ImageIcon, Info, Coffee, Wifi, CreditCard, ShoppingBag, PlayCircle, X } from 'lucide-react';
 import type { DemoPlace } from '@/lib/demo';
 import { categoryIcon } from '@/lib/categories';
-const MapView=dynamic(()=>import('./ExploreMap'),{ssr:false,loading:()=> <div className="map-loading">جاري تجهيز الخريطة…</div>});
+const MapView=dynamic(()=>import('./ExploreMap'),{ssr:false,loading:()=> <div className="map-loading yn-skel" aria-busy="true"><span className="yn-sr-only" role="status">بنجهّز الخريطة…</span></div>});
 const ignoreBounds=()=>{};
 export default function PlaceDetail({place:p}:{place:DemoPlace}) {
  const [tab,setTab]=useState<'البروفايل'|'المنيو'|'التقييمات'>('البروفايل');
