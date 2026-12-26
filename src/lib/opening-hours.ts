@@ -19,6 +19,9 @@ const WEEKDAY_TO_ISO: Record<string, number> = { Mon: 1, Tue: 2, Wed: 3, Thu: 4,
 
 function hhmmToMinutes(value?: string): number | null {
   if (!value) return null;
+  // Owners commonly write midnight closing as "24:00" (e.g. via CSV/API);
+  // the time input never produces it, but stored data may contain it.
+  if (value === '24:00') return 1440;
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
