@@ -1,7 +1,8 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {ArrowRight,BadgeCheck,BookOpenText,Camera,Clock3,Coffee,Gamepad2,Images,LayoutGrid,MapPin,Navigation,Phone,ShieldCheck,UtensilsCrossed} from 'lucide-react';
+import {Armchair,ArrowRight,BadgeCheck,Bike,BookOpenText,Camera,Car,Clock3,Coffee,CreditCard,Gamepad2,Images,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Sun,Tv,Users,UtensilsCrossed,Wifi,type LucideIcon} from 'lucide-react';
+import {detectAmenities,whatsappLink} from '@/lib/amenities';
 import SiteHeader from '@/components/SiteHeader';
 import {FavoriteButton} from '@/components/CatalogFavorites';
 import CatalogMap from '@/components/CatalogMap';
@@ -24,6 +25,7 @@ function CategoryIcon({category,size=18}:{category:Place['category'];size?:numbe
 function CardTitle({icon:Icon,children}:{icon:React.ComponentType<{size?:number}>;children:React.ReactNode}){
  return <h2 className="pd-card-title"><span>{children}</span><span className="pd-title-icon"><Icon size={20}/></span></h2>;
 }
+const AMENITY_ICONS:Record<string,LucideIcon>={wifi:Wifi,outdoor:Sun,indoor:Armchair,work:Laptop,delivery:Bike,cards:CreditCard,open24:Clock3,family:Users,screens:Tv,parking:Car,specialty:Coffee};
 
 export default async function CatalogDetail({params}:{params:Promise<{id:string}>}){
  const id=z.string().uuid().safeParse((await params).id);
@@ -36,6 +38,9 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const imageCount=Math.min(4,Math.max(0,Math.floor(place.imageCount??place.image_count??0)));
  const hasCoords=typeof place.latitude==='number'&&typeof place.longitude==='number';
  const telHref=place.phone?`tel:${place.phone.replace(/[^\d+]/g,'')}`:null;
+ const waLink=whatsappLink(place.phone);
+ const directionsHref=hasCoords?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}`:null;
+ const amenities=detectAmenities(place.description);
  const paragraphs=place.description.split(/\n+/).map(text=>text.trim()).filter(Boolean);
 
  // Suggested places: real published places only — same category first, then
@@ -64,6 +69,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
   <div className="pd-layout">
    <div className="pd-main">
     <header className="pd-head pd-card">
+     {imageCount>0&&<div className="pd-cover"><img src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} width={1200} height={600}/><span className="pd-cover-count"><Images size={15}/> {AR_COUNT[imageCount]} صور منشورة</span></div>}
      <div className="pd-head-tags">
       <span className="catalog-kicker"><ShieldCheck size={17}/> مكان تمت مراجعته</span>
       <span className="pd-tag"><CategoryIcon category={place.category} size={15}/>{CATEGORY_LABELS[place.category]}</span>
@@ -73,6 +79,8 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <div className="pd-head-actions">
       <FavoriteButton id={place.id}/><ShareButton name={place.name}/>
       {telHref&&<a className="pd-call-btn" href={telHref}><Phone size={17}/> اتصل بالمكان</a>}
+      {waLink&&<a className="pd-whatsapp-btn" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> واتساب</a>}
+      {directionsHref&&<a className="pd-dir-btn" href={directionsHref} target="_blank" rel="noreferrer"><Navigation size={17}/> الاتجاهات</a>}
      </div>
     </header>
 
@@ -85,6 +93,12 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <CardTitle icon={BookOpenText}>تفاصيل عنا</CardTitle>
      {paragraphs.length?paragraphs.map((text,i)=><p key={i} className="pd-about-text">{text}</p>):<p className="pd-muted">الوصف غير متاح حاليًا لهذا المكان.</p>}
     </section>
+
+    {amenities.length>0&&<section className="pd-card" aria-label="مزايا المكان">
+     <CardTitle icon={Sparkles}>مزايا المكان</CardTitle>
+     <div className="pd-amenities">{amenities.map(a=>{const Icon=AMENITY_ICONS[a.id]??Sparkles;return <span key={a.id} className="pd-amenity-chip"><Icon size={16}/>{a.label}</span>})}</div>
+     <p className="pd-muted pd-amenities-note">المزايا دي مذكورة في الوصف اللي كتبه صاحب المكان.</p>
+    </section>}
 
     {hasCoords&&<section className="pd-card">
      <CardTitle icon={MapPin}>الموقع على الخريطة</CardTitle>
@@ -111,6 +125,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      {place.phone?<>
       <p className="pd-phone" dir="ltr"><a href={telHref??undefined}>{place.phone}</a></p>
       {telHref&&<a className="pd-call-btn pd-call-block" href={telHref}><Phone size={17}/> اتصال بالمكان</a>}
+      {waLink&&<a className="pd-whatsapp-btn pd-call-block" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> كلمنا واتساب</a>}
      </>:<p className="pd-muted">رقم الهاتف غير متاح حاليًا.</p>}
      {place.address&&<p className="pd-side-address"><MapPin size={16}/> {place.address}</p>}
     </section>
