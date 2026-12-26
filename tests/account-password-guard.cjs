@@ -128,7 +128,8 @@ assert.match(catalogMap,/invalidateSize/);
 assert.match(catalogMap,/بنحمّل الخريطة/);
 // Live wording must not call the production panels trial-only.
 const reviewTest=read('src/components/ReviewTest.tsx');
-assert.match(reviewTest,/انت مسجل دخولك كمدير/);
+assert.match(reviewTest,/signed\?..انت مسجل دخولك كمدير/);
+assert.match(reviewTest,/هذه اللوحة مخصصة لمدير الموقع فقط/);
 assert.match(reviewTest,/موافقة ونشر/);
 const ownerWs=read('src/components/OwnerWorkspace.tsx');
 assert.match(ownerWs,/تُعرض أحدث ١٠٠ مسودة محفوظة/);
