@@ -9,7 +9,7 @@ import {liveEnabled} from '@/lib/server/live';
 export const dynamic='force-dynamic';
 export default function AddPlace(){
  if(liveEnabled()){
-  return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-hero"><div>
+  return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-hero"><div>
    <span className="catalog-kicker">لأصحاب الأماكن</span><h1>مكانك يستاهل <em>يتعرف عليه الناس.</em></h1>
    <p>سجّل حسابك، أضف بيانات مكانك (الاسم والنوع والعنوان والهاتف والمواعيد والنبذة)، وأرسله للمراجعة. بعد موافقة فريقنا هتظهر بيانات مكانك في دليل يلا نخرج.</p>
    <p>تقدر كمان تستورد أماكن من ملف CSV من مساحة صاحب المكان.</p>
