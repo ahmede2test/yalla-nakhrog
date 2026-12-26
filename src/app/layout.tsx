@@ -5,6 +5,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import './globals.css';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import MobileNav from '@/components/MobileNav';
+import SiteFooter from '@/components/SiteFooter';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8b3034' };
 export const metadata: Metadata = {
@@ -18,5 +19,5 @@ export const metadata: Metadata = {
   icons: { apple: '/pwa/icon-180.png' },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body>{children}<ServiceWorkerRegistration/><MobileNav/></body></html>;
+  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/></body></html>;
 }

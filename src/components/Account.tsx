@@ -50,7 +50,7 @@ type MfaFactor={id:string;status:string;createdAt?:string};
 function MfaBox(){
  const [factors,setFactors]=useState<MfaFactor[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [enroll,setEnroll]=useState<{factorId:string;secret:string;qrCode:string}|null>(null),[code,setCode]=useState(''),[confirmOff,setConfirmOff]=useState(false);
- const load=useCallback(async()=>{try{const d=await request('/api/account/mfa');setFactors(Array.isArray(d.factors)?d.factors:[])}catch{setError('تعذّر قراءة حالة التحقق بخطوتين. حدّث الصفحة وحاول مرة تانية.')}finally{setLoaded(true)}},[]);
+ const load=useCallback(async(quiet=false)=>{try{const d=await request('/api/account/mfa');setFactors(Array.isArray(d.factors)?d.factors:[]);setError('');return true}catch{if(!quiet)setError('تعذّر قراءة حالة التحقق بخطوتين. حدّث الصفحة وحاول مرة تانية.');return false}finally{setLoaded(true)}},[]);
  useEffect(()=>{void load()},[load]);
  const verified=factors.find(f=>f.status==='verified');
  async function startEnroll(){
@@ -60,20 +60,20 @@ function MfaBox(){
   finally{setBusy(false)}
  }
  async function confirmEnroll(e:React.FormEvent){
-  e.preventDefault();if(!enroll)return;setBusy(true);setError('');
-  try{await request('/api/account/mfa/verify','POST',{factorId:enroll.factorId,code:code.trim()});setEnroll(null);setCode('');setNotice('اتفعّل التحقق بخطوتين. المرة الجاية هتدخل بكلمة السر وبعدين بكود من تطبيق المصادقة.');await load()}
+  e.preventDefault();if(!enroll)return;setBusy(true);setError('');setNotice('');
+  try{await request('/api/account/mfa/verify','POST',{factorId:enroll.factorId,code:code.trim()});setEnroll(null);setCode('');setNotice('اتفعّل التحقق بخطوتين. المرة الجاية هتدخل بكلمة السر وبعدين بكود من تطبيق المصادقة.');await load(true)}
   catch(err){setError(err instanceof Error?err.message:'الكود غير صحيح. جرّب مرة تانية.')}
   finally{setBusy(false)}
  }
  async function unenroll(){
   if(!verified)return;setBusy(true);setError('');setNotice('');
-  try{await request('/api/account/mfa/unenroll','POST',{factorId:verified.id});setConfirmOff(false);setNotice('اتلغى التحقق بخطوتين من الحساب.');await load()}
+  try{await request('/api/account/mfa/unenroll','POST',{factorId:verified.id});setConfirmOff(false);setNotice('اتلغى التحقق بخطوتين من الحساب.');await load(true)}
   catch(err){setError(err instanceof Error?err.message:'تعذّر الإلغاء. حاول لاحقًا.')}
   finally{setBusy(false)}
  }
  return <div className="account-password-box"><div className="account-password-head"><ShieldCheck size={20}/><div><strong>التحقق بخطوتين للمدير</strong><p>{!loaded?'بنقرأ حالة الحساب…':verified?'مفعّل: الدخول بيطلب كوداً من تطبيق المصادقة بعد كلمة السر، ولوحة المراجعة محمية به.':'غير مفعّل: فعّله بكود من تطبيق مصادقة على موبايلك قبل الاستخدام الحقيقي للوحة.'}</p></div>{loaded&&!verified&&!enroll&&<button className="account-secondary-btn" type="button" disabled={busy} onClick={()=>void startEnroll()}>تفعيل التحقق بخطوتين</button>}{verified&&!confirmOff&&<button className="account-secondary-btn" type="button" disabled={busy} onClick={()=>setConfirmOff(true)}>إلغاء التفعيل</button>}{verified&&confirmOff&&<button className="account-secondary-btn" type="button" disabled={busy} onClick={()=>void unenroll()}>{busy?'لحظة واحدة…':'متأكد؟ إلغاء نهائي'}</button>}</div>
  {enroll&&<><p>امسح الرمز بتطبيق المصادقة (مثل Google Authenticator) أو اكتب الكود السري يدوياً، وبعدين أكّد بكود من التطبيق:</p>{enroll.qrCode&&enroll.qrCode.trim().startsWith('<')?<span className="mfa-qr" dangerouslySetInnerHTML={{__html:enroll.qrCode}}/>:enroll.qrCode?<img className="mfa-qr" src={enroll.qrCode} alt="رمز QR لتفعيل التحقق بخطوتين"/>:null}<p className="mfa-secret" dir="ltr">{enroll.secret}</p><form onSubmit={confirmEnroll}><label>كود التطبيق<div className="account-input"><ShieldCheck size={18}/><input type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} required maxLength={6} disabled={busy} placeholder="123456"/></div></label><button className="account-submit" type="submit" disabled={busy}>{busy?'لحظة واحدة…':'تأكيد التفعيل'}</button></form></>}
- {error&&<p className="account-notice" role="alert">{error}</p>}{notice&&<p className="account-notice" role="status">{notice}</p>}</div>;
+ {error&&<p className="account-notice" role="alert">{error}</p>}{error&&!enroll&&<button type="button" className="account-retry" disabled={busy} onClick={()=>void load()}>إعادة محاولة قراءة الحالة</button>}{notice&&<p className="account-notice" role="status">{notice}</p>}</div>;
 }
 export default function Account({loginEnabled,signupEnabled,captchaSiteKey,loginCaptchaRequired=false,localCandidatePassword=false,sessionBackend='staging'}:Props){
  const sessionPath=sessionBackend==='account'?'/api/account/session':'/api/staging/session';
