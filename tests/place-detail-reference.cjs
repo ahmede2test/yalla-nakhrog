@@ -1,0 +1,51 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = (f) => fs.readFileSync(f, 'utf8');
+
+const page = read('src/app/catalog/[id]/page.tsx');
+const gallery = read('src/components/PlaceGallery.tsx');
+const suggested = read('src/components/SuggestedPlaces.tsx');
+const css = read('src/app/globals.css');
+
+// --- Reference structure on the real detail page ---
+assert.match(page, /تفاصيل عنا/, 'about card');
+assert.match(page, /معرض الصور/, 'gallery card');
+assert.match(page, /الموقع على الخريطة/, 'map card');
+assert.match(page, /ساعات العمل/, 'hours sidebar card');
+assert.match(page, /تواصل مع المكان/, 'contact sidebar card');
+assert.match(page, /التصنيف والمنطقة/, 'category/region sidebar card');
+assert.match(page, /أماكن مقترحة لك/, 'suggested section');
+assert.match(page, /pd-layout/, 'two-column layout');
+assert.match(page, /catalog-detail-gallery/, 'legacy gallery hook retained');
+
+// --- Real data wiring only ---
+assert.match(page, /catalogDetail\(id\.data\)/, 'detail from catalogDetail');
+assert.match(page, /searchCatalog\('',place\.category,0\)/, 'suggested same-category first');
+assert.match(page, /searchCatalog\('','',0\)/, 'suggested fill from all published');
+assert.match(page, /p\.id===place\.id/, 'suggested excludes self');
+assert.match(page, /google\.com\/maps\/dir\/\?api=1&destination=/, 'real directions link');
+assert.match(page, /<CatalogMap /, 'embedded real Leaflet map');
+assert.match(page, /imageCount/, 'published photo count used');
+assert.match(page, /telHref/, 'call link from real phone');
+
+// --- Nothing invented from the reference ---
+assert.doesNotMatch(page, /MarkedPlace/, 'no reference branding');
+assert.doesNotMatch(page + suggested, /مفتوح الآن|مفتوح طوال/, 'no invented open-now state');
+assert.doesNotMatch(suggested, /rating\s*[:=]|★/, 'no invented ratings');
+assert.doesNotMatch(page, /شاهد الفيديو/, 'no fake video card without a video field');
+
+// --- Gallery + suggested card components ---
+assert.match(gallery, /'use client'/, 'gallery is interactive');
+assert.match(gallery, /\/api\/places\/\$\{placeId\}\/image\?n=\$\{n\}/, 'gallery uses public photo endpoint');
+assert.match(gallery, /aria-pressed/, 'gallery thumbs accessible');
+assert.match(suggested, /شبين الكوم/, 'suggested city chip');
+assert.match(suggested, /place-placeholder\.svg/, 'suggested placeholder for photo-less places');
+assert.match(suggested, /FavoriteButton/, 'suggested favorite button wired');
+
+// --- CSS ---
+assert.match(css, /\.pd-layout\{/, 'css two-column detail layout');
+assert.match(css, /\.pd-side\{position:sticky/, 'css sticky sidebar');
+assert.match(css, /\.sug-card\{/, 'css suggested cards');
+assert.match(css, /\.sug-circle\{/, 'css overlapping circle thumb');
+
+console.log('place detail reference-structure guard checks passed');

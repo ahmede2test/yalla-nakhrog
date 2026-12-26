@@ -1,18 +1,29 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {ArrowRight, MapPin, ShieldCheck} from 'lucide-react';
+import {ArrowRight,BadgeCheck,BookOpenText,Camera,Clock3,Coffee,Gamepad2,Images,LayoutGrid,MapPin,Navigation,Phone,ShieldCheck,UtensilsCrossed} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import {FavoriteButton} from '@/components/CatalogFavorites';
-import {catalogDetail,catalogEnabled} from '@/lib/server/catalog';
+import CatalogMap from '@/components/CatalogMap';
+import PlaceGallery from '@/components/PlaceGallery';
+import SuggestedPlaces,{CATEGORY_LABELS} from '@/components/SuggestedPlaces';
+import type {SuggestedPlace} from '@/components/SuggestedPlaces';
+import {catalogDetail,catalogEnabled,searchCatalog} from '@/lib/server/catalog';
 import {z} from 'zod';
 
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 // Keep unpublished material and the prelaunch directory out of search engines.
 export const metadata:Metadata={title:'تفاصيل المكان | يلا نخرج',robots:{index:false,follow:false}};
-type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number};
-const categories={restaurant:'مطعم',cafe:'كافيه',entertainment:'ترفيه'};
+type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number};
+const AR_COUNT=['٠','١','٢','٣','٤'];
+function CategoryIcon({category,size=18}:{category:Place['category'];size?:number}){
+ return category==='restaurant'?<UtensilsCrossed size={size}/>:category==='cafe'?<Coffee size={size}/>:<Gamepad2 size={size}/>;
+}
+function CardTitle({icon:Icon,children}:{icon:React.ComponentType<{size?:number}>;children:React.ReactNode}){
+ return <h2 className="pd-card-title"><span>{children}</span><span className="pd-title-icon"><Icon size={20}/></span></h2>;
+}
+
 export default async function CatalogDetail({params}:{params:Promise<{id:string}>}){
  const id=z.string().uuid().safeParse((await params).id);
  if(!id.success)notFound();
@@ -20,5 +31,116 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  let place:Place|null;
  try{place=await catalogDetail(id.data) as Place|null}catch{console.error('Catalog detail unavailable');return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>التفاصيل غير متاحة حاليًا</h1><p>جرّب تاني في وقت لاحق.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>}
  if(!place)notFound();
- return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link><article className="catalog-detail"><div className="catalog-detail-head"><span className="catalog-kicker"><ShieldCheck size={17}/> مكان تمت مراجعته</span><p className="catalog-detail-category">{categories[place.category]}</p><h1>{place.name}</h1><p className="catalog-detail-address"><MapPin size={18}/>{place.address||'العنوان غير متاح حاليًا'}</p><FavoriteButton id={place.id}/></div>{(place.image_count??0)>0&&<div className="catalog-detail-gallery"><img className="catalog-detail-hero-img" src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`}/>{place.image_count!>1&&<div className="catalog-detail-thumbs">{Array.from({length:Math.min(4,place.image_count!)},(_,i)=><img key={i} src={`/api/places/${place.id}/image?n=${i}`} alt={`صورة ${place.name} ${i+1}`} loading="lazy"/>)}</div>}</div>}<section className="catalog-detail-about"><h2>عن المكان</h2><p>{place.description||'الوصف غير متاح حاليًا.'}</p>{place.phone&&<p>الهاتف: <span dir="ltr">{place.phone}</span></p>}{place.hours&&<p>المواعيد: {place.hours}</p>}{typeof place.latitude==='number'&&typeof place.longitude==='number'&&<p><a href={`https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=16/${place.latitude}/${place.longitude}`} target="_blank" rel="noreferrer">افتح موقع المكان على الخريطة</a></p>}</section><p className="catalog-detail-note">المعلومات المعروضة هي البيانات التي راجعها الفريق ونشرها في دليل يلا نخرج.</p></article></div></main></>;
+
+ const imageCount=Math.min(4,Math.max(0,Math.floor(place.imageCount??place.image_count??0)));
+ const hasCoords=typeof place.latitude==='number'&&typeof place.longitude==='number';
+ const telHref=place.phone?`tel:${place.phone.replace(/[^\d+]/g,'')}`:null;
+ const paragraphs=place.description.split(/\n+/).map(text=>text.trim()).filter(Boolean);
+
+ // Suggested places: real published places only — same category first, then
+ // any other published place. A failure here never breaks the place itself.
+ let suggested:SuggestedPlace[]=[];
+ try{
+  const normalize=(rows:unknown):SuggestedPlace[]=>{
+   const out:SuggestedPlace[]=[];
+   for(const row of Array.isArray(rows)?rows:[]){
+    const p=row as Record<string,unknown>;
+    const cat=String(p.category??'');
+    if(typeof p.id!=='string'||!p.id||p.id===place.id||!(cat in CATEGORY_LABELS))continue;
+    out.push({id:p.id,name:String(p.name??''),category:cat as SuggestedPlace['category'],address:String(p.address??''),description:String(p.description??''),phone:typeof p.phone==='string'&&p.phone.trim()?p.phone:undefined,imageCount:Number(p.imageCount??p.image_count??0)||0});
+   }
+   return out;
+  };
+  suggested=normalize(await searchCatalog('',place.category,0)).slice(0,3);
+  if(suggested.length<3){
+   const seen=new Set(suggested.map(p=>p.id));
+   for(const p of normalize(await searchCatalog('','',0))){if(suggested.length>=3)break;if(!seen.has(p.id)){suggested.push(p);seen.add(p.id)}}
+  }
+ }catch{console.error('Suggested places unavailable');suggested=[]}
+
+ return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap">
+  <Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link>
+  <div className="pd-layout">
+   <div className="pd-main">
+    <header className="pd-head pd-card">
+     <div className="pd-head-tags">
+      <span className="catalog-kicker"><ShieldCheck size={17}/> مكان تمت مراجعته</span>
+      <span className="pd-tag"><CategoryIcon category={place.category} size={15}/>{CATEGORY_LABELS[place.category]}</span>
+     </div>
+     <h1>{place.name}</h1>
+     <p className="catalog-detail-address"><MapPin size={18}/>{place.address||'العنوان غير متاح حاليًا'}</p>
+     <div className="pd-head-actions">
+      <FavoriteButton id={place.id}/>
+      {telHref&&<a className="pd-call-btn" href={telHref}><Phone size={17}/> اتصل بالمكان</a>}
+     </div>
+    </header>
+
+    {imageCount>0&&<section className="pd-card catalog-detail-gallery" aria-label="معرض صور المكان">
+     <CardTitle icon={Images}>معرض الصور</CardTitle>
+     <PlaceGallery placeId={place.id} name={place.name} count={imageCount}/>
+    </section>}
+
+    <section className="pd-card">
+     <CardTitle icon={BookOpenText}>تفاصيل عنا</CardTitle>
+     {paragraphs.length?paragraphs.map((text,i)=><p key={i} className="pd-about-text">{text}</p>):<p className="pd-muted">الوصف غير متاح حاليًا لهذا المكان.</p>}
+    </section>
+
+    {hasCoords&&<section className="pd-card">
+     <CardTitle icon={MapPin}>الموقع على الخريطة</CardTitle>
+     <div className="pd-map">
+      <CatalogMap places={[{id:place.id,name:place.name,address:place.address,category:place.category,phone:place.phone??null,hours:place.hours??null,latitude:place.latitude,longitude:place.longitude,imageCount}]}/>
+     </div>
+     <div className="pd-map-foot">
+      <span className="pd-map-address"><MapPin size={16}/>{place.address||'العنوان غير متاح حاليًا'}</span>
+      <a className="pd-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}`} target="_blank" rel="noreferrer">الاتجاهات <Navigation size={16}/></a>
+     </div>
+    </section>}
+
+    <p className="pd-note">المعلومات المعروضة هي البيانات التي أرسلها صاحب المكان وراجعها الفريق ونشرها في دليل يلا نخرج.</p>
+   </div>
+
+   <aside className="pd-side">
+    <section className="pd-card">
+     <CardTitle icon={Clock3}>ساعات العمل</CardTitle>
+     {place.hours?<p className="pd-hours">{place.hours}</p>:<p className="pd-muted">لم تُضف مواعيد العمل بعد.</p>}
+    </section>
+
+    <section className="pd-card">
+     <CardTitle icon={Phone}>تواصل مع المكان</CardTitle>
+     {place.phone?<>
+      <p className="pd-phone" dir="ltr"><a href={telHref??undefined}>{place.phone}</a></p>
+      {telHref&&<a className="pd-call-btn pd-call-block" href={telHref}><Phone size={17}/> اتصال بالمكان</a>}
+     </>:<p className="pd-muted">رقم الهاتف غير متاح حاليًا.</p>}
+     {place.address&&<p className="pd-side-address"><MapPin size={16}/> {place.address}</p>}
+    </section>
+
+    <section className="pd-card">
+     <CardTitle icon={LayoutGrid}>التصنيف والمنطقة</CardTitle>
+     <div className="pd-tags">
+      <span className="pd-tag"><CategoryIcon category={place.category} size={16}/>{CATEGORY_LABELS[place.category]}</span>
+      <span className="pd-tag"><MapPin size={16}/> شبين الكوم</span>
+     </div>
+    </section>
+
+    {(imageCount>0||hasCoords||place.phone)&&<section className="pd-card">
+     <CardTitle icon={BadgeCheck}>معلومات سريعة</CardTitle>
+     <ul className="pd-quick">
+      {imageCount>0&&<li><Camera size={18}/><span>صور منشورة لهذا المكان ({AR_COUNT[imageCount]})</span></li>}
+      {hasCoords&&<li><MapPin size={18}/><span>موقعه محدد على الخريطة</span></li>}
+      {place.phone&&<li><Phone size={18}/><span>رقم هاتف متاح للتواصل</span></li>}
+     </ul>
+    </section>}
+
+    <section className="pd-card pd-reviewed">
+     <CardTitle icon={ShieldCheck}>تمت مراجعته ونشره</CardTitle>
+     <p>البيانات كما أرسلها صاحب المكان، وراجعها مدير الموقع ووافق على نشرها في دليل يلا نخرج. لا يظهر أي مكان للعامة قبل المراجعة.</p>
+    </section>
+   </aside>
+  </div>
+
+  {suggested.length>0&&<section className="pd-suggested" aria-label="أماكن مقترحة لك">
+   <div className="yg-chapter-head"><h2>أماكن مقترحة لك</h2><span className="yg-rule"/></div>
+   <SuggestedPlaces places={suggested}/>
+  </section>}
+ </div></main></>;
 }
