@@ -59,4 +59,14 @@ for (const cls of ['pd-tabs', 'pd-cover-avatar', 'pd-offer', 'pd-branch', 'owner
 assert.match(css, /\.pd-cover-count\{[^}]*inset-inline-end/, 'photo count chip avoids the avatar corner');
 assert.match(css, /\.pd-cover::after\{[^}]*linear-gradient/, 'cover has the soft bottom gradient');
 
+// --- Published places must actually appear everywhere ---
+// Regression: a published snapshot with JSON-null extras (written before the
+// extras existed) failed the catalog zod parse and hid EVERY place from the
+// homepage, explore, catalog and favorites while detail pages still worked.
+assert.match(catalog, /safeParse/, 'catalog rows parsed individually so one bad row cannot hide every place');
+assert.match(catalog, /nullable\(\)\.optional\(\)/, 'legacy snapshots with JSON-null extras are tolerated');
+const home = read('src/components/Home.tsx');
+assert.match(home, /productionDirectory\?<SuggestedPlaces/, 'homepage featured places render as reference-style photo cards');
+assert.match(home, /openingHours:p\.openingHours/, 'homepage cards carry the real open/closed state');
+
 console.log('BRANCHES/OFFERS + REFERENCE DETAIL OK');
