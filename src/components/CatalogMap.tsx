@@ -17,10 +17,12 @@ const CATEGORY_LABELS:Record<string,string>={restaurant:'مطعم',cafe:'كاف�
 export default function CatalogMap({places}:{places:MapPlace[]}){
  const container=useRef<HTMLDivElement>(null);
  const [message,setMessage]=useState('');
+ const [loading,setLoading]=useState(true);
  const located=places.filter(p=>typeof p.latitude==='number'&&typeof p.longitude==='number');
  useEffect(()=>{
   let disposed=false;
   let map:import('leaflet').Map|null=null;
+  let onResize:(()=>void)|null=null;
   async function setup(){
    if(!container.current)return;
    const leaflet=await import('leaflet');
@@ -28,12 +30,13 @@ export default function CatalogMap({places}:{places:MapPlace[]}){
    if(disposed||!container.current)return;
    const key=(process.env.NEXT_PUBLIC_MAPTILER_KEY||'').trim();
    const center:import('leaflet').LatLngExpression=located.length?[located[0].latitude!,located[0].longitude!]:SHEBIN_EL_KOM_CENTER;
-   map=L.map(container.current,{zoomControl:true}).setView(center,located.length?15:13);
+   map=L.map(container.current,{zoomControl:true,scrollWheelZoom:false,minZoom:12,maxZoom:17,maxBounds:[[30.15,30.55],[30.95,31.55]],maxBoundsViscosity:0.7}).setView(center,located.length?15:13);
    L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
    const tiles=key
     ?L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}`,{maxZoom:20,attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'})
     :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
-   tiles.on('tileerror',()=>{if(!disposed)setMessage('تعذّر تحميل خلفية الخريطة. تقدر تتصفح الأماكن من القائمة.')});
+   tiles.on('load',()=>{if(!disposed)setLoading(false)});
+   tiles.on('tileerror',()=>{if(!disposed){setLoading(false);setMessage('تعذّر تحميل خلفية الخريطة. تقدر تتصفح الأماكن من القائمة.')}});
    tiles.addTo(map);
    const bounds:import('leaflet').LatLngExpression[]=[];
    for(const p of located){
@@ -50,15 +53,24 @@ export default function CatalogMap({places}:{places:MapPlace[]}){
     L.marker([p.latitude!,p.longitude!],{icon}).bindPopup(popup).addTo(map);
     bounds.push([p.latitude!,p.longitude!]);
    }
-   if(bounds.length>1)map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{padding:[30,30]});
+   if(bounds.length>1){
+    const lats=bounds.map(b=>(b as [number,number])[0]),lngs=bounds.map(b=>(b as [number,number])[1]);
+    const span=(Math.max(...lats)-Math.min(...lats))+(Math.max(...lngs)-Math.min(...lngs));
+    if(Number.isFinite(span)&&span<5)map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{padding:[30,30]});
+   }
+   setTimeout(()=>{if(!disposed)setLoading(false)},8000);
+   onResize=()=>map?.invalidateSize();
+   window.addEventListener('resize',onResize);
+   requestAnimationFrame(()=>map?.invalidateSize());
   }
-  setup().catch(()=>{if(!disposed)setMessage('تعذّر تجهيز الخريطة. تقدر تتصفح الأماكن من القائمة.')});
-  return ()=>{disposed=true;map?.remove()};
+  setup().catch(()=>{if(!disposed){setLoading(false);setMessage('تعذّر تجهيز الخريطة. تقدر تتصفح الأماكن من القائمة.')}});
+  return ()=>{disposed=true;if(onResize)window.removeEventListener('resize',onResize);map?.remove()};
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
  return <div style={{position:'relative'}}>
   <div ref={container} className="explore-map" style={{height:400,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
   <span style={{position:'absolute',top:10,insetInlineStart:10,zIndex:500,background:'rgba(255,255,255,.92)',border:'1px solid rgba(0,0,0,.08)',borderRadius:999,padding:'4px 12px',fontSize:12,fontWeight:700,color:'#9e2b25',boxShadow:'0 1px 4px rgba(0,0,0,.18)',pointerEvents:'none'}}>شبين الكوم • المنوفية</span>
+  {loading&&<div style={{position:'absolute',top:0,insetInline:0,height:400,zIndex:600,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(248,247,243,.45)',pointerEvents:'none'}}><span style={{background:'rgba(255,255,255,.92)',border:'1px solid rgba(0,0,0,.08)',borderRadius:999,padding:'6px 16px',fontSize:13,fontWeight:700,color:'#9e2b25'}}>بنحمّل الخريطة…</span></div>}
   {message?<p role="status">{message}</p>:located.length===0?<p role="status"><MapPin size={15}/> الخريطة جاهزة، وعلامات الأماكن هتظهر هنا لما أصحاب الأماكن يحددوا موقع أماكنهم وتتوافق عليها المراجعة.</p>:<p role="status">كل علامة على الخريطة لمكان منشور حدّد صاحبه موقعه ووافقت عليه المراجعة.</p>}
  </div>;
 }

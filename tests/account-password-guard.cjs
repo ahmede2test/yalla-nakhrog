@@ -20,7 +20,7 @@ const sessionRoute=read('src/app/api/account/session/route.ts');
 // Completion is attempted only when must_change AND the marker is present.
 assert.match(sessionRoute,/if\(account\.must_change&&canComplete\)\{/);
 assert.match(sessionRoute,/stateFromToken\(data\.session\.access_token,data\.user\.email,hasPwChangeMarker\(req\)\)/);
-assert.match(sessionRoute,/stateFromToken\(data\.session\.access_token,checked\.data\.user\.email,hasPwChangeMarker\(req\)\)/);
+assert.match(sessionRoute,/stateFromToken\(session\.access_token,checked\.data\.user\.email,hasPwChangeMarker\(req\)\)/);
 // Marker is consumed (cleared) together with the attempt.
 assert.match(sessionRoute,/attempted\?\[\.\.\.updates,pwChangeMarkerClear\]:updates/);
 // The signed-in user's own email is reported for the dashboard identity.
@@ -108,3 +108,28 @@ assert.match(migration,/pw_changed_at=null/);
 assert.match(migration,/pw_changed_at=clock_timestamp\(\)/);
 
 console.log('account password guard checks passed');
+// Session persistence: explicit refresh retry in every account loader.
+const sessionClient=read('src/lib/server/account-session-client.ts');
+assert.match(sessionClient,/export async function freshSession/);
+assert.match(sessionClient,/client\.auth\.refreshSession\(\)/);
+assert.match(sessionRoute,/freshSession\(client\)/);
+assert.match(read('src/lib/server/live.ts'),/freshSession\(client\)/);
+assert.match(read('src/app/api/account/password/route.ts'),/freshSession\(client\)/);
+assert.match(read('src/lib/server/account-mfa.ts'),/freshSession\(client\)/);
+// MFA QR may arrive as raw SVG markup or a data URI; both must render.
+assert.match(account,/dangerouslySetInnerHTML=\{\{__html:enroll\.qrCode\}\}/);
+assert.match(account,/startsWith\('<'\)/);
+// Map stays on Shebin El Kom: no wheel zoom-out to world, bounded, sized.
+const catalogMap=read('src/components/CatalogMap.tsx');
+assert.match(catalogMap,/scrollWheelZoom:false/);
+assert.match(catalogMap,/minZoom:12/);
+assert.match(catalogMap,/maxBounds:\[\[30\.15,30\.55\],\[30\.95,31\.55\]\]/);
+assert.match(catalogMap,/invalidateSize/);
+assert.match(catalogMap,/بنحمّل الخريطة/);
+// Live wording must not call the production panels trial-only.
+const reviewTest=read('src/components/ReviewTest.tsx');
+assert.match(reviewTest,/انت مسجل دخولك كمدير/);
+assert.match(reviewTest,/موافقة ونشر/);
+const ownerWs=read('src/components/OwnerWorkspace.tsx');
+assert.match(ownerWs,/تُعرض أحدث ١٠٠ مسودة محفوظة/);
+console.log('session/map/wording guard checks passed');
