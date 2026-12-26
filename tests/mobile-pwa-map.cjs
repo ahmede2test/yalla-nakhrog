@@ -13,6 +13,9 @@ assert.match(catalogMap,/firstLocated\?15:12/,'empty catalog opens at wider dist
 assert.match(catalogMap,/yn-map-tool-button/,'custom map tools are rendered');
 assert.match(catalogMap,/aria-label="تحديد موقعي"/,'locate button is labelled');
 assert.match(catalogMap,/navigator\.geolocation/,'locate uses the real browser geolocation API');
+assert.doesNotMatch(catalogMap,/L\.control\.scale/,'no scale bar is shown on the map');
+assert.match(catalogMap,/L\.control\.attribution\(\{prefix:false,position:'bottomright'\}\)/,'attribution has no Leaflet prefix and sits discreetly bottom-right');
+assert.doesNotMatch(catalogMap,/position:'absolute',top:10,left:10/,'no decorative city chip overlays the map');
 assert.match(catalogMap,/requestFullscreen/,'fullscreen tool uses the real Fullscreen API');
 assert.match(catalogMap,/ملء الشاشة غير متاح على هذا المتصفح/,'fullscreen failure is reported honestly (e.g. iPhone Safari)');
 
@@ -21,7 +24,8 @@ assert.match(exploreMap,/className:'yn-map-tiles'/,'demo map uses the same vivid
 assert.match(exploreMap,/position:'topright'/,'demo map zoom also sits on the right');
 
 const css=read('src/app/globals.css');
-assert.match(css,/\.yn-map-tiles\{filter:saturate\(1\.38\)/,'map tiles are saturated to match the firmer reference palette');
+assert.match(css,/\.yn-map-tiles\{filter:saturate\(1\.65\)/,'map tiles are saturated to match the firmer reference palette');
+assert.match(css,/\.leaflet-control-attribution\{[^}]*font-size:9px/,'legal attribution stays tiny and subtle');
 assert.match(css,/\.yn-map-tool-button\{width:44px;height:44px/,'map tool buttons meet the 44px touch target');
 assert.match(css,/\.leaflet-control-zoom a\{width:40px!important;height:40px!important/,'leaflet zoom buttons are enlarged for touch');
 assert.match(css,/\.mobile-nav\{position:fixed/,'mobile bottom navigation exists');

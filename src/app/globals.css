@@ -496,7 +496,7 @@ body:has(.account-page-split) .back-to-top{display:none}
 @media(max-width:700px){.back-to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 .admin-account-list{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none}.admin-account-list li{border:1px solid #ebe8e2;border-radius:12px;padding:14px 16px;display:grid;gap:4px}.admin-account-list li strong{font-size:16px;overflow-wrap:anywhere}.admin-account-list li span{color:#566057;font-size:14px;line-height:1.7}
-.yn-map-tiles{filter:saturate(1.38) contrast(1.07) brightness(1.01)}
+.yn-map-tiles{filter:saturate(1.65) contrast(1.1) brightness(1.01)}
 .yn-map-frame{position:relative}
 .yn-map-frame:fullscreen{height:100%;background:#fff}
 .yn-map-frame:fullscreen .explore-map{height:100%!important}
@@ -509,3 +509,6 @@ body:has(.account-page-split) .back-to-top{display:none}
 .yn-cluster{box-shadow:0 0 0 6px rgba(163,61,63,.18),0 3px 10px rgba(41,44,41,.35)}
 .map-extra button{width:44px!important;height:44px!important}
 @media(max-width:700px){.yn-map-tools{top:100px}}
+.leaflet-control-attribution{background:rgba(255,255,255,.55)!important;color:#666!important;font-size:9px!important;line-height:1.25;padding:1px 6px!important;border-radius:6px 0 0 0;box-shadow:none!important}
+.leaflet-control-attribution a{color:#666!important}
+.leaflet-control-attribution{margin:0!important}
