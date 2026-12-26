@@ -1,6 +1,5 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {MapPin} from 'lucide-react';
 import type {Map as LeafletMap,MarkerClusterGroup} from 'leaflet';
 
 export type MapPlace={id:string;name:string;address:string;category?:string;phone?:string|null;hours?:string|null;latitude?:number|null;longitude?:number|null;imageCount?:number};
@@ -111,6 +110,6 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
   <div ref={container} className="explore-map" style={{height:420,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
   <span style={{position:'absolute',top:10,insetInlineStart:10,zIndex:500,background:'rgba(255,255,255,.92)',border:'1px solid rgba(0,0,0,.08)',borderRadius:999,padding:'4px 12px',fontSize:12,fontWeight:700,color:'#9e2b25',boxShadow:'0 1px 4px rgba(0,0,0,.18)',pointerEvents:'none'}}>شبين الكوم • المنوفية</span>
   {loading&&<><div className="yn-map-loading" aria-hidden="true"><span/></div><p role="status" className="yn-sr-only">بنحمّل الخريطة…</p></>}
-  {message?<p role="status">{message}</p>:located.length===0?<p role="status"><MapPin size={15}/> الخريطة جاهزة، وعلامات الأماكن هتظهر هنا لما أصحاب الأماكن يحددوا موقع أماكنهم وتتوافق عليها المراجعة.</p>:<p role="status">كل علامة على الخريطة لمكان منشور حدّد صاحبه موقعه ووافقت عليه المراجعة، والعلامة الدائرية فيها صورة المكان نفسه.</p>}
+  {message?<p role="status">{message}</p>:located.length===0?<p role="status" className="yn-sr-only">الخريطة جاهزة، ولا توجد بعد أماكن منشورة بموقع محدد.</p>:<p role="status" className="yn-sr-only">علامات الخريطة لأماكن منشورة حدّد أصحابها موقعها ووافقت عليها المراجعة.</p>}
  </div>;
 }
