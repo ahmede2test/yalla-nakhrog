@@ -14,6 +14,6 @@ import {jwtJourneyEnabled} from '@/lib/server/jwt-journey';
 import {liveEnabled} from '@/lib/server/live';
 export const dynamic='force-dynamic';
 export default function Page(){
- if(liveEnabled())return <><SiteHeader/><OwnerWorkspace sixFieldMode approvalsPublish softDeleteEnabled publicationsEnabled enabled sessionPath="/api/account/session" live/><CsvImport/></>;
+ if(liveEnabled())return <><SiteHeader realCatalog/><OwnerWorkspace sixFieldMode approvalsPublish softDeleteEnabled publicationsEnabled enabled sessionPath="/api/account/session" live/><CsvImport/></>;
  return <><SiteHeader/>{productionRuntime()?<ServiceNotReady title="إضافة الأماكن غير متاحة حاليًا" description="خدمة أصحاب الأماكن لسه تحت التجهيز."/>:journeyPreviewEnabled()?<OwnerWorkspace sixFieldMode={observedJourneyEnabled()} approvalsPublish={observedJourneyEnabled()} softDeleteEnabled={jwtJourneyEnabled()||observedJourneyEnabled()} enabled={enabled()&&reviewEnabled()} imagesEnabled={!observedJourneyEnabled()&&jwtImagesEnabled()} extrasEnabled={false} publicationsEnabled={!observedJourneyEnabled()&&ownerPublicationEnabled()}/>:<DemoDashboard/>}</>;
 }
