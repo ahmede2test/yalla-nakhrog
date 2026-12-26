@@ -50,6 +50,8 @@ export async function liveRpcState(token:string){
 // After a password change the old sessions are deleted by the database
 // trigger; the fresh login session is newer than pw_changed_at, which is
 // exactly what yn_complete_password_change verifies before unlocking.
+// Callers must only invoke this for a login that followed a change made
+// through /api/account/password (marker cookie) — see the session route.
 export async function liveTryComplete(token:string):Promise<boolean>{
  const {data,error}=await liveClient(token).rpc('yn_complete_password_change');
  return !error&&data===true;

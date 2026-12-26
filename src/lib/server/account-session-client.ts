@@ -6,6 +6,19 @@ import {uniqueAccountCookies} from './account-cookie-header.cjs';
 
 const cookiePrefix='__Host-yn-account';
 export type CookieUpdate={name:string;value:string;options:CookieOptions};
+// Short-lived marker set ONLY by a successful password change through this
+// site (POST /api/account/password). The next login is allowed to complete
+// the must_change unlock only while this marker is present, so a plain
+// login with a temporary password can never unlock the account by itself
+// (e.g. when the temporary password was set directly in the database,
+// which also moves pw_changed_at). Cleared on the first login attempt
+// that consumes it, on logout, and after 10 minutes.
+export const pwChangeMarkerCookie='__Host-yn-pw-changed';
+export const pwChangeMarkerSet:CookieUpdate={name:pwChangeMarkerCookie,value:'1',options:{maxAge:600}};
+export const pwChangeMarkerClear:CookieUpdate={name:pwChangeMarkerCookie,value:'',options:{maxAge:0}};
+export function hasPwChangeMarker(req:NextRequest){
+ return req.cookies.get(pwChangeMarkerCookie)?.value==='1';
+}
 export function isAllowedAppOrigin(originRaw:string){
  try{
   const o=new URL(originRaw);
