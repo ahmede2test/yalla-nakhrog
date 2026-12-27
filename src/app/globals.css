@@ -1242,3 +1242,14 @@ button.pd-pill{font:inherit;cursor:pointer}
 .review-media-files{margin-top:12px;display:grid;gap:10px}
 .review-media-files video{width:100%;max-height:320px;border-radius:12px;background:#18100f}
 .review-media-files a{color:#8b3034;font-weight:800}
+
+/* ===== PR #67: approved chat polish + centered self-moving discover rail ===== */
+.chat-head{background:#f7f4ef}
+.chat-welcome strong{font-size:20px;font-weight:800}
+.chat-input-row input:focus{border-color:#8b3034;outline:none;box-shadow:0 0 0 3px rgba(139,48,52,.15)}
+.chat-send{background:#8b3034}
+.chat-send:disabled{background:#ffd9c2;color:#8b3034;opacity:1;cursor:default}
+.sug-track.is-centered{justify-content:center}
+.home-reviewed-head{flex-direction:column;align-items:center;text-align:center;justify-content:center}
+.home-reviewed .filter-row{justify-content:center}
+.home-reviewed-all{margin-inline:auto}
