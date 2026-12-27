@@ -1304,3 +1304,12 @@ button.pd-pill{font:inherit;cursor:pointer}
 
 /* ===== PR #73: splash v2 (branded iOS launch screens) + cover watermark clears the mobile avatar ===== */
 .pd-cover-fallback{justify-content:flex-start}
+
+/* ===== PR #74: claim form lives in the profile flow, never inside the cover CTA bar ===== */
+/* (it was a flex child of .pd-cover-ctas: its height stretched the CTA pills
+   into tall slabs on desktop and buried the cover title under the form) */
+.pd-cover-ctas{align-items:flex-start}
+@media (max-width:1020px){
+ .pd-cover-text{bottom:84px;max-width:calc(100% - 2*var(--pd-inset))}
+ .pd-cover-ctas{bottom:14px}
+}
