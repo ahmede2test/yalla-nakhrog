@@ -1123,3 +1123,14 @@ button.pd-pill{font:inherit;cursor:pointer}
  @keyframes hsDrop{0%{transform:translateY(0);opacity:0}18%{opacity:1}72%{opacity:1}100%{transform:translateY(40px);opacity:0}}
 }
 .home-hero .hero-scroll:hover .hs-label{color:#f3c6a5}
+
+/* ===== PR #59: header disclosure caret — the bare CSS chevron replaced by
+   a crafted chip (same design language as the arrow chips): soft wine tint,
+   fills solid wine and rotates 180deg while its dropdown is open. ===== */
+.site-links summary::after{content:none}
+.nav-caret{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:rgba(139,48,52,.10);color:#8b3034;flex:0 0 auto;transition:transform .25s ease,background .25s ease,color .25s ease}
+.site-links summary:hover .nav-caret{background:rgba(139,48,52,.22)}
+.site-links details[open ] summary .nav-caret{transform:rotate(180deg);background:#8b3034;color:#fff}
+.home-header.is-top .nav-caret{background:rgba(255,255,255,.18);color:#fff}
+.home-header.is-top .site-links summary:hover .nav-caret{background:rgba(255,255,255,.32)}
+.home-header.is-top .site-links details[open ] summary .nav-caret{background:#fff;color:#8b3034}
