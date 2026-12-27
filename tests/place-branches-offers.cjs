@@ -58,6 +58,13 @@ for (const cls of ['pd-tabs', 'pd-cover-avatar', 'pd-offer', 'pd-branch', 'owner
 // never collide on the cover; a soft bottom gradient keeps it legible.
 assert.match(css, /\.pd-cover-count\{[^}]*inset-inline-end/, 'photo count chip avoids the avatar corner');
 assert.match(css, /\.pd-cover::after\{[^}]*linear-gradient/, 'cover has the soft bottom gradient');
+// Catalog pages must not label the live catalog as demo in the header.
+for (const f of ['src/app/catalog/page.tsx', 'src/app/catalog/[id]/page.tsx', 'src/app/catalog/loading.tsx']) {
+  assert.match(read(f), /<SiteHeader realCatalog/, `${f} passes realCatalog to the header`);
+  assert.doesNotMatch(read(f), /<SiteHeader\/>/, `${f} never renders the demo-label header`);
+}
+// Explore open chip sits under the category chip, clear of the favorite button corner.
+assert.match(css, /\.explore-open-chip\{[^}]*inset-inline-start/, 'explore open chip clear of the favorite button');
 
 // --- Published places must actually appear everywhere ---
 // Regression: a published snapshot with JSON-null extras (written before the

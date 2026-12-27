@@ -35,9 +35,9 @@ const AMENITY_ICONS:Record<string,LucideIcon>={wifi:Wifi,outdoor:Sun,indoor:Armc
 export default async function CatalogDetail({params}:{params:Promise<{id:string}>}){
  const id=z.string().uuid().safeParse((await params).id);
  if(!id.success)notFound();
- if(!catalogEnabled())return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>الدليل الحقيقي لسه تحت التجهيز</h1><p>الأماكن المراجَعة هتظهر بعد تجهيز الدليل وتفعيله.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>;
+ if(!catalogEnabled())return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>الدليل الحقيقي لسه تحت التجهيز</h1><p>الأماكن المراجَعة هتظهر بعد تجهيز الدليل وتفعيله.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>;
  let place:Place|null;
- try{place=await catalogDetail(id.data) as Place|null}catch{console.error('Catalog detail unavailable');return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>التفاصيل غير متاحة حاليًا</h1><p>جرّب تاني في وقت لاحق.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>}
+ try{place=await catalogDetail(id.data) as Place|null}catch{console.error('Catalog detail unavailable');return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>التفاصيل غير متاحة حاليًا</h1><p>جرّب تاني في وقت لاحق.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>}
  if(!place)notFound();
 
  const imageCount=Math.min(4,Math.max(0,Math.floor(place.imageCount??place.image_count??0)));
@@ -83,7 +83,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  let reviewsData:Awaited<ReturnType<typeof readPlaceReviews>>={average:null,count:0,reviews:[]};
  try{reviewsData=await readPlaceReviews(place.id)}catch{console.error('Place reviews unavailable')}
 
- return <><SiteHeader/><main className="catalog-page"><div className="catalog-wrap">
+ return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap">
   <Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link>
   <div className="pd-layout">
    <div className="pd-main">
