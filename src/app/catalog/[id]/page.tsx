@@ -44,7 +44,6 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const hasCoords=typeof place.latitude==='number'&&typeof place.longitude==='number';
  const telHref=place.phone?`tel:${place.phone.replace(/[^\d+]/g,'')}`:null;
  const waLink=whatsappLink(place.phone);
- const directionsHref=hasCoords?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}`:null;
  const amenities=detectAmenities(place.description);
  const openingHours=place.openingHours??place.opening_hours??null;
  const openStatus=computeOpenStatus(openingHours);
@@ -85,32 +84,34 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
 
  return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap">
   <Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link>
+  <div className="pd-cover-wrap">
+   <div className="pd-cover">
+    {imageCount>0?<img className="pd-cover-photo" src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} width={1600} height={700}/>:<span className={`reviewed-placeholder-${place.category} pd-cover-fallback`} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={place.category} size={84}/></span>}
+   </div>
+   <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0`} alt="" loading="lazy"/>:<CategoryIcon category={place.category} size={38}/>}</span>
+   <div className="pd-cover-text">
+    <h1>{place.name}</h1>
+    <p><CategoryIcon category={place.category} size={17}/>{CATEGORY_LABELS[place.category]} · شبين الكوم</p>
+   </div>
+   {(telHref||waLink)&&<div className="pd-cover-ctas">
+    {telHref&&<a className="pd-cover-cta" href={telHref}><Phone size={18}/> اتصل الآن</a>}
+    {waLink&&<a className="pd-cover-cta is-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> واتساب</a>}
+   </div>}
+  </div>
+  <nav className="pd-tabs" aria-label="أقسام صفحة المكان">
+   <a href="#pd-profile">البروفايل</a>
+   {menuItems.length>0&&<a href="#pd-menu">المنيو</a>}
+   <a href="#pd-reviews">التقييمات<span className="pd-tab-count">{reviewsData.count}</span></a>
+  </nav>
+  <div className="pd-actions">
+   {hasCoords&&<a className="pd-pill" href="#pd-location"><MapPin size={17}/> اللوكيشن</a>}
+   <FavoriteButton id={place.id}/>
+   <ShareButton name={place.name}/>
+   <a className="pd-pill" href="#pd-reviews"><Star size={17}/> اكتب تقييم</a>
+   <PlaceReportButton placeId={place.id} placeName={place.name}/>
+  </div>
   <div className="pd-layout">
    <div className="pd-main">
-    <header className="pd-head pd-card">
-     {imageCount>0&&<div className="pd-cover"><img src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} width={1200} height={600}/><span className="pd-cover-count"><Images size={15}/> {AR_COUNT[imageCount]} صور منشورة</span></div>}
-     {imageCount>0&&<span className="pd-cover-avatar" aria-hidden="true"><img src={`/api/places/${place.id}/image?n=0`} alt="" loading="lazy"/></span>}
-     <div className="pd-head-tags">
-      <span className="catalog-kicker"><ShieldCheck size={17}/> مكان تمت مراجعته</span>
-      <span className="pd-tag"><CategoryIcon category={place.category} size={15}/>{CATEGORY_LABELS[place.category]}</span>
-      {openStatus.state!=='unknown'&&<span className={`pd-open-chip${openStatus.state==='closed'?' is-closed':''}`}><Clock3 size={15}/>{openStatus.label}</span>}
-     </div>
-     <h1>{place.name}</h1>
-     <p className="catalog-detail-address"><MapPin size={18}/>{place.address||'العنوان غير متاح حاليًا'}</p>
-     <div className="pd-head-actions">
-      <FavoriteButton id={place.id}/><ShareButton name={place.name}/>
-      {telHref&&<a className="pd-call-btn" href={telHref}><Phone size={17}/> اتصل بالمكان</a>}
-      {waLink&&<a className="pd-whatsapp-btn" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> واتساب</a>}
-      {directionsHref&&<a className="pd-dir-btn" href={directionsHref} target="_blank" rel="noreferrer"><Navigation size={17}/> الاتجاهات</a>}
-      <a className="pd-dir-btn pd-review-cta" href="#pd-reviews"><Star size={17}/> اكتب تقييم</a>
-      <PlaceReportButton placeId={place.id} placeName={place.name}/>
-     </div>
-     <nav className="pd-tabs" aria-label="أقسام صفحة المكان">
-      <a href="#pd-profile">البروفايل</a>
-      {menuItems.length>0&&<a href="#pd-menu">المنيو</a>}
-      <a href="#pd-reviews">التقييمات</a>
-     </nav>
-    </header>
 
     {imageCount>0&&<section className="pd-card catalog-detail-gallery" aria-label="معرض صور المكان">
      <CardTitle icon={Images}>معرض الصور</CardTitle>
@@ -155,7 +156,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <p className="pd-muted pd-amenities-note">الأسعار والأصناف كما أرسلها صاحب المكان.</p>
     </section>}
 
-    {hasCoords&&<section className="pd-card">
+    {hasCoords&&<section className="pd-card" id="pd-location">
      <CardTitle icon={MapPin}>الموقع على الخريطة</CardTitle>
      <div className="pd-map">
       <CatalogMap places={[{id:place.id,name:place.name,address:place.address,category:place.category,phone:place.phone??null,hours:place.hours??null,latitude:place.latitude,longitude:place.longitude,imageCount}]}/>
@@ -185,7 +186,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
     <section className="pd-card">
      <CardTitle icon={Clock3}>ساعات العمل</CardTitle>
      {place.hours?<p className="pd-hours">{place.hours}</p>:<p className="pd-muted">لم تُضف مواعيد العمل بعد.</p>}
-     {structuredHours&&<p className="pd-muted pd-hours-structured">{structuredHours}{openStatus.state!=='unknown'&&<> · <strong>{openStatus.label}</strong></>}</p>}
+     {structuredHours&&<p className="pd-muted pd-hours-structured">{structuredHours}{openStatus.state!=='unknown'&&<> · <strong className={openStatus.state==='open'?'pd-status-open':'pd-status-closed'}>{openStatus.label}</strong></>}</p>}
     </section>
 
     <section className="pd-card">
