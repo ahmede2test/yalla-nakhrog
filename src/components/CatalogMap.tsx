@@ -139,7 +139,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
   setRoute({name,options:options.map(o=>({minutes:o.minutes,meters:o.meters})),selected:0});
   setToolMessage('');
   const bounds=L.latLngBounds(options[0].coords as import('leaflet').LatLngExpression[]);
-  map.fitBounds(bounds,{paddingTopLeft:[28,70],paddingBottomRight:[28,28]});
+  map.fitBounds(bounds,{paddingTopLeft:[28,84],paddingBottomRight:[28,28]});
  }
 
  function requestRoute(p:MapPlace){
@@ -265,7 +265,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
   if(!fittedRef.current&&bounds.length>1){
    const lats=bounds.map(b=>(b as [number,number])[0]),lngs=bounds.map(b=>(b as [number,number])[1]);
    const span=(Math.max(...lats)-Math.min(...lats))+(Math.max(...lngs)-Math.min(...lngs));
-   if(Number.isFinite(span)&&span<5){map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{paddingTopLeft:[36,48],paddingBottomRight:[36,36]});fittedRef.current=true}
+   if(Number.isFinite(span)&&span<5){map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{paddingTopLeft:[36,84],paddingBottomRight:[36,36]});fittedRef.current=true}
   }else if(!fittedRef.current&&bounds.length===1){
    map.setView(bounds[0],15);fittedRef.current=true;
   }
@@ -273,13 +273,14 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
  },[ready,places,highlightedId,catFilter]);
 
  return <div ref={wrapperRef} className="yn-map-frame" style={{position:'relative'}}>
+  
+  <div ref={container} className="explore-map" style={{height:420,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
   {located.length>1&&<div className="yn-map-chips" role="group" aria-label="تصفية علامات الخريطة حسب النوع">
    <button type="button" className={catFilter==='all'?'is-active':''} aria-pressed={catFilter==='all'} onClick={()=>setCatFilter('all')}>الكل</button>
    <button type="button" className={catFilter==='restaurant'?'is-active':''} aria-pressed={catFilter==='restaurant'} onClick={()=>setCatFilter('restaurant')}><Utensils size={15}/>مطاعم</button>
    <button type="button" className={catFilter==='cafe'?'is-active':''} aria-pressed={catFilter==='cafe'} onClick={()=>setCatFilter('cafe')}><Coffee size={15}/>كافيهات</button>
    <button type="button" className={catFilter==='entertainment'?'is-active':''} aria-pressed={catFilter==='entertainment'} onClick={()=>setCatFilter('entertainment')}><Sparkles size={15}/>ترفيه</button>
   </div>}
-  <div ref={container} className="explore-map" style={{height:420,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
   
   {route&&<div className="yn-route-card" role="status">
    <span className="yn-route-walk" aria-hidden="true"><Footprints size={19}/></span>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowLeft,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
+import {Smartphone,Download,Share2,Share,Plus,LockKeyhole,Navigation,MoreVertical,ArrowLeft,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 
 function Faq({q,open=false,children}:{q:string;open?:boolean;children:React.ReactNode}){
@@ -47,9 +47,88 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
     <Checks items={[
      'علامة بصورة المكان لما يكون له صورة منشورة، وعلامة عادية لما لم تُضف صورة',
      'البحث أثناء تحريك الخريطة بيضيّق القائمة على المنطقة اللي بتشوفها',
+     'من نافذة أي مكان اختار «احسب الطريق من موقعي» وهيترسم خط مشي بالدقايق والمسافة — ومسار بديل تقدر تبدّل بينهم',
      'مفيش أي مكان بيظهر قبل ما يمر بالمراجعة ويتوافق عليه',
     ]}/>
     <Link className="yg-card-link" href="/explore">افتح دليل الأماكن <ArrowLeft size={17}/></Link>
+   </section>
+  </div>
+ </section>
+
+ <section className="yg-chapter" aria-labelledby="yg-install-title">
+  <div className="yg-chapter-head"><h2 id="yg-install-title">ثبّت التطبيق على موبايلك</h2><span className="yg-rule"/></div>
+  <p className="yg-chapter-sub">يلا نخرج بيشتغل كتطبيق من غير تحميل من متجر: ثبّته مرة واحدة من المتصفح وهيفتح كامل الشاشة من أيقونة على شاشتك — وبيتحدّث لوحده مع كل جديد.</p>
+  <div className="gp-grid">
+   <article className="gp-card">
+    <h3><Smartphone size={19}/> أندرويد — كروم</h3>
+    <div className="gp-phone" aria-hidden="true">
+     <div className="gp-notch"/>
+     <div className="gp-screen">
+      <div className="gp-url">yalla-nakhrog.vercel.app</div>
+      <div className="gp-hero">يلا نخرج</div>
+      <div className="gp-lines"><i/><i/><i className="short"/></div>
+      <div className="gp-menu">
+       <span><Share2 size={13}/> مشاركة</span>
+       <span className="is-hi"><Download size={13}/> تثبيت التطبيق</span>
+       <span><MoreVertical size={13}/> أدوات المتصفح</span>
+      </div>
+     </div>
+    </div>
+    <ol className="gp-steps">
+     <li>افتح الموقع في <strong>كروم</strong> (أو أي متصفح حديث).</li>
+     <li>دوس <strong>⋮</strong> فوق على الشمال واختار <strong>«تثبيت التطبيق»</strong> (أو استنى الشريط اللي بيظهر تحت صفحة الموقع ووافق عليه).</li>
+     <li>دوس <strong>«تثبيت»</strong> — أيقونة يلا نخرج هتظهر على شاشتك وتفتح كتطبيق كامل من غير شريط متصفح.</li>
+    </ol>
+   </article>
+   <article className="gp-card">
+    <h3><Smartphone size={19}/> آيفون — سفاري</h3>
+    <div className="gp-phone" aria-hidden="true">
+     <div className="gp-notch"/>
+     <div className="gp-screen">
+      <div className="gp-url">yalla-nakhrog.vercel.app</div>
+      <div className="gp-hero">يلا نخرج</div>
+      <div className="gp-lines"><i/><i className="short"/><i/></div>
+      <div className="gp-bar"><Share size={16}/><span>سفاري</span><MoreVertical size={14}/></div>
+      <div className="gp-menu">
+       <span>إضافة إلى المفضلة</span>
+       <span className="is-hi"><Plus size={13}/> إضافة إلى الشاشة الرئيسية</span>
+      </div>
+     </div>
+    </div>
+    <ol className="gp-steps">
+     <li>افتح الموقع في <strong>سفاري</strong> — لازم سفاري، آيفون ما بيثبّتش التطبيقات من كروم.</li>
+     <li>دوس زرار <strong>المشاركة</strong> اللي تحت في سفاري.</li>
+     <li>اختار <strong>«إضافة إلى الشاشة الرئيسية»</strong> وبعدين <strong>«إضافة»</strong> — الأيقونة هتظهر على شاشتك على طول.</li>
+    </ol>
+   </article>
+  </div>
+  <p className="gp-note">التطبيق هو نفس الموقع بالظبط — الأماكن المحفوظة والحساب زي ما هما على جهازك، وأي تحديث في الموقع بيوصلك من غير ما تحمّل حاجة تاني.</p>
+ </section>
+
+ <section className="yg-chapter" aria-labelledby="yg-account-title">
+  <div className="yg-chapter-head"><h2 id="yg-account-title">الحساب والدخول</h2><span className="yg-rule"/></div>
+  <p className="yg-chapter-sub">مفيش حاجة اسمها «لازم تسجل دخول عشان تتفرج» — الحساب لأصحاب الأماكن بس، والجلسة بتفضل معاك مدة طويلة من غير ما تدخل كل مرة.</p>
+  <div className="yg-cards">
+   <section className="guide-feature yg-card">
+    <div className="yg-icon-tile is-ink"><LockKeyhole size={30}/></div>
+    <h3>إمتى تحتاج حساب؟</h3>
+    <p>التصفح والبحث وحفظ الأماكن على جهازك شغالين من غير أي حساب. الحساب لازم بس لو عايز تضيف مكانك أو تبعت رسالة لصاحب مكان.</p>
+    <Checks items={[
+     'أي إيميل بيسجل بيبقى «صاحب مكان» فورًا — من غير موافقة حد',
+     'تسجيل الدخول بكلمة السر بس — مفيش تحقق بخطوتين مطلوب منك',
+     'نسيت كلمة السر؟ من «نسيت كلمة السر» في صفحة الحساب هتوصلك رسالة إعادة تعيين',
+    ]}/>
+    <Link className="yg-card-link" href="/account">افتح صفحة الحساب <ArrowLeft size={17}/></Link>
+   </section>
+   <section className="guide-feature yg-card">
+    <div className="yg-icon-tile is-green"><ShieldCheck size={30}/></div>
+    <h3>هفضل مسجل دخول؟</h3>
+    <p>أيوه — الجلسة بتفضل محفوظة على جهازك مدة طويلة (قرابة سنة)، فمش هتدخل كل مرة تفتح المتصفح زي قبل كده.</p>
+    <Checks items={[
+     'لو بتستخدم جهاز مشترك، سجّل الخروج من «حسابي» لما تخلص',
+     'تقدر تغير كلمة السر في أي وقت من صفحة الحساب',
+     '«المحفوظات» من غير حساب منفصلة عن الحساب وبتفضل على الجهاز ده بس',
+    ]}/>
    </section>
   </div>
  </section>
@@ -110,6 +189,18 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    <Faq q="إمتى يظهر مكاني في الدليل وعلى الخريطة؟">بعد ما المدير يراجع طلبك ويوافق عليه. الموافقة بتنشر النسخة المرسلة كاملة — البيانات والصور والإحداثيات — في الدليل وعلى الخريطة. والرفض بيوصلك بسبب مكتوب تقدر تعدّل على أساسه وتبعت تاني.</Faq>
    <Faq q="صور مكاني هتظهر للعامة؟">الصور بتوصل المراجع مع الطلب الأول، وبعد الموافقة بتظهر مع المكان في الدليل وعلى الخريطة. النسخة المرسلة ثابتة: لو عدّلت مسودتك بعد الإرسال، الطلب اللي عند المراجع مش بيتغير.</Faq>
    <Faq q="عملولي حساب يدوي بكلمة سر مؤقتة، أعمل إيه؟">عند أول دخول حسابك بيكون مقفول: غيّر كلمة السر من داخل حسابك وسجّل دخول تاني بالكلمة الجديدة. بعد كده بتشتغل زي أي صاحب مكان بالظبط.</Faq>
+  <Faq q="إزاي أثبّت يلا نخرج على موبايلي كتطبيق؟">
+   على أندرويد: افتح الموقع في كروم، ودوس <strong>⋮</strong> فوق واختار «تثبيت التطبيق». على آيفون: افتح الموقع في سفاري، ودوس زرار المشاركة اللي تحت، واختار «إضافة إلى الشاشة الرئيسية». الشرح المصوّر خطوة بخطوة في قسم «ثبّت التطبيق على موبايلك» فوق.
+  </Faq>
+  <Faq q="هفضل مسجل دخول ولا هدخل كل مرة؟">
+   هتفضل مسجل دخول — الجلسة محفوظة على جهازك مدة طويلة، فمش هتحتاج تدخل كلمة السر كل مرة تفتح المتصفح. لو الجهاز مشترك سجّل الخروج من صفحة الحساب بعد ما تخلص.
+  </Faq>
+  <Faq q="هل في تحقق بخطوتين (كود موبايل)؟">
+   لا — مش مطلوب منك أي تحقق بخطوتين. الدخول بكلمة السر بس، فاختار كلمة سر قوية ومش مستخدمة في حسابات تانية.
+  </Faq>
+  <Faq q="إزاي أحسب الطريق لمكان؟">
+   من الدليل أو الخريطة افتح نافذة المكان ودوس «احسب الطريق من موقعي» — الموقع هيطلب إذن موقعك مرة واحدة، وبعدين هيترسم خط مشي بالدقايق والمسافة مع مسار بديل تقدر تبدّل بينهم. أو دوس «الاتجاهات» في صفحة المكان لفتح خرائط جوجل.
+  </Faq>
   </div>
  </section>
 </div></main></>}
