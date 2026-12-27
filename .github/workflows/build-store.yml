@@ -68,13 +68,16 @@ jobs:
           npx cap sync android
 
       - name: Prepare release signing from secrets (optional)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret set - the release AAB will be UNSIGNED (not uploadable to Google Play yet). The DEBUG apk is installable on a phone for testing. Add the four ANDROID_KEYSTORE_* secrets (see play-store/README.md) to get a store-ready signed AAB."
+            exit 0
+          fi
           echo "$KEYSTORE_B64" | base64 -d > android/release.keystore
           cat >> android/app/build.gradle <<'GRADLE'
 
@@ -96,9 +99,6 @@ jobs:
           GRADLE
           echo "::notice::Release AAB will be signed with your keystore secret (store-ready)."
 
-      - name: Note about unsigned release build
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
-        run: echo "::warning::No ANDROID_KEYSTORE_BASE64 secret set - the release AAB will be UNSIGNED (not uploadable to Google Play yet). The DEBUG apk is installable on a phone for testing. Add the four ANDROID_KEYSTORE_* secrets (see play-store/README.md) to get a store-ready signed AAB."
 
       - name: Build debug APK and release AAB
         working-directory: android
