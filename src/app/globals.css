@@ -493,7 +493,7 @@ body:has(.account-page-split) .back-to-top{display:none}
 @media(max-width:700px){.back-to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 .admin-account-list{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none}.admin-account-list li{border:1px solid #ebe8e2;border-radius:12px;padding:14px 16px;display:grid;gap:4px}.admin-account-list li strong{font-size:16px;overflow-wrap:anywhere}.admin-account-list li span{color:#566057;font-size:14px;line-height:1.7}
-.yn-map-tiles{filter:saturate(2.05) contrast(1.12) brightness(1.02)}
+.yn-map-tiles{filter:saturate(1.07) contrast(1.03) brightness(1.01)}
 .yn-map-frame{position:relative}
 .yn-map-frame:fullscreen{height:100%;background:#fff}
 .yn-map-frame:fullscreen .explore-map{height:100%!important}
@@ -776,3 +776,46 @@ button.pd-pill{font:inherit;cursor:pointer}
 .install-modal-card h3{margin:0;font-size:17px}
 .install-modal-card ol{margin:0;padding-inline-start:20px;display:grid;gap:8px;font-size:14px;line-height:1.7}
 @media(min-width:721px){.install-hint{left:auto;right:22px;bottom:22px;width:400px}}
+/* ===== Map overhaul — clean light style, icon markers, routing (PR #43) ===== */
+.yn-cat-marker{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;border:2.5px solid var(--yn-cat,#8b3034);color:var(--yn-cat,#8b3034);box-shadow:0 3px 10px rgba(41,44,41,.32)}
+.yn-cat-marker svg{width:19px;height:19px}
+.yn-cat-marker::after{content:'';position:absolute;left:50%;bottom:-7px;width:8px;height:8px;border-radius:50%;background:var(--yn-cat,#8b3034);border:1.5px solid #fff;transform:translateX(-50%)}
+.yn-cat-marker.is-active{background:var(--yn-cat,#8b3034);color:#fff;transform:scale(1.16)}
+.yn-photo-marker.is-active img{border-color:#8b3034}
+.yn-cluster-wrap,.yn-cat-marker-wrap,.yn-photo-marker-wrap{background:transparent;border:0}
+
+/* Softer Leaflet zoom stack. */
+.leaflet-control-zoom{border-radius:12px!important;border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 4px 14px rgba(41,44,41,.18)!important}
+.leaflet-control-zoom a{color:#8b3034!important}
+
+/* Category chips over the map (Google-style translucent pills). */
+.yn-map-chips{position:absolute;top:10px;inset-inline-start:12px;inset-inline-end:58px;z-index:600;display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.yn-map-chips::-webkit-scrollbar{display:none}
+.yn-map-chips button{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.07);color:#4a423c;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;box-shadow:0 2px 8px rgba(41,44,41,.14);cursor:pointer}
+.yn-map-chips button.is-active{background:#2b2725;color:#fff;border-color:#2b2725}
+
+/* Layers pill (satellite toggle), bottom-left like Google Maps. */
+.yn-map-layers{position:absolute;left:12px;bottom:16px;z-index:600;display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:11px;padding:9px 13px;font-size:12.5px;font-weight:700;color:#8b3034;box-shadow:0 3px 12px rgba(41,44,41,.22);cursor:pointer}
+.yn-map-layers[aria-pressed="true"]{background:#2b2725;color:#fff;border-color:#2b2725}
+
+/* Walking route card. */
+.yn-route-card{position:absolute;top:56px;inset-inline-start:12px;z-index:610;display:flex;align-items:center;gap:9px;flex-wrap:wrap;max-width:calc(100% - 24px);background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,.07);box-shadow:0 8px 22px rgba(41,44,41,.22);padding:9px 12px}
+.yn-route-walk{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#eaf2fe;color:#1b6fe0;display:grid;place-items:center}
+.yn-route-opts{display:flex;gap:7px;flex-wrap:wrap}
+.yn-route-opt{background:#f3efe9;border:1.5px solid transparent;color:#6d6157;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+.yn-route-opt.is-selected{background:#eaf2fe;border-color:#1b6fe0;color:#1b6fe0}
+.yn-route-to{font-size:12.5px;font-weight:700;color:#4a423c;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn-route-close{width:32px;height:32px;min-height:32px;flex:0 0 auto;border-radius:50%;border:0;background:#f3efe9;color:#6d6157;display:grid;place-items:center;cursor:pointer}
+
+/* Route start dot + Google-red destination pin. */
+.yn-route-start{display:block;width:18px;height:18px;border-radius:50%;background:#1b6fe0;border:3px solid #fff;box-shadow:0 2px 7px rgba(41,44,41,.4)}
+.yn-route-dest{position:relative;display:block;width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#d93025;border:2px solid #fff;box-shadow:0 3px 9px rgba(41,44,41,.35)}
+.yn-route-dest span{position:absolute;inset:0;display:grid;place-items:center}
+.yn-route-dest span::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.yn-route-start-wrap,.yn-route-dest-wrap{background:transparent;border:0}
+
+/* Popup actions: route calculator + Google directions. */
+.yn-popup-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.yn-popup-route{background:#1b6fe0;color:#fff;border:0;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.yn-popup-gmaps{display:inline-flex;align-items:center;background:#f3efe9;color:#8b3034;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;text-decoration:none}
+.leaflet-popup-content{font-family:inherit;line-height:1.55}
