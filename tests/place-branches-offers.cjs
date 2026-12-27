@@ -54,9 +54,9 @@ assert.match(page, /openingHours:\(p\.openingHours/, 'detail page passes real ho
 for (const cls of ['pd-tabs', 'pd-cover-avatar', 'pd-offer', 'pd-branch', 'owner-offer-row', 'sug-open-chip']) {
   assert.ok(css.includes('.' + cls), `CSS defines .${cls}`);
 }
-// Photo-count chip sits opposite the avatar circle (inline-end) so the two
-// never collide on the cover; a soft bottom gradient keeps it legible.
-assert.match(css, /\.pd-cover-count\{[^}]*inset-inline-end/, 'photo count chip avoids the avatar corner');
+// Cover avatar overlaps the cover's bottom edge (reference logo placement);
+// a soft bottom gradient keeps the overlaid place name legible.
+assert.match(css, /\.pd-cover-avatar\{[^}]*translateY\(50%\)/, 'cover avatar overlaps the cover edge');
 assert.match(css, /\.pd-cover::after\{[^}]*linear-gradient/, 'cover has the soft bottom gradient');
 // Catalog pages must not label the live catalog as demo in the header.
 for (const f of ['src/app/catalog/page.tsx', 'src/app/catalog/[id]/page.tsx', 'src/app/catalog/loading.tsx']) {

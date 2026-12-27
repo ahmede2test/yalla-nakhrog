@@ -53,6 +53,7 @@ assert.match(css, /\.sug-card\{/, 'css suggested cards');
 assert.match(css, /\.sug-circle\{/, 'css overlapping circle thumb');
 assert.match(css, /\.sug-circle\{[^}]*translateY\(50%\)/, 'circle straddles the photo/body boundary like the reference');
 assert.match(css, /\.sug-photo\{/, 'css clipped photo wrapper for suggested cards');
+assert.match(css, /\.sug-fallback\{[^}]*display:flex/, 'suggested fallback centers its icon');
 
 // --- Reference actions implemented with real behavior ---
 assert.match(page, /<ShareButton/, 'detail share button wired');
@@ -72,7 +73,7 @@ assert.match(backToTop, /scrollY>600/, 'back-to-top appears after scroll');
 assert.match(page, /المنيو/, 'menu section rendered from owner menu_items');
 assert.match(page, /PlaceReviews/, 'real visitor reviews section wired');
 assert.match(page, /PlaceReportButton/, 'real report button wired');
-assert.match(page, /pd-open-chip/, 'computed open/closed chip on the detail page');
+assert.match(page, /pd-status-(open|closed)/, 'computed open/closed status shown in the hours card');
 assert.match(page, /facebook_url/, 'social links come from owner fields');
 // --- Still honestly absent ---
 assert.doesNotMatch(page, /ابعت رسالة/, 'no fake message inbox; contacting the owner goes through WhatsApp/phone');
@@ -84,7 +85,10 @@ assert.match(amenitiesLib, /wa\.me/, 'whatsapp link built from the real phone nu
 assert.match(page, /pd-cover/, 'photo cover hero on the real detail page');
 assert.match(page, /مزايا المكان/, 'amenities card on the real detail page');
 assert.match(page, /whatsappLink/, 'detail whatsapp action wired to real phone');
-assert.match(page, /pd-dir-btn/, 'detail directions action in the header');
+assert.match(page, /pd-directions/, 'detail directions action in the map card');
+assert.match(page, /pd-cover-text/, 'place name overlaid on the cover like the reference');
+assert.match(page, /pd-actions/, 'reference action pills row under the tabs');
+assert.doesNotMatch(page, /pd-cover-count/, 'photo-count chip retired from the cover');
 assert.match(css, /\.pd-cover\{/, 'css photo cover');
 assert.match(css, /\.pd-amenity-chip\{/, 'css amenity chips');
 assert.match(css, /\.pd-whatsapp-btn\{/, 'css whatsapp button');
