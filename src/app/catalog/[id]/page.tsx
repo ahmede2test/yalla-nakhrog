@@ -174,7 +174,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
 
     {imageCount>0&&<section className="pd-card catalog-detail-gallery" aria-label="معرض صور المكان">
      <CardTitle icon={Images}>معرض الصور</CardTitle>
-     <PlaceGallery placeId={place.id} name={place.name} count={imageCount}/>
+     <PlaceGallery placeId={place.id} name={place.name} count={imageCount} variant="grid"/>
     </section>}
 
     {videoId&&<section className="pd-card" aria-label="فيديو المكان">
@@ -182,15 +182,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <div className="pd-video"><iframe src={youtubeEmbedUrl(videoId)} title={`فيديو ${place.name}`} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
     </section>}
 
-    <section className="pd-card">
-     <CardTitle icon={Phone}>تواصل مع المكان</CardTitle>
-     {place.phone?<>
-      <p className="pd-phone" dir="ltr"><a href={telHref??undefined}>{place.phone}</a></p>
-      {telHref&&<a className="pd-call-btn pd-call-block" href={telHref}><Phone size={17}/> اتصال بالمكان</a>}
-      {waLink&&<a className="pd-whatsapp-btn pd-call-block" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> كلمنا واتساب</a>}
-     </>:<p className="pd-muted">رقم الهاتف غير متاح حاليًا.</p>}
-     {place.address&&<p className="pd-side-address"><MapPin size={16}/> {place.address}</p>}
-    </section>
+    
 
     {socials.length>0&&<section className="pd-card">
      <CardTitle icon={AtSign}>تابعنا على</CardTitle>
