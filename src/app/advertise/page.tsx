@@ -1,0 +1,129 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import SiteHeader from '@/components/SiteHeader';
+import { ArrowLeft, Crown, Image as ImageIcon, Megaphone, Search, Sparkles } from 'lucide-react';
+
+export const metadata: Metadata = {
+ title: 'خدمات إعلانية وباقات أصحاب الأماكن | يلا نخرج',
+ description: 'خلّي مكانك يتشاف أكتر في دليل يلا نخرج: ظهور مميز في الواجهة والبحث وباقات إعلانية لأصحاب الأماكن في شبين الكوم.',
+};
+
+export default function AdvertisePage(){
+ return <><SiteHeader realCatalog/><main className="info-page">
+  <section className="info-hero"><div className="info-wrap info-hero-grid">
+   <div>
+    <span className="info-kicker"><Megaphone size={16}/> لأصحاب الأماكن</span>
+    <h1>خلي مكانك <em>يتشاف</em></h1>
+    <p>يلا نخرج بيوصل أماكن شبين الكوم للناس اللي بتدوّر على خروجة. الخدمات الإعلانية بتدي مكانك أولوية ظهور في الواجهة ونتائج البحث — بنفس الصفحة الاحترافية اللي بتحكي قصة مكانك بالصور والمنيو والعروض والفروع.</p>
+    <div className="info-links">
+     <Link className="info-primary" href="#packages">شوف الباقات <Crown size={17}/></Link>
+     <Link className="info-secondary" href="/add-place">أضف مكانك مجانًا</Link>
+    </div>
+   </div>
+   <div className="info-art adv-art" aria-hidden="true"><Megaphone size={76}/></div>
+  </div></section>
+
+  <section className="info-wrap info-section">
+   <div className="info-section-heading">
+    <span className="info-kicker">الخدمات</span>
+    <h2>اللي بنقدّمه لمكانك</h2>
+    <p>كل مكان بينشر في الدليل بيمر بمراجعة بشرية الأول — الإعلان بييجي بعد النشر وبيزوّد ظهور مكان موجود فعلًا ومحترم.</p>
+   </div>
+   <div className="adv-grid">
+    <article className="adv-card">
+     <span className="adv-icon"><Sparkles size={22}/></span>
+     <h3>مكان مميّز في الواجهة</h3>
+     <p>مكانك يظهر في قسم «خروجات تستاهل التجربة» في الصفحة الرئيسية — أول حاجة عين الزائر بتشوفها لما يفتح الموقع.</p>
+    </article>
+    <article className="adv-card">
+     <span className="adv-icon"><Search size={22}/></span>
+     <h3>أولوية في البحث والتصنيفات</h3>
+     <p>لما حد يدور بالاسم أو النوع أو المنطقة، مكانك يطلع في النتايج الأول ضمن الباقات المميّزة.</p>
+    </article>
+    <article className="adv-card">
+     <span className="adv-icon"><ImageIcon size={22}/></span>
+     <h3>صفحة أغنى بالمحتوى</h3>
+     <p>صور ومنيو وعروض وفروع وساعات عمل ورسائل زوار — صفحة كاملة تحكي قصة مكانك وتخلّي الزائر يثق وييجي.</p>
+    </article>
+   </div>
+  </section>
+
+  <section className="info-wrap info-section">
+   <div className="info-section-heading">
+    <span className="info-kicker">ازاي تشتغل؟</span>
+    <h2>٣ خطوات وبس</h2>
+   </div>
+   <div className="adv-steps">
+    <div className="adv-step">
+     <span>١</span>
+     <h3>أضف مكانك وابعته للمراجعة</h3>
+     <p>من مساحة صاحب المكان تملى البيانات والصور والإحداثيات وتبعت الطلب — ده مجانًا ومش بياخد دقايق.</p>
+    </div>
+    <div className="adv-step">
+     <span>٢</span>
+     <h3>فعّل الخدمة الإعلانية</h3>
+     <p>بعد موافقة المراجعة ونشر مكانك، كلّمنا من صفحة اتصل بنا وهنفعّل الباقة اللي تناسبك.</p>
+    </div>
+    <div className="adv-step">
+     <span>٣</span>
+     <h3>مكانك يظهر مميّزًا</h3>
+     <p>شارة «مميّز» على كارت مكانك وأولوية في الواجهة والبحث — والناس بتلاقيك قبل أي حد.</p>
+    </div>
+   </div>
+  </section>
+
+  <section className="info-wrap info-section" id="packages">
+   <div className="info-section-heading">
+    <span className="info-kicker"><Crown size={15}/> الباقات</span>
+    <h2>اختار الباقة اللي تناسبك</h2>
+    <p>كل الباقات بتشمل الإدراج في الدليل وصفحة المكان الكاملة — الفرق في مستوى الظهور.</p>
+   </div>
+   <div className="adv-grid">
+    <article className="adv-pack">
+     <h3>الأساسي</h3>
+     <p className="adv-price">مجانية</p>
+     <ul>
+      <li>إدراج في دليل يلا نخرج وخريطة شبين الكوم</li>
+      <li>صفحة مكان بالصور والوصف والمواعيد</li>
+      <li>أزرار اتصال وواتساب واتجاهات ورسائل زوار</li>
+     </ul>
+     <Link className="info-secondary adv-cta" href="/add-place">أضف مكانك الآن</Link>
+    </article>
+    <article className="adv-pack is-featured">
+     <span className="adv-badge">الأكثر طلبًا</span>
+     <h3>المميّز</h3>
+     <p className="adv-price">بتتفعّل بالتواصل مع الإدارة</p>
+     <ul>
+      <li>كل مزايا الباقة الأساسية</li>
+      <li>ظهور مميّز في واجهة الصفحة الرئيسية</li>
+      <li>أولوية في نتائج البحث والتصنيفات</li>
+      <li>شارة «مكان مميّز» على كارت مكانك</li>
+     </ul>
+     <Link className="info-primary adv-cta" href="/contact">فعّل الباقة المميّزة</Link>
+    </article>
+    <article className="adv-pack">
+     <h3>شريك النجاح</h3>
+     <p className="adv-price">بتتفعّل بالتواصل مع الإدارة</p>
+     <ul>
+      <li>كل مزايا الباقة المميّزة</li>
+      <li>مكان ثابت في أقسام الواجهة المميّزة</li>
+      <li>بانر إعلاني داخل الدليل لأقرب خروجات</li>
+      <li>أولوية عرض العروض والمناسبات الخاصة</li>
+     </ul>
+     <Link className="info-secondary adv-cta" href="/contact">كلّمنا عن باقة شريك النجاح</Link>
+    </article>
+   </div>
+   <p className="adv-note">أسعار الباقات الإعلانية بتتحدد حسب حجم النشاط وموقعه — اكتبلنا من <Link href="/contact">صفحة اتصل بنا</Link> وهنظبطها معاك.</p>
+  </section>
+
+  <section className="info-wrap info-section">
+   <div className="info-bottom">
+    <h2>جاهز تخلّي الناس تعرف طريقها ليك؟</h2>
+    <p>أضف مكانك دلوقتي مجانًا — وبعد النشر كلّمنا عن الباقة اللي تخليه يتشاف أكتر.</p>
+    <div className="info-links">
+     <Link className="info-primary" href="/add-place">أضف مكانك <ArrowLeft size={17}/></Link>
+    </div>
+   </div>
+  </section>
+ </main></>;
+}

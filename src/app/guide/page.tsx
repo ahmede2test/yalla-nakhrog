@@ -49,7 +49,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
      'البحث أثناء تحريك الخريطة بيضيّق القائمة على المنطقة اللي بتشوفها',
      'مفيش أي مكان بيظهر قبل ما يمر بالمراجعة ويتوافق عليه',
     ]}/>
-    <Link className="yg-card-link" href="/catalog">افتح دليل الأماكن <ArrowLeft size={17}/></Link>
+    <Link className="yg-card-link" href="/explore">افتح دليل الأماكن <ArrowLeft size={17}/></Link>
    </section>
   </div>
  </section>
@@ -88,7 +88,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
     <li className="yg-step"><span className="yg-step-num">٢</span><p><strong>يدوس «إرسال للمراجعة».</strong> النسخة المرسلة بتتجمّد زي ما هي: لو عدّل مسودته بعد الإرسال، الطلب اللي عند المراجع مش بيتغير.</p></li>
     <li className="yg-step"><span className="yg-step-num">٣</span><p><strong>المدير يراجع:</strong> موافقة فالمكان يظهر في الدليل والخريطة بالصور والإحداثيات، أو رفض بسبب واضح يرجع لصاحب المكان.</p></li>
    </ol>
-   <Link className="yg-card-link" href="/catalog">افتح دليل الأماكن <ArrowLeft size={17}/></Link>
+   <Link className="yg-card-link" href="/explore">افتح دليل الأماكن <ArrowLeft size={17}/></Link>
   </div>
  </section>
 

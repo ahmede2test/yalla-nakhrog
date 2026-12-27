@@ -877,3 +877,44 @@ button.pd-pill{font:inherit;cursor:pointer}
 .yn-photo-marker-tail{bottom:4px}
 .yn-map-chips{position:static;padding:10px 12px 8px;background:transparent}
 .yn-route-card{top:12px}
+/* ===== More-menu icon tiles + advertise/contact/recommendations (PR #49) =====
+   Reference-shaped presentation (icon tiles, service/package cards) in the
+   Yalla Nakhrog wine identity. */
+.nav-more{width:min(440px,92vw);max-height:none;overflow:visible;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nav-more a,.nav-more button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:13px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#3d3531;text-align:start;cursor:pointer;text-decoration:none}
+.nav-more a:hover,.nav-more button:hover{background:#fbf3ec}
+.nav-tile-icon{width:37px;height:37px;flex:0 0 auto;border-radius:50%;background:#f7ece4;color:#8b3034;display:grid;place-items:center;transition:background .18s ease,color .18s ease}
+.nav-more a:hover .nav-tile-icon,.nav-more button:hover .nav-tile-icon{background:#8b3034;color:#fff}
+.adv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.adv-card{background:#fff;border:1px solid #f0e9e4;border-radius:18px;padding:24px 20px;box-shadow:0 10px 28px rgba(73,49,43,.07)}
+.adv-card h3{margin:14px 0 8px;font-size:17px}
+.adv-card p{margin:0;color:#7a6a61;font-size:13.5px;line-height:1.75}
+.adv-icon{width:48px;height:48px;border-radius:50%;background:#f7ece4;color:#8b3034;display:grid;place-items:center}
+.adv-link-card{text-decoration:none;color:inherit;display:block}
+.adv-link-card:hover{border-color:#e5c9bd;box-shadow:0 14px 34px rgba(73,49,43,.12)}
+.adv-go{display:inline-flex;align-items:center;gap:6px;margin-top:16px;color:#8b3034;font-weight:800;font-size:13.5px}
+.adv-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.adv-step{background:#fff;border:1px solid #f0e9e4;border-radius:18px;padding:22px 20px;text-align:center}
+.adv-step>span{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#a43d3f,#8b3034);color:#fff;font-weight:800;font-size:18px;display:grid;place-items:center}
+.adv-step h3{margin:0 0 8px;font-size:16px}
+.adv-step p{margin:0;color:#7a6a61;font-size:13.5px;line-height:1.75}
+.adv-pack{position:relative;background:#fff;border:1.5px solid #eee3d9;border-radius:20px;padding:28px 22px 24px;display:flex;flex-direction:column;box-shadow:0 10px 28px rgba(73,49,43,.07)}
+.adv-pack h3{margin:0;font-size:19px}
+.adv-price{margin:10px 0 16px;color:#8b3034;font-weight:800;font-size:15px}
+.adv-pack ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px;flex:1}
+.adv-pack li{color:#5d524b;font-size:13.5px;line-height:1.65;padding-inline-start:24px;position:relative}
+.adv-pack li::before{content:'✓';position:absolute;inset-inline-start:2px;color:#8b3034;font-weight:800}
+.adv-pack.is-featured{background:linear-gradient(160deg,#a43d3f,#7e2a2e);border-color:transparent;color:#fff}
+.adv-pack.is-featured .adv-price{color:#ffd9c9}
+.adv-pack.is-featured li{color:#f7e8e2}
+.adv-pack.is-featured li::before{color:#ffd9c9}
+.adv-badge{position:absolute;top:-13px;inset-inline-start:22px;background:#e8590c;color:#fff;font-size:12px;font-weight:800;border-radius:99px;padding:5px 13px;box-shadow:0 6px 14px rgba(232,89,12,.35)}
+.adv-cta{justify-content:center;text-align:center}
+.adv-note{margin:20px 0 0;text-align:center;color:#7a6a61;font-size:13.5px}
+.adv-note a{color:#8b3034;font-weight:800}
+.adv-art{display:grid;place-items:center;color:#8b3034}
+.adv-empty{background:#fff;border:1.5px dashed #e0d2c4;border-radius:20px;padding:38px 24px;text-align:center}
+.adv-empty h2{margin:0 0 8px}
+.adv-empty p{margin:0 0 18px;color:#7a6a61}
+.adv-empty .info-links{justify-content:center}
+@media(max-width:900px){.adv-grid,.adv-steps{grid-template-columns:minmax(0,1fr)}}
