@@ -14,6 +14,7 @@ import PlaceGallery from '@/components/PlaceGallery';
 import SuggestedPlaces,{CATEGORY_LABELS} from '@/components/SuggestedPlaces';
 import type {SuggestedPlace} from '@/components/SuggestedPlaces';
 import {catalogDetail,catalogEnabled,searchCatalog} from '@/lib/server/catalog';
+import {getPublishedMedia} from '@/lib/server/place-media';
 import {z} from 'zod';
 
 export const dynamic='force-dynamic';
@@ -49,6 +50,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  if(!place)notFound();
 
  const imageCount=Math.min(4,Math.max(0,Math.floor(place.imageCount??place.image_count??0)));
+ const publishedMedia=await getPublishedMedia(place.id);
  const hasCoords=typeof place.latitude==='number'&&typeof place.longitude==='number';
  const telHref=place.phone?`tel:${place.phone.replace(/[^\d+]/g,'')}`:null;
  const waLink=whatsappLink(place.phone);
@@ -189,7 +191,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <PlaceGallery placeId={place.id} name={place.name} count={imageCount} variant="grid"/>
     </section>}
 
-    {videoId&&<section className="pd-card" aria-label="فيديو المكان">
+    {publishedMedia.video&&<section className="pd-card" aria-label="فيديو المكان"><CardTitle icon={Video}>شاهد الفيديو</CardTitle><video className="pd-video-file" controls playsInline preload="metadata" poster={imageCount>0?`/api/places/${place.id}/image?n=0&v=2`:undefined} src={`/api/places/${place.id}/video`}/></section>}{videoId&&<section className="pd-card" aria-label="فيديو المكان">
      <CardTitle icon={Video}>شاهد الفيديو</CardTitle>
      <div className="pd-video"><iframe src={youtubeEmbedUrl(videoId)} title={`فيديو ${place.name}`} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
     </section>}
@@ -221,14 +223,14 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <p>البيانات كما أرسلها صاحب المكان، وراجعها مدير الموقع ووافق على نشرها في دليل يلا نخرج. لا يظهر أي مكان للعامة قبل المراجعة.</p>
     </section>
    </>}
-   menu={menuItems.length>0?<section className="pd-card" id="pd-menu" aria-label="منيو المكان">
-     <CardTitle icon={ClipboardList}>المنيو</CardTitle>
-     <ul className="pd-menu-list">{menuItems.map((item,i)=>(
+   menu={(menuItems.length>0||publishedMedia.menuMime)?<section className="pd-card" id="pd-menu" aria-label="منيو المكان">
+     <CardTitle icon={ClipboardList}>المنيو</CardTitle>{publishedMedia.menuMime&&<div className="pd-menu-file">{publishedMedia.menuMime==='application/pdf'?<iframe className="pd-menu-frame" title="ملف منيو المكان" src={`/api/places/${place.id}/menu-file`}/>:<img className="pd-menu-img" src={`/api/places/${place.id}/menu-file`} alt="منيو المكان"/>}<a className="pd-menu-file-link" href={`/api/places/${place.id}/menu-file`} target="_blank" rel="noreferrer">فتح ملف المنيو</a></div>}
+     {menuItems.length>0&&<ul className="pd-menu-list">{menuItems.map((item,i)=>(
       <li key={i} className="pd-menu-item">
        <span className="pd-menu-text"><strong>{item.name}</strong>{item.description&&<small>{item.description}</small>}</span>
        <span className="pd-menu-price">{item.price}</span>
       </li>))}
-     </ul>
+     </ul>}
      <p className="pd-muted pd-amenities-note">الأسعار والأصناف كما أرسلها صاحب المكان.</p>
     </section>:<section className="pd-card" id="pd-menu" aria-label="منيو المكان">
      <CardTitle icon={ClipboardList}>المنيو</CardTitle>
