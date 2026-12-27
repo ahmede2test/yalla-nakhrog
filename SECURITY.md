@@ -125,3 +125,13 @@ workspace, review queue, and test surfaces by the shared `ConfirmDialog`
 component. Behavior is unchanged — same server calls and guards — only
 the presentation: wine-styled modal, Escape/backdrop cancel, focused
 confirm action. No security model changes.
+
+## Splash + demo video (PR #73, 27 Dec 2026)
+The splash artwork was regenerated stronger (wine gradient, bokeh, rings,
+divider, letterspaced name) and is now rendered per-size by
+`play-store/gen-splash.py` with fit-to-width text, so portrait phones no
+longer clip the wordmark. The iOS store job now renders every
+`Splash.imageset` PNG from the same generator (previously iOS kept the
+template splash). A generated restaurant promo clip
+(`public/demo/restaurant-promo.webm`) is linked as the test restaurant's
+in-site video so visitors can watch the PR #69 video path end to end.

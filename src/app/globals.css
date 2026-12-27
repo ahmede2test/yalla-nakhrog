@@ -1301,3 +1301,6 @@ button.pd-pill{font:inherit;cursor:pointer}
 .yn-confirm-ok:disabled{opacity:.6;cursor:default}
 .yn-confirm-cancel{background:#fff;color:#292c29;border:1.5px solid #e3d9d2;border-radius:999px;padding:11px 22px;font-weight:700;min-height:44px;cursor:pointer}
 .yn-confirm-cancel:disabled{opacity:.6;cursor:default}
+
+/* ===== PR #73: splash v2 (branded iOS launch screens) + cover watermark clears the mobile avatar ===== */
+.pd-cover-fallback{justify-content:flex-start}
