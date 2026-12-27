@@ -82,3 +82,14 @@ submissions by trigger and served publicly only when the latest submission is
 approved and the place is published (`public.yn_place_media`); review
 previews are owner/admin-gated (`public.yn_submission_media`). No service
 role key is used anywhere.
+
+## Video links (PR #69, 26 Dec 2026)
+Besides uploaded files (PR #66), owners may paste a video link for a place:
+YouTube, Vimeo, or a direct https media file (MP4/WebM/MOV/M4V/OGV) hosted
+anywhere. Links are classified server-side (`src/lib/video.ts`
+`classifyVideoUrl`/`normalizeVideoUrl`) and stored canonically; anything
+else is rejected at save time. Playback stays on our pages: YouTube/Vimeo
+embeds load only from the allowlisted nocookie/player origins, and direct
+files play in a native `<video>` element under
+`media-src 'self' blob: https:` (playback only — no script execution from
+media origins). No new credentials or proxies are introduced.
