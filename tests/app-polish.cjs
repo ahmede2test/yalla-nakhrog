@@ -40,4 +40,15 @@ for (const needle of ['اسم مكانك هنا', '٤٩٩', '١٤٩٩', '/add-pl
 assert.ok(read('src/app/advertise/page.tsx').includes('/owner-pitch'), 'advertise links to the owner pitch page');
 assert.ok(read('src/app/globals.css').includes('.op-phone'), 'owner-pitch phone mock styles present');
 
+// Social brand kit (PR #85): every platform asset at its official size.
+for (const [file, dims] of [
+  ['play-store/social/avatar-1024.png', [1024, 1024]],
+  ['play-store/social/facebook-cover.png', [1640, 924]],
+  ['play-store/social/youtube-banner.png', [2560, 1440]],
+  ['play-store/social/x-header.png', [1500, 500]],
+  ['play-store/social/launch-post-1080.png', [1080, 1080]],
+  ['play-store/social/story-1080x1920.png', [1080, 1920]],
+]) assert.deepEqual(pngSize(file), dims, file + ' dimensions');
+assert.ok(read('play-store/social/README.md').includes('yallanakhrog'), 'social kit README present');
+
 console.log('app polish guard checks passed');
