@@ -1,12 +1,13 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {Armchair,ArrowRight,AtSign,BadgeCheck,BadgePercent,Bike,BookOpenText,Camera,Car,ClipboardList,Clock3,Coffee,CreditCard,Facebook,Gamepad2,Globe,Images,Instagram,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Star,Store,Sun,Tv,Users,UtensilsCrossed,Video,Wifi,type LucideIcon} from 'lucide-react';
+import {Armchair,AtSign,BadgeCheck,BadgePercent,Bike,BookOpenText,Camera,Car,ClipboardList,Clock3,Coffee,CreditCard,Facebook,Gamepad2,Globe,Images,Instagram,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Star,Store,Sun,Tv,Users,UtensilsCrossed,Video,Wifi,type LucideIcon} from 'lucide-react';
 import {detectAmenities,whatsappLink} from '@/lib/amenities';
 import {computeOpenStatus,describeOpeningHours,type OpeningHours} from '@/lib/opening-hours';
 import {extractYouTubeId,youtubeEmbedUrl} from '@/lib/video';
 import PlaceReportButton from '@/components/PlaceReportButton';
 import PlaceReviews from '@/components/PlaceReviews';
+import PlaceChat from '@/components/PlaceChat';
 import {readPlaceReviews} from '@/lib/server/place-reviews';
 import SiteHeader from '@/components/SiteHeader';
 import {FavoriteButton} from '@/components/CatalogFavorites';
@@ -35,9 +36,9 @@ const AMENITY_ICONS:Record<string,LucideIcon>={wifi:Wifi,outdoor:Sun,indoor:Armc
 export default async function CatalogDetail({params}:{params:Promise<{id:string}>}){
  const id=z.string().uuid().safeParse((await params).id);
  if(!id.success)notFound();
- if(!catalogEnabled())return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>الدليل الحقيقي لسه تحت التجهيز</h1><p>الأماكن المراجَعة هتظهر بعد تجهيز الدليل وتفعيله.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>;
+ if(!catalogEnabled())return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>الدليل الحقيقي لسه تحت التجهيز</h1><p>الأماكن المراجَعة هتظهر بعد تجهيز الدليل وتفعيله.</p><Link href="/catalog">الرجوع للدليل</Link></div></div></main></>;
  let place:Place|null;
- try{place=await catalogDetail(id.data) as Place|null}catch{console.error('Catalog detail unavailable');return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>التفاصيل غير متاحة حاليًا</h1><p>جرّب تاني في وقت لاحق.</p><Link href="/catalog">الرجوع للدليل <ArrowRight size={17}/></Link></div></div></main></>}
+ try{place=await catalogDetail(id.data) as Place|null}catch{console.error('Catalog detail unavailable');return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="catalog-empty"><h1>التفاصيل غير متاحة حاليًا</h1><p>جرّب تاني في وقت لاحق.</p><Link href="/catalog">الرجوع للدليل</Link></div></div></main></>}
  if(!place)notFound();
 
  const imageCount=Math.min(4,Math.max(0,Math.floor(place.imageCount??place.image_count??0)));
@@ -83,7 +84,6 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  try{reviewsData=await readPlaceReviews(place.id)}catch{console.error('Place reviews unavailable')}
 
  return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap">
-  <Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link>
   <div className="pd-cover-bleed"><div className="pd-cover-wrap">
    <div className="pd-cover">
     {imageCount>0?<img className="pd-cover-photo" src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} width={1600} height={700}/>:<span className={`reviewed-placeholder-${place.category} pd-cover-fallback`} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={place.category} size={84}/></span>}
@@ -93,10 +93,11 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
     <h1>{place.name}</h1>
     <p><CategoryIcon category={place.category} size={17}/>{CATEGORY_LABELS[place.category]} · شبين الكوم</p>
    </div>
-   {(telHref||waLink)&&<div className="pd-cover-ctas">
+   <div className="pd-cover-ctas">
     {telHref&&<a className="pd-cover-cta" href={telHref}><Phone size={18}/> اتصل الآن</a>}
     {waLink&&<a className="pd-cover-cta is-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> واتساب</a>}
-   </div>}
+    <PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount}/>
+   </div>
   </div></div>
   <nav className="pd-tabs" aria-label="أقسام صفحة المكان">
    <a href="#pd-profile">البروفايل</a>
