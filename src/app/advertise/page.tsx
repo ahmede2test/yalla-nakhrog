@@ -93,7 +93,7 @@ export default function AdvertisePage(){
     <article className="adv-pack is-featured">
      <span className="adv-badge">الأكثر طلبًا</span>
      <h3>المميّز</h3>
-     <p className="adv-price">بتتفعّل بالتواصل مع الإدارة</p>
+     <p className="adv-price">٤٩٩ ج <small>/ شهريًا</small></p>
      <ul>
       <li>كل مزايا الباقة الأساسية</li>
       <li>ظهور مميّز في واجهة الصفحة الرئيسية</li>
@@ -104,7 +104,7 @@ export default function AdvertisePage(){
     </article>
     <article className="adv-pack">
      <h3>شريك النجاح</h3>
-     <p className="adv-price">بتتفعّل بالتواصل مع الإدارة</p>
+     <p className="adv-price">١٤٩٩ ج <small>/ شهريًا</small></p>
      <ul>
       <li>كل مزايا الباقة المميّزة</li>
       <li>مكان ثابت في أقسام الواجهة المميّزة</li>
@@ -114,7 +114,32 @@ export default function AdvertisePage(){
      <Link className="info-secondary adv-cta" href="/contact">كلّمنا عن باقة شريك النجاح</Link>
     </article>
    </div>
-   <p className="adv-note">أسعار الباقات الإعلانية بتتحدد حسب حجم النشاط وموقعه — اكتبلنا من <Link href="/contact">صفحة اتصل بنا</Link> وهنظبطها معاك.</p>
+   <p className="adv-note">الأسعار تبدأ من كده وتتظبط حسب حجم النشاط وموقعه ومدة التعاقد — التفعيل بيتم بالتواصل مع الإدارة من <Link href="/contact">صفحة اتصل بنا</Link>، من غير دفع أونلاين لسه.</p>
+  </section>
+
+  <section className="info-wrap info-section">
+   <div className="info-section-heading">
+    <span className="info-kicker">خطة التطوير</span>
+    <h2>المشروع بيكبر خطوة خطوة</h2>
+    <p>دي أهم اللي وصلناله — واللي جاي في الطريق لأصحاب الأماكن والزوار.</p>
+   </div>
+   <div className="adv-grid">
+    <article className="adv-card">
+     <span className="adv-icon"><Sparkles size={22}/></span>
+     <h3>وصل حديثًا</h3>
+     <p>فلتر «مفتوح الآن» وترتيب «الأقرب إليّ»، تنبيهات فورية لصاحب المكان، تحليلات أداء المكان، والمطالبة بملكية مكان منشور.</p>
+    </article>
+    <article className="adv-card">
+     <span className="adv-icon"><Megaphone size={22}/></span>
+     <h3>شغالين عليه</h3>
+     <p>دفع اشتراكات الباقات أونلاين، وإظهار الأماكن المميّزة في الواجهة والبحث حسب خطتك المتعاقد عليها.</p>
+    </article>
+    <article className="adv-card">
+     <span className="adv-icon"><Crown size={22}/></span>
+     <h3>جاي قريبًا</h3>
+     <p>مدن جديدة حوالين شبين الكوم، وتنبيهات دفع فورية على موبايلك مع كل رسالة زائر جديدة.</p>
+    </article>
+   </div>
   </section>
 
   <section className="info-wrap info-section">

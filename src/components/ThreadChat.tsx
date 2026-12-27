@@ -70,6 +70,7 @@ export default function ThreadChat({placeId, threadId, placeName, me}: Props) {
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(typeof data?.error === 'string' ? data.error : 'تعذّر إرسال الرسالة');
       setDraft('');
+      if (me === 'visitor') { try { void fetch(`/api/places/${placeId}/event`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({kind: 'message'}), keepalive: true}).catch(() => {}); } catch { /* analytics are best-effort */ } }
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذّر إرسال الرسالة');

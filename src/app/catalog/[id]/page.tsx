@@ -6,6 +6,8 @@ import {detectAmenities,whatsappLink} from '@/lib/amenities';
 import {computeOpenStatus,type OpeningHours} from '@/lib/opening-hours';
 import {classifyVideoUrl,extractYouTubeId,vimeoEmbedUrl,youtubeEmbedUrl} from '@/lib/video';
 import PlaceChat from '@/components/PlaceChat';
+import PlaceActionBeacon from '@/components/PlaceActionBeacon';
+import ClaimPlace from '@/components/ClaimPlace';
 import PlaceDetailTabs from '@/components/PlaceDetailTabs';
 import {readPlaceReviews} from '@/lib/server/place-reviews';
 import SiteHeader from '@/components/SiteHeader';
@@ -111,9 +113,9 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
     <p><CategoryIcon category={place.category} size={17}/>{CATEGORY_LABELS[place.category]} · شبين الكوم</p>
    </div>
    <div className="pd-cover-ctas">
-    {telHref&&<a className="pd-cover-cta" href={telHref}><Phone size={18}/> اتصل الآن</a>}
+    {telHref&&<a className="pd-cover-cta" href={telHref} data-place-event="call"><Phone size={18}/> اتصل الآن</a>}
     {waLink&&<a className="pd-cover-cta is-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> واتساب</a>}
-    <PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount}/>
+    <PlaceActionBeacon placeId={place.id}/><ClaimPlace placeId={place.id} placeName={place.name}/><PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount}/>
    </div>
   </div></div>
   <PlaceDetailTabs
@@ -135,7 +137,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      </div>
      <div className="pd-map-foot">
       <span className="pd-map-address"><MapPin size={16}/>{place.address||'العنوان غير متاح حاليًا'}</span>
-      <a className="pd-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}`} target="_blank" rel="noreferrer">الاتجاهات <Navigation size={16}/></a>
+      <a className="pd-directions" data-place-event="directions" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}`} target="_blank" rel="noreferrer">الاتجاهات <Navigation size={16}/></a>
      </div>
     </section>}
 
@@ -166,7 +168,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <ul className="pd-branches">{branches.map((b,i)=>(
       <li key={i} className="pd-branch">
        <span className="pd-branch-text"><strong>{b.name}</strong><small>{b.address}</small></span>
-       <a className="pd-branch-dir" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`} target="_blank" rel="noreferrer"><Navigation size={16}/> الاتجاهات</a>
+       <a className="pd-branch-dir" data-place-event="directions" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`} target="_blank" rel="noreferrer"><Navigation size={16}/> الاتجاهات</a>
       </li>))}
      </ul>
     </section>}
