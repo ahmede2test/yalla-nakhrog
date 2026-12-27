@@ -70,3 +70,15 @@
 
 فحص وظيفي مصاحب: صفحات الرئيسية والاستكشاف (بفلتر التصنيف) والهيدر بكل قوائمه
 تُبنى وتُرندر بلا أخطاء، والحراسات الآلية PASS، وبناء الإنتاج ناجح.
+
+## Place media files (PR #66, 26 Dec 2026)
+Owner-uploaded menu files and videos live in Supabase Storage buckets
+`place-menus` (10MB, PDF/JPG/PNG/WebP) and `place-videos` (50MB, MP4/WebM),
+public-read but owner-write only (storage.objects policies pin writes to the
+`auth.uid()` folder). Browsers upload via server-issued signed URLs (paths are
+server-generated UUIDs; the server re-verifies type/size against storage
+before the attach RPC records anything). Attachments are snapshot into
+submissions by trigger and served publicly only when the latest submission is
+approved and the place is published (`public.yn_place_media`); review
+previews are owner/admin-gated (`public.yn_submission_media`). No service
+role key is used anywhere.
