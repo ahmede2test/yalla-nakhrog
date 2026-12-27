@@ -1076,3 +1076,13 @@ button.pd-pill{font:inherit;cursor:pointer}
  .site-footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 18px;padding:38px 20px 28px}
  .site-footer-brand,.site-footer-slogan{grid-column:1/-1}
 }
+
+/* ===== PR #56: unified arrow-chip affordance on pill CTAs (web + app share
+   the same code) — arrow sits in a soft circle that fills wine on hover
+   and nudges forward, matching the reviewed screenshot treatment ===== */
+.arr-chip{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(139,48,52,.12);color:#8b3034;flex:0 0 auto;transition:background .2s ease,color .2s ease,transform .2s ease}
+.arr-chip svg{width:15px;height:15px}
+.home-reviewed-all:hover .arr-chip,.text-link:hover .arr-chip{background:#8b3034;color:#fff;transform:translateX(-3px)}
+.signup-banner .arr-chip{background:rgba(255,255,255,.16);color:#fff}
+.signup-banner a:hover .arr-chip{background:#fff;color:#253f33;transform:translateX(-3px)}
+@media(max-width:640px){.arr-chip{width:24px;height:24px}}

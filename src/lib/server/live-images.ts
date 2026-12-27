@@ -129,6 +129,6 @@ export async function placeImageResponse(rawPlace: string, rawPosition: string |
   if (error) return notFound();
   const buf = decodeImagePayload(data);
   if (!buf) return notFound();
-  return imageBytesResponse(buf, 'public, max-age=3600');
+  return imageBytesResponse(buf, 'public, max-age=300, stale-while-revalidate=3600');
  } catch { return notFound(); }
 }
