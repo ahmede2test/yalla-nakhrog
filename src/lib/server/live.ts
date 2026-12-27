@@ -7,7 +7,7 @@ import {accountClient,accountConfiguration,accountResponse,freshSession} from '.
 import {readJson,draftId} from './drafts';
 import {cleanPlaceFields} from './place-fields.cjs';
 import {previewCsv} from './csv-review-preview.cjs';
-import {extractYouTubeId,youtubeWatchUrl} from '@/lib/video';
+import {normalizeVideoUrl} from '@/lib/video';
 
 // Live journey: enabled only by explicit env flag plus a valid Supabase
 // project URL/key. Every call carries the signed-in user's own access token;
@@ -115,7 +115,7 @@ export async function handleLiveJourney(req:NextRequest,op:Op,rawId?:string){
     const extras=extrasInput.safeParse({video_url:record.video_url??null,facebook_url:record.facebook_url??null,instagram_url:record.instagram_url??null,website_url:record.website_url??null,opening_hours:record.opening_hours??null,menu_items:record.menu_items??null,branches:record.branches??null,offers:record.offers??null});
     if(!extras.success)return respond({error:'بيانات إضافية غير صالحة؛ راجع رابط الفيديو وروابط التواصل والمواعيد والمنيو.'},400);
     let videoUrl=extras.data.video_url||null;
-    if(videoUrl){const vid=extractYouTubeId(videoUrl);if(!vid)return respond({error:'رابط الفيديو غير صالح؛ الصق رابط فيديو يوتيوب.'},400);videoUrl=youtubeWatchUrl(vid)}
+    if(videoUrl){const normalized=normalizeVideoUrl(videoUrl);if(!normalized)return respond({error:'رابط الفيديو غير صالح؛ الصق رابط يوتيوب أو فيميو أو رابط ملف فيديو مباشر بصيغة https (مثل MP4).'},400);videoUrl=normalized}
     const {latitude:securedLat,longitude:securedLng,video_url:secVideo,facebook_url:secFb,instagram_url:secIg,website_url:secWeb,opening_hours:secHours,menu_items:secMenu,branches:secBranches,offers:secOffers,...sixFields}=record;
     void securedLat;void securedLng;void secVideo;void secFb;void secIg;void secWeb;void secHours;void secMenu;void secBranches;void secOffers;
     const value=cleanPlaceFields(sixFields);

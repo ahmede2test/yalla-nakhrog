@@ -54,7 +54,7 @@ assert.equal(amen.whatsappLink(''), null);
 const live = fs.readFileSync('src/lib/server/live.ts', 'utf8');
 assert.match(live, /extrasInput/, 'live journey validates the optional extras');
 assert.match(live, /p_video_url/, 'live journey saves video through yn_place_save');
-assert.match(live, /extractYouTubeId/, 'live journey canonicalizes youtube urls');
+assert.match(live, /normalizeVideoUrl/, 'live journey canonicalizes youtube urls');
 const owner = fs.readFileSync('src/components/OwnerWorkspace.tsx', 'utf8');
 assert.match(owner, /فيديو يوتيوب/, 'owner form has the optional video field');
 assert.match(owner, /المنيو \(اختياري\)/, 'owner form has the optional menu editor');

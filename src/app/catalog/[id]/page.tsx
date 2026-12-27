@@ -4,7 +4,7 @@ import {notFound} from 'next/navigation';
 import {Armchair,AtSign,BadgePercent,Bike,BookOpenText,Car,ClipboardList,Clock3,Coffee,CreditCard,Facebook,Gamepad2,Globe,Images,Instagram,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Store,Sun,Tv,Users,UtensilsCrossed,Video,Wifi,type LucideIcon} from 'lucide-react';
 import {detectAmenities,whatsappLink} from '@/lib/amenities';
 import {computeOpenStatus,type OpeningHours} from '@/lib/opening-hours';
-import {extractYouTubeId,youtubeEmbedUrl} from '@/lib/video';
+import {classifyVideoUrl,extractYouTubeId,vimeoEmbedUrl,youtubeEmbedUrl} from '@/lib/video';
 import PlaceChat from '@/components/PlaceChat';
 import PlaceDetailTabs from '@/components/PlaceDetailTabs';
 import {readPlaceReviews} from '@/lib/server/place-reviews';
@@ -64,6 +64,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const todayRange=weeklyRows.find(r=>r.isToday)?.range??'';
  const localNow=new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date());
  const videoId=extractYouTubeId(place.video_url);
+ const videoLink=classifyVideoUrl(place.video_url);
  const ldCatAr=place.category==='restaurant'?'مطعم':place.category==='cafe'?'كافيه':'مكان ترفيه';
  const placeLd={'@context':'https://schema.org','@type':place.category==='restaurant'?'Restaurant':place.category==='cafe'?'CafeOrCoffeeShop':'EntertainmentBusiness',name:place.name,description:place.description||undefined,image:imageCount>0?`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=0&v=2`:undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{})};
  const menuItems=place.menuItems??place.menu_items??[];
@@ -191,7 +192,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <PlaceGallery placeId={place.id} name={place.name} count={imageCount} variant="grid"/>
     </section>}
 
-    {publishedMedia.video&&<section className="pd-card" aria-label="فيديو المكان"><CardTitle icon={Video}>شاهد الفيديو</CardTitle><video className="pd-video-file" controls playsInline preload="metadata" poster={imageCount>0?`/api/places/${place.id}/image?n=0&v=2`:undefined} src={`/api/places/${place.id}/video`}/></section>}{videoId&&<section className="pd-card" aria-label="فيديو المكان">
+    {publishedMedia.video&&<section className="pd-card" aria-label="فيديو المكان"><CardTitle icon={Video}>شاهد الفيديو</CardTitle><video className="pd-video-file" controls playsInline preload="metadata" poster={imageCount>0?`/api/places/${place.id}/image?n=0&v=2`:undefined} src={`/api/places/${place.id}/video`}/></section>}{videoLink?.kind==='direct'&&<section className="pd-card" aria-label="فيديو المكان"><CardTitle icon={Video}>شاهد الفيديو</CardTitle><video className="pd-video-file" controls playsInline preload="metadata" poster={imageCount>0?`/api/places/${place.id}/image?n=0&v=2`:undefined} src={videoLink.url}/></section>}{videoLink?.kind==='vimeo'&&<section className="pd-card" aria-label="فيديو المكان"><CardTitle icon={Video}>شاهد الفيديو</CardTitle><div className="pd-video"><iframe src={vimeoEmbedUrl(videoLink.id)} title={`فيديو ${place.name}`} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div></section>}{videoId&&<section className="pd-card" aria-label="فيديو المكان">
      <CardTitle icon={Video}>شاهد الفيديو</CardTitle>
      <div className="pd-video"><iframe src={youtubeEmbedUrl(videoId)} title={`فيديو ${place.name}`} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
     </section>}
