@@ -105,6 +105,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    </article>
   </div>
   <p className="gp-note">التطبيق هو نفس الموقع بالظبط — الأماكن المحفوظة والحساب زي ما هما على جهازك، وأي تحديث في الموقع بيوصلك من غير ما تحمّل حاجة تاني.</p>
+  <div className="yg-badges"><img src="/brand/app-badges.png" width={1520} height={330} alt="شعارا تنزيل يلا نخرج من متجر آبل على آيفون ومن جوجل بلاي على أندرويد"/></div>
  </section>
 
  <section className="yg-chapter" aria-labelledby="yg-account-title">
