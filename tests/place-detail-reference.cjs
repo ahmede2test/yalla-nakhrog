@@ -5,17 +5,19 @@ const read = (f) => fs.readFileSync(f, 'utf8');
 const page = read('src/app/catalog/[id]/page.tsx');
 const gallery = read('src/components/PlaceGallery.tsx');
 const suggested = read('src/components/SuggestedPlaces.tsx');
+const tabs = read('src/components/PlaceDetailTabs.tsx');
 const css = read('src/app/globals.css');
 
 // --- Reference structure on the real detail page ---
 assert.match(page, /تفاصيل عنا/, 'about card');
 assert.match(page, /معرض الصور/, 'gallery card');
-assert.match(page, /الموقع على الخريطة/, 'map card');
+assert.match(page, /اللوكيشن/, 'map card');
 assert.match(page, /ساعات العمل/, 'hours sidebar card');
 assert.match(page, /تواصل مع المكان/, 'contact sidebar card');
-assert.match(page, /التصنيف والمنطقة/, 'category/region sidebar card');
+assert.match(page, /التصنيف/, 'category card');
+assert.match(page, /المنطقة/, 'region card');
 assert.match(page, /أماكن مقترحة لك/, 'suggested section');
-assert.match(page, /pd-layout/, 'two-column layout');
+assert.match(tabs, /pd-layout/, 'two-column profile layout inside tabs');
 assert.match(page, /catalog-detail-gallery/, 'legacy gallery hook retained');
 
 // --- Real data wiring only ---
@@ -59,7 +61,7 @@ assert.match(page, /pd-cover-bleed/, 'cover bleeds edge-to-edge like the referen
 assert.match(css, /\.pd-tabs\{[^}]*position:sticky/, 'tabs stick under the header like the reference');
 
 // --- Reference actions implemented with real behavior ---
-assert.match(page, /<ShareButton/, 'detail share button wired');
+assert.match(tabs, /<ShareButton/, 'detail share button wired');
 const shareBtn = read('src/components/ShareButton.tsx');
 assert.match(shareBtn, /navigator\.share/, 'share uses native sheet');
 assert.match(shareBtn, /clipboard\.writeText/, 'share falls back to copy link');
@@ -74,12 +76,12 @@ assert.match(backToTop, /scrollY>600/, 'back-to-top appears after scroll');
 
 // --- Reference features now backed by real fields/systems (per-place optional) ---
 assert.match(page, /المنيو/, 'menu section rendered from owner menu_items');
-assert.match(page, /PlaceReviews/, 'real visitor reviews section wired');
-assert.match(page, /PlaceReportButton/, 'real report button wired');
+assert.match(tabs, /PlaceReviews/, 'real visitor reviews section wired');
+assert.match(tabs, /PlaceReportButton/, 'real report button wired');
 assert.match(page, /pd-status-(open|closed)/, 'computed open/closed status shown in the hours card');
 assert.match(page, /facebook_url/, 'social links come from owner fields');
 // --- Still honestly absent ---
-assert.doesNotMatch(page, /ابعت رسالة/, 'no fake message inbox; contacting the owner goes through WhatsApp/phone');
+// «ابعت رسالة» is real now (visitor-owner chat, covered by tests/place-chat.cjs).
 
 // --- Reference richness, still with real data only (MarkedPlace parity batch) ---
 const amenitiesLib = read('src/lib/amenities.ts');
@@ -90,7 +92,7 @@ assert.match(page, /مزايا المكان/, 'amenities card on the real detail
 assert.match(page, /whatsappLink/, 'detail whatsapp action wired to real phone');
 assert.match(page, /pd-directions/, 'detail directions action in the map card');
 assert.match(page, /pd-cover-text/, 'place name overlaid on the cover like the reference');
-assert.match(page, /pd-actions/, 'reference action pills row under the tabs');
+assert.match(tabs, /pd-actions/, 'reference action pills row under the tabs');
 assert.doesNotMatch(page, /pd-cover-count/, 'photo-count chip retired from the cover');
 assert.match(css, /\.pd-cover\{/, 'css photo cover');
 assert.match(css, /\.pd-amenity-chip\{/, 'css amenity chips');
@@ -98,5 +100,17 @@ assert.match(css, /\.pd-whatsapp-btn\{/, 'css whatsapp button');
 const explore = read('src/components/ExploreClient.tsx');
 assert.match(explore, /reviewed-placeholder-\$\{place\.category\}/, 'explore card category placeholder');
 assert.match(explore, /explore-amenity-chip/, 'explore card amenity chips');
+
+// --- Real tab switching (profile shows everything, menu/reviews own panels) ---
+assert.match(tabs, /useState/, 'tabs switch with client state');
+assert.match(tabs, /البروفايل/, 'profile tab');
+assert.match(tabs, /المنيو/, 'menu tab');
+assert.match(tabs, /التقييمات/, 'reviews tab with count');
+assert.match(page, /PlaceDetailTabs/, 'detail page mounts the tab shell');
+assert.match(page, /pd-status-word/, 'sidebar status card like the reference');
+assert.match(page, /pd-week-list/, 'weekly hours toggle in status card');
+assert.match(page, /pd-category-row/, 'category card with badge');
+assert.match(page, /المسؤول/, 'owner card in sidebar');
+assert.match(page, /ملاحظات/, 'notes card in sidebar');
 
 console.log('place detail reference-structure guard checks passed');
