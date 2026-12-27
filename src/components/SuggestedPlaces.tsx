@@ -51,6 +51,11 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
  const trackRef = useRef<HTMLDivElement|null>(null);
  const dirRef = useRef(1);
  const [paused, setPaused] = useState(false);
+ const pausedRef = useRef(false);
+ const stillUntilRef = useRef(0);
+ const resumeTimerRef = useRef<number | undefined>(undefined);
+ useEffect(()=>{ pausedRef.current = paused; if(!paused) stillUntilRef.current = performance.now() + 2400; },[paused]);
+ function pokePause(){ setPaused(true); window.clearTimeout(resumeTimerRef.current); resumeTimerRef.current = window.setTimeout(()=>setPaused(false), 3000); }
  const [canScroll, setCanScroll] = useState(false);
  const [page, setPage] = useState(0);
  const [pageCount, setPageCount] = useState(1);
@@ -102,27 +107,28 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   el.scrollTo({left: document.documentElement.dir === 'rtl' ? -next : next, behavior:'smooth'});
  }
 
- // Auto-drift: ping-pongs between the ends so the track glides back and
- // forth instead of swooping/jumping back to the start.
- function autoStep(){
-  const el = trackRef.current;
-  if(!el) return;
-  const card = el.querySelector<HTMLElement>('.sug-card');
-  const step = (card?.offsetWidth ?? 300) + 20;
-  const max = Math.max(0, el.scrollWidth - el.clientWidth);
-  const cur = Math.abs(el.scrollLeft);
-  let next = cur + dirRef.current * step;
-  if(next >= max - 8){ next = max; dirRef.current = -1; }
-  else if(next <= 8){ next = 0; dirRef.current = 1; }
-  el.scrollTo({left: document.documentElement.dir === 'rtl' ? -next : next, behavior:'smooth'});
- }
-
+ // Continuous drift: the track glides slowly on its own, ping-ponging
+ // between the ends, and settles for a few seconds after any touch.
  useEffect(()=>{
-  if(layout !== 'carousel' || !canScroll || paused || places.length < 2) return;
+  if(layout !== 'carousel' || !canScroll || places.length < 2) return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const t = setInterval(()=>autoStep(), 4200);
-  return () => clearInterval(t);
- },[layout, canScroll, paused, places.length]);
+  let raf = 0; let last = performance.now();
+  const tick = (now: number)=>{
+   raf = requestAnimationFrame(tick);
+   const dt = Math.min(60, now - last); last = now;
+   if(pausedRef.current || now < stillUntilRef.current) return;
+   const el = trackRef.current; if(!el) return;
+   const max = Math.max(0, el.scrollWidth - el.clientWidth); if(max <= 0) return;
+   const rtl = document.documentElement.dir === 'rtl';
+   const cur = rtl ? -el.scrollLeft : el.scrollLeft;
+   let next = cur + dirRef.current * dt * 0.055;
+   if(next >= max){ next = max; dirRef.current = -1; }
+   else if(next <= 0){ next = 0; dirRef.current = 1; }
+   el.scrollLeft = rtl ? -next : next;
+  };
+  raf = requestAnimationFrame(tick);
+  return ()=>{ cancelAnimationFrame(raf); window.clearTimeout(resumeTimerRef.current); };
+ },[layout, canScroll, places.length]);
 
  if(places.length === 0) return null;
 
@@ -157,7 +163,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
 
  if(layout === 'grid') return <div className="sug-grid">{places.map(renderCard)}</div>;
 
- return <div className="sug-carousel" onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
+ return <div className="sug-carousel" onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>setPaused(false)} onPointerDown={()=>pokePause()} onWheel={()=>pokePause()} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
   <div className="sug-track" ref={trackRef}>
    {places.map(renderCard)}
   </div>
@@ -165,8 +171,8 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
    {Array.from({length: pageCount}, (_, i) => <button key={i} type="button" className={i === page ? 'is-active' : ''} aria-label={`شريحة ${i + 1} من ${pageCount}`} aria-current={i === page ? 'true' : undefined} onClick={()=>goToPage(i)}/>)}
   </div>}
   {canScroll && <>
-   <button type="button" className="sug-arrow sug-arrow-start" onClick={()=>stepBy(-1)} aria-label="الأماكن المقترحة السابقة"><ChevronRight size={20}/></button>
-   <button type="button" className="sug-arrow sug-arrow-end" onClick={()=>stepBy(1)} aria-label="الأماكن المقترحة التالية"><ChevronLeft size={20}/></button>
+   <button type="button" className="sug-arrow sug-arrow-start" onClick={()=>{stepBy(-1); pokePause();}} aria-label="الأماكن المقترحة السابقة"><ChevronRight size={24} strokeWidth={2.4}/></button>
+   <button type="button" className="sug-arrow sug-arrow-end" onClick={()=>{stepBy(1); pokePause();}} aria-label="الأماكن المقترحة التالية"><ChevronLeft size={24} strokeWidth={2.4}/></button>
   </>}
  </div>;
 }

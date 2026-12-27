@@ -8,7 +8,8 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const catalogMap=read('src/components/CatalogMap.tsx');
 assert.match(catalogMap,/streets-v2/,'production map uses warm MapTiler streets style (MarkedPlace/Mapbox-like)');
 assert.match(catalogMap,/className:'yn-map-tiles'/,'tile layer carries the vivid map class');
-assert.match(catalogMap,/L\.control\.zoom\(\{position:'topright'\}\)/,'zoom controls sit on the right like the reference');
+assert.doesNotMatch(catalogMap,/L\.control\.zoom/,'no separate Leaflet zoom box over the chips');
+assert.match(catalogMap,/aria-label=\"تكبير الخريطة\"/,'zoom-in joins the single stacked tools column');
 assert.match(catalogMap,/firstLocated\?15:12/,'empty catalog opens at wider district zoom 12');
 assert.match(catalogMap,/yn-map-tool-button/,'custom map tools are rendered');
 assert.match(catalogMap,/aria-label="تحديد موقعي"/,'locate button is labelled');
@@ -21,7 +22,8 @@ assert.match(catalogMap,/ملء الشاشة غير متاح على هذا ال�
 
 const exploreMap=read('src/components/ExploreMap.tsx');
 assert.match(exploreMap,/className:'yn-map-tiles'/,'demo map uses the same vivid tiles');
-assert.match(exploreMap,/position:'topright'/,'demo map zoom also sits on the right');
+assert.doesNotMatch(exploreMap,/L\.control\.zoom/,'demo map zoom joins its stacked tools too');
+assert.match(exploreMap,/aria-label=\"تكبير الخريطة\"/,'demo map has stacked zoom buttons');
 
 const css=read('src/app/globals.css');
 assert.match(css,/\.yn-map-tiles\{filter:saturate\(1\.28\)/,'warm map tiles pop like the reference Mapbox style');

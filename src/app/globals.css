@@ -1192,3 +1192,16 @@ button.pd-pill{font:inherit;cursor:pointer}
 @media(max-width:900px){.home-hero{padding-top:104px}.footer-band{flex-direction:column;text-align:center}.footer-band-pitch{text-align:center}}
 @media(max-width:760px){.site-footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.site-footer-slogan{grid-column:1/-1;text-align:center}}
 @media(max-width:560px){.footer-badges{flex-wrap:wrap;justify-content:center}.footer-band{width:calc(100% - 32px)}}
+
+/* ===== PR #62: stacked map tools, luxurious carousel arrows, wine signup banner ===== */
+.yn-map-tools{top:10px}
+.map-extra{top:10px}
+.yn-map-chips{inset-inline-start:64px;inset-inline-end:12px}
+.sug-arrow{top:50%;transform:translateY(-50%);width:46px;height:46px;background:linear-gradient(145deg,#a43d3f,#8b3034 58%,#6d262b);color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 12px 26px rgba(139,48,52,.38);transition:transform .18s ease,box-shadow .18s ease}
+.sug-arrow:hover{transform:translateY(-50%) scale(1.07);box-shadow:0 16px 30px rgba(139,48,52,.45)}
+.sug-arrow:active{transform:translateY(-50%) scale(.97)}
+.signup-banner{background:linear-gradient(120deg,#f9ebe8,#fdf6f3 58%,#f7e9e6);border:1px solid #efd9d3}
+.signup-banner span{color:#a43d3f}
+.signup-banner p{color:#6d5a55}
+.signup-banner a{background:linear-gradient(145deg,#a43d3f,#8b3034);box-shadow:0 10px 22px rgba(139,48,52,.28)}
+.home-hero .hero-content>p{max-width:800px;margin-inline:auto;text-wrap:balance}
