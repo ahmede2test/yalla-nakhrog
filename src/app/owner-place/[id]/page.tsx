@@ -4,6 +4,8 @@ import {z} from 'zod';
 import SiteHeader from '@/components/SiteHeader';
 import {ReviewedFavoriteButton} from '@/components/ReviewedFavorites';
 import {ownerPublicationEnabled,ownerPublicDetail,reviewedCatalogPreviewEnabled} from '@/lib/server/owner-publication';
+import type {Metadata} from 'next';
+export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{const{id}=await params;return{title:'إدارة المكان | يلا نخرج',description:'صفحة إدارة مكانك في يلا نخرج: بياناته وصوره ومواعيده وحالة مراجعته قبل النشر.',robots:{index:false,follow:false},alternates:{canonical:`/owner-place/${id}`},openGraph:{type:'website',locale:'ar_EG',url:`/owner-place/${id}`,siteName:'يلا نخرج',title:'إدارة المكان | يلا نخرج',description:'إدارة مكانك في يلا نخرج قبل النشر.'}};}
 export const dynamic='force-dynamic';
 const categories={restaurant:'مطعم',cafe:'كافيه',entertainment:'ترفيه'};
 export default async function Page({params}:{params:Promise<{id:string}>}){

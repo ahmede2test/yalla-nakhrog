@@ -68,7 +68,17 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const videoId=extractYouTubeId(place.video_url);
  const videoLink=classifyVideoUrl(place.video_url);
  const ldCatAr=place.category==='restaurant'?'مطعم':place.category==='cafe'?'كافيه':'مكان ترفيه';
- const placeLd={'@context':'https://schema.org','@type':place.category==='restaurant'?'Restaurant':place.category==='cafe'?'CafeOrCoffeeShop':'EntertainmentBusiness',name:place.name,description:place.description||undefined,image:imageCount>0?`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=0&v=2`:undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{})};
+ const ldDayNames:Record<number,string>={1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday',7:'Sunday'};
+ const ldHours=openingHours?(()=>{
+   const norm=(v?:string)=>v==='24:00'?'23:59':v;
+   if(openingHours.always24)return[1,2,3,4,5,6,7].map(d=>({'@type':'OpeningHoursSpecification',dayOfWeek:ldDayNames[d],opens:'00:00',closes:'23:59'}));
+   const from=norm(openingHours.from),to=norm(openingHours.to);
+   if(!from||!to)return undefined;
+   const days=(openingHours.days??[]).filter(x=>x>=1&&x<=7);
+   const list=days.length?days:[1,2,3,4,5,6,7];
+   return list.map(d=>({'@type':'OpeningHoursSpecification',dayOfWeek:ldDayNames[d],opens:from,closes:to}));
+ })():undefined;
+ const placeLd={'@context':'https://schema.org','@type':place.category==='restaurant'?'Restaurant':place.category==='cafe'?'CafeOrCoffeeShop':'EntertainmentBusiness',name:place.name,description:place.description||undefined,image:imageCount>0?`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=0&v=2`:undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{}),...(ldHours?{openingHoursSpecification:ldHours}:{})};
  const menuItems=place.menuItems??place.menu_items??[];
  const branches=place.branches??[];
  const todayCairo=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());

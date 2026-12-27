@@ -1,4 +1,6 @@
 import {jwtJourneyEnabled} from '@/lib/server/jwt-journey';
+import type {Metadata} from 'next';
+export const metadata:Metadata={title:'ضيف مكانك | يلا نخرج',description:'املا بيانات مكانك — الاسم والعنوان والمواعيد والصور — وابعته للمراجعة عشان يظهر في دليل يلا نخرج بشبين الكوم.',alternates:{canonical:'/add-place/form'},openGraph:{type:'website',locale:'ar_EG',url:'/add-place/form',siteName:'يلا نخرج',title:'ضيف مكانك | يلا نخرج',description:'ضيف مكانك في شبين الكوم وابعته للمراجعة عشان يظهر في دليل يلا نخرج.'}};
 import SiteHeader from '@/components/SiteHeader';
 import ServiceNotReady from '@/components/ServiceNotReady';
 import {productionRuntime} from '@/lib/server/environment-gate';

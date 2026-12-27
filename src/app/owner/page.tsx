@@ -1,4 +1,6 @@
 import SiteHeader from '@/components/SiteHeader';
+import type {Metadata} from 'next';
+export const metadata:Metadata={title:'لوحة صاحب المكان | يلا نخرج',description:'لوحة متابعة مكانك في يلا نخرج: الصور والمواعيد والعروض وحالة المراجعة قبل النشر.',robots:{index:false,follow:false},alternates:{canonical:'/owner'},openGraph:{type:'website',locale:'ar_EG',url:'/owner',siteName:'يلا نخرج',title:'لوحة صاحب المكان | يلا نخرج',description:'لوحة متابعة مكانك في يلا نخرج قبل النشر.'}};
 import ServiceNotReady from '@/components/ServiceNotReady';
 import {productionRuntime} from '@/lib/server/environment-gate';
 import DemoDashboard from '@/components/DemoDashboard';

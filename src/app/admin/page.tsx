@@ -1,4 +1,6 @@
 import {observedJourneyEnabled} from '@/lib/server/observed-journey';
+import type {Metadata} from 'next';
+export const metadata:Metadata={title:'لوحة الإدارة | يلا نخرج',description:'لوحة إدارة محتوى يلا نخرج ومراجعة الأماكن قبل نشرها في الدليل.',robots:{index:false,follow:false},alternates:{canonical:'/admin'},openGraph:{type:'website',locale:'ar_EG',url:'/admin',siteName:'يلا نخرج',title:'لوحة الإدارة | يلا نخرج',description:'لوحة إدارة محتوى يلا نخرج ومراجعة الأماكن قبل النشر.'}};
 import {stagingLoginCaptchaRequired} from '@/lib/server/drafts';
 import SiteHeader from '@/components/SiteHeader';
 import ServiceNotReady from '@/components/ServiceNotReady';
