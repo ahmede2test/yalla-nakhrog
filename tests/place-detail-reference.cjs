@@ -41,7 +41,9 @@ assert.match(gallery, /'use client'/, 'gallery is interactive');
 assert.match(gallery, /\/api\/places\/\$\{placeId\}\/image\?n=\$\{n\}/, 'gallery uses public photo endpoint');
 assert.match(gallery, /aria-pressed/, 'gallery thumbs accessible');
 assert.match(suggested, /شبين الكوم/, 'suggested city chip');
-assert.match(suggested, /place-placeholder\.svg/, 'suggested placeholder for photo-less places');
+assert.match(suggested, /reviewed-placeholder-/, 'suggested category-tinted fallback for photo-less places');
+assert.doesNotMatch(suggested, /place-placeholder\.svg/, 'legacy house-icon placeholder retired from suggested cards');
+assert.match(suggested, /sug-photo/, 'suggested photo sits in its own clipped wrapper so the circle can overlap the boundary');
 assert.match(suggested, /FavoriteButton/, 'suggested favorite button wired');
 
 // --- CSS ---
@@ -49,6 +51,8 @@ assert.match(css, /\.pd-layout\{/, 'css two-column detail layout');
 assert.match(css, /\.pd-side\{position:sticky/, 'css sticky sidebar');
 assert.match(css, /\.sug-card\{/, 'css suggested cards');
 assert.match(css, /\.sug-circle\{/, 'css overlapping circle thumb');
+assert.match(css, /\.sug-circle\{[^}]*translateY\(50%\)/, 'circle straddles the photo/body boundary like the reference');
+assert.match(css, /\.sug-photo\{/, 'css clipped photo wrapper for suggested cards');
 
 // --- Reference actions implemented with real behavior ---
 assert.match(page, /<ShareButton/, 'detail share button wired');
