@@ -95,8 +95,8 @@ assert.match(verifyRoute,/mfa\.verify\(\{factorId,challengeId,code:data\.data\.c
 assert.match(sessionRoute,/mfaRequired/);
 assert.match(sessionRoute,/mfaStepUpRequired\(client\)/);
 assert.match(account,/function MfaStepUpForm/);
-assert.match(account,/function MfaBox/);
-assert.match(account,/التحقق بخطوتين للمدير/);
+assert.doesNotMatch(account,/function MfaBox/,'MFA settings box removed from account page (PR #47)');
+assert.doesNotMatch(account,/التحقق بخطوتين للمدير/,'no MFA settings heading on account page (PR #47)');
 assert.match(account,/\/api\/account\/mfa\/verify/);
 const mfaMigration=read('supabase/migrations/20261226150000_admin_mfa_guard.sql');
 assert.match(mfaMigration,/auth\.mfa_factors/);
@@ -117,8 +117,7 @@ assert.match(read('src/lib/server/live.ts'),/freshSession\(client\)/);
 assert.match(read('src/app/api/account/password/route.ts'),/freshSession\(client\)/);
 assert.match(read('src/lib/server/account-mfa.ts'),/freshSession\(client\)/);
 // MFA QR may arrive as raw SVG markup or a data URI; both must render.
-assert.match(account,/dangerouslySetInnerHTML=\{\{__html:enroll\.qrCode\}\}/);
-assert.match(account,/startsWith\('<'\)/);
+assert.doesNotMatch(account,/enroll\.qrCode/,'no QR enroll rendering after MFA box removal (PR #47)');
 // Map stays on Shebin El Kom: no wheel zoom-out to world, bounded, sized.
 const catalogMap=read('src/components/CatalogMap.tsx');
 assert.match(catalogMap,/scrollWheelZoom:false/);
@@ -135,3 +134,6 @@ assert.match(reviewTest,/موافقة ونشر/);
 const ownerWs=read('src/components/OwnerWorkspace.tsx');
 assert.match(ownerWs,/تُعرض أحدث ١٠٠ مسودة محفوظة/);
 console.log('session/map/wording guard checks passed');
+// Session persistence: long-lived auth cookie so closing the browser does
+// not sign the owner/admin out every time (PR #47).
+assert.match(sessionClient,/maxAge:34560000/,'auth cookie carries a 400-day maxAge');
