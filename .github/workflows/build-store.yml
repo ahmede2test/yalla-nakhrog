@@ -46,7 +46,7 @@ jobs:
           $SDKMANAGER "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Install Capacitor (runner only, not saved to the repo)
-        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/android@^6.2.0 @capacitor/cli@^6.2.0
+        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/android@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/splash-screen@^6.0.0
 
       - name: Write Capacitor config (live site)
         run: |
@@ -58,6 +58,7 @@ jobs:
             webDir: 'public',
             server: { url: 'https://yalla-nakhrog.vercel.app', cleartext: false },
             android: { allowMixedContent: false },
+          plugins: { SplashScreen: { launchShowDuration: 1600, backgroundColor: '#f9f8f4', showSpinner: false, androidSplashResourceName: 'splash', androidScaleType: 'CENTER_CROP', splashFullScreen: true, splashImmersive: true } },
           };
           export default config;
           EOF
@@ -66,6 +67,15 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Generate Android splash screens (all densities)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          cd android/app/src/main/res
+          mkdir -p drawable
+          convert "$GITHUB_WORKSPACE/play-store/splash-2732.jpg" -resize 480x320^ -gravity center -extent 480x320 drawable/splash.png
+          for spec in "land-ldpi 320 240" "land-mdpi 400 300" "land-hdpi 640 480" "land-xhdpi 960 720" "land-xxhdpi 1280 960" "land-xxxhdpi 1920 1440" "port-ldpi 240 320" "port-mdpi 300 400" "port-hdpi 480 640" "port-xhdpi 720 960" "port-xxhdpi 960 1280" "port-xxxhdpi 1440 1920"; do set -- $spec; mkdir -p drawable-$1; convert "$GITHUB_WORKSPACE/play-store/splash-2732.jpg" -resize $2x$3^ -gravity center -extent $2x$3 drawable-$1/splash.png; done
+          ls drawable drawable-port-xxhdpi
 
       - name: Prepare release signing from secrets (optional)
         env:
@@ -123,7 +133,7 @@ jobs:
           node-version: '20'
 
       - name: Install Capacitor (runner only, not saved to the repo)
-        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/ios@^6.2.0 @capacitor/cli@^6.2.0
+        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/ios@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/splash-screen@^6.0.0
 
       - name: Write Capacitor config (live site)
         run: |
@@ -135,6 +145,7 @@ jobs:
             webDir: 'public',
             server: { url: 'https://yalla-nakhrog.vercel.app', cleartext: false },
             ios: { contentInset: 'automatic' },
+          plugins: { SplashScreen: { launchShowDuration: 1600, backgroundColor: '#f9f8f4', showSpinner: false, splashFullScreen: true } },
           };
           export default config;
           EOF

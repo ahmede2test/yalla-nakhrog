@@ -2,6 +2,7 @@ import {NextRequest} from 'next/server';
 import {z} from 'zod';
 import {accountConfiguration, accountResponse} from '@/lib/server/account-session-client';
 import {liveClient, liveEnabled, liveSession} from '@/lib/server/live';
+import {clientIp, rateLimited} from '@/lib/server/rate-limit';
 import {messagesPayload} from '@/lib/server/place-chat';
 
 export const runtime = 'nodejs';
@@ -24,6 +25,7 @@ export async function POST(req: NextRequest) {
   const config = accountConfiguration(req);
   if (!config) return accountResponse({error: 'الخدمة غير متاحة حاليًا'}, 503);
   if (req.headers.get('origin') !== config.origin) return accountResponse({error: 'الطلب غير مسموح'}, 403);
+  if (rateLimited('thread:'+clientIp(req), 20, 60000)) return accountResponse({error: 'طلبات كتير أوي في وقت قصير، استنى شوية وجرّب تاني.'}, 429);
   const id = placeIdOf(req);
   if (!id) return accountResponse({error: 'المكان غير متاح'}, 404);
   const session = await liveSession(req);

@@ -2,6 +2,7 @@ import {NextRequest} from 'next/server';
 import {z} from 'zod';
 import {accountConfiguration, accountResponse} from '@/lib/server/account-session-client';
 import {liveClient, liveEnabled, liveSession} from '@/lib/server/live';
+import {clientIp, rateLimited} from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
   const config = accountConfiguration(req);
   if (!config) return accountResponse({error: 'الخدمة غير متاحة حاليًا'}, 503);
   if (req.headers.get('origin') !== config.origin) return accountResponse({error: 'الطلب غير مسموح'}, 403);
+  if (rateLimited('chat:'+clientIp(req), 30, 60000)) return accountResponse({error: 'طلبات كتير أوي في وقت قصير، استنى شوية وجرّب تاني.'}, 429);
   const parsed = input.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return accountResponse({error: 'الرسالة لازم تكون بين حرف واحد و١٠٠٠ حرف.'}, 400);
   const session = await liveSession(req);
