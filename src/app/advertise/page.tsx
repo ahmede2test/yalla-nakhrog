@@ -19,6 +19,7 @@ export default function AdvertisePage(){
     <div className="info-links">
      <Link className="info-primary" href="#packages">شوف الباقات <Crown size={17}/></Link>
      <Link className="info-secondary" href="/add-place">أضف مكانك مجانًا</Link>
+     <Link className="info-secondary" href="/owner-pitch">العرض الكامل لصاحب المكان</Link>
     </div>
    </div>
    <div className="info-art adv-art" aria-hidden="true"><Megaphone size={76}/></div>

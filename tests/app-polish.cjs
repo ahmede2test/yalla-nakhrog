@@ -33,4 +33,11 @@ assert.doesNotMatch(guide, /store-launch/, 'guide carries no store-launch ops co
 assert.match(guide, /advertise-guide/, 'guide has a dedicated advertising-service chapter');
 assert.match(guide, /الخدمة الإعلانية/, 'guide explains the advertising service in plain language');
 
+// owner-pitch page: in-person phone presentation shown to place owners.
+const ownerPitch = read('src/app/owner-pitch/page.tsx');
+for (const needle of ['اسم مكانك هنا', '٤٩٩', '١٤٩٩', '/add-place', '٣ خطوات', 'قبل ما تتنشر'])
+  assert.ok(ownerPitch.includes(needle), 'owner-pitch page includes: ' + needle);
+assert.ok(read('src/app/advertise/page.tsx').includes('/owner-pitch'), 'advertise links to the owner pitch page');
+assert.ok(read('src/app/globals.css').includes('.op-phone'), 'owner-pitch phone mock styles present');
+
 console.log('app polish guard checks passed');
