@@ -53,4 +53,11 @@ assert.ok(gen.includes('Alexandria-Bold.ttf'), 'splash type is Alexandria (embed
 assert.ok(gen.includes('uharfbuzz'), 'Arabic splash text is shaped with HarfBuzz');
 assert.ok(gen.includes("icon_tile"), 'splash uses the approved icon #2 tile');
 
+// PR #78: iOS splash must not depend on CI python (pre-rendered assets win,
+// generator is fallback, shaping failures degrade to reshaper, never fail).
+assert.ok(workflow.includes('splash-ios/'), 'iOS job prefers committed pre-rendered splash assets');
+assert.ok(workflow.includes('pre-rendered branded splash'), 'iOS job logs pre-rendered copies');
+assert.ok(gen.includes('reshaper fallback'), 'generator degrades gracefully when HarfBuzz shaping fails');
+assert.deepStrictEqual(pngSize('play-store/splash-ios/2732x2732.png'), [2732, 2732], 'pre-rendered iOS splash has exact template dimensions');
+
 console.log('splash-store guard PASS');

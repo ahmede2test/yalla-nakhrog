@@ -160,12 +160,15 @@ def draw_centered(draw, cx, baseline, weight, text, size, fill,
     """Draw centred text on `baseline`; HarfBuzz when available, else reshaper."""
     path = _font_file(weight)
     if path and _hb_available():
-        size = int(size)
-        if max_w:
-            while size > 10 and shaped_width(path, text, size, direction, script, lang, tracking) > max_w:
-                size -= 3
-        return draw_shaped(draw, cx, baseline, path, text, size, fill,
-                           direction, script, lang, tracking)
+        try:
+            size = int(size)
+            if max_w:
+                while size > 10 and shaped_width(path, text, size, direction, script, lang, tracking) > max_w:
+                    size -= 3
+            return draw_shaped(draw, cx, baseline, path, text, size, fill,
+                               direction, script, lang, tracking)
+        except Exception as e:  # never fail a store build over shaping
+            print('harfbuzz shaping failed, reshaper fallback:', e, file=sys.stderr)
     f, bb = fit(draw, ar(text) if direction == 'rtl' else text, weight, size, max_w or 10 ** 9)
     draw.text((cx, baseline), ar(text) if direction == 'rtl' else text,
               font=f, fill=fill, anchor='ms')
@@ -177,13 +180,16 @@ def render(w, h):
     u = min(w, h)
     cx = w / 2
     portrait = h >= w
+    wide = (w / h) >= 0.8  # square/landscape launch canvases: centre-band layout
     base = Image.new('RGBA', (w, h), WHITE + (255,))
 
     # icon width: 35% of screen width, clamped to 96-160dp (411dp reference)
     density = u / 411.0
     icon_w = max(96 * density, min(0.35 * w, 160 * density))
     icon_w = min(icon_w, 0.9 * u)
-    icon_cy = h * (0.30 if portrait else 0.34)
+    if wide:  # square/landscape: size by height so the text block fits the canvas
+        icon_w = min(icon_w, 0.30 * u)
+    icon_cy = h * (0.40 if wide else (0.30 if portrait else 0.34))
     icon_top = icon_cy - icon_w / 2
     icon_bottom = icon_cy + icon_w / 2
 
@@ -212,14 +218,14 @@ def render(w, h):
     title_size = icon_w * 0.37
     title_base = icon_bottom + icon_w * 0.20 + title_size * 0.80
     draw_centered(d, cx, title_base, 'bold', 'يلا نخرج', title_size,
-                  BURGUNDY + (255,), max_w=int(w * 0.88))
+                  BURGUNDY + (255,), max_w=int(w * (0.58 if wide else 0.88)))
 
     latin_size = title_size * 0.27
     latin_base = title_base + title_size * 0.42 + latin_size * 0.80
     tracking = max(2, int(latin_size * 0.42))
     draw_centered(d, cx, latin_base, 'med', 'YALLA NAKHROG', latin_size,
                   BURGUNDY + (255,), direction='ltr', script='Latn', lang='en',
-                  tracking=tracking, max_w=int(w * 0.9))
+                  tracking=tracking, max_w=int(w * (0.60 if wide else 0.9)))
 
     # gold divider: hairline, centre diamond, hairline
     div_y = latin_base + latin_size * 1.25
@@ -234,22 +240,27 @@ def render(w, h):
     tag_size = title_size * 0.315
     tag_base = div_y + tag_size * 1.7
     draw_centered(d, cx, tag_base, 'med', 'خروجات حلوة، قريبة منك', tag_size,
-                  BURGUNDY_SOFT + (255,), max_w=int(w * 0.9))
+                  BURGUNDY_SOFT + (255,), max_w=int(w * (0.60 if wide else 0.9)))
 
     city_size = title_size * 0.28
-    city_base = h * 0.94
+    city_base = min(h * 0.97, max(h * (0.88 if wide else 0.94), tag_base + city_size * 1.6))
     draw_centered(d, cx, city_base, 'semi', 'شبين الكوم', city_size,
-                  BURGUNDY + (255,), max_w=int(w * 0.8))
+                  BURGUNDY + (255,), max_w=int(w * (0.55 if wide else 0.8)))
     return base.convert('RGB')
 
 
 def _save(img, path):
+    path = path.resolve() if path.is_absolute() else (ROOT / path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.suffix.lower() in ('.jpg', '.jpeg'):
         img.save(path, quality=90)
     else:
         img.save(path)
-    print('splash', path.relative_to(ROOT), img.size, path.stat().st_size)
+    try:
+        shown = path.relative_to(ROOT)
+    except ValueError:
+        shown = path
+    print('splash', shown, img.size, path.stat().st_size)
 
 
 PWA_SIZES = [(1290, 2796), (1179, 2556), (1170, 2532), (1125, 2436), (1242, 2208), (750, 1334)]
