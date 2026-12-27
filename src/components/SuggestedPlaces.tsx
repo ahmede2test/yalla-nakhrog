@@ -125,7 +125,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
     <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={photo} alt="" loading="lazy"/> : <CategoryIcon category={p.category} size={26}/>}</span>
    </div>
    <div className="sug-body">
-    <h3><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>
+    <h3 className="sug-name"><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>
     {p.description && <p className="sug-desc">{p.description}</p>}
     <div className="sug-foot">
      <span className="sug-cat"><span className="sug-cat-icon"><CategoryIcon category={p.category}/></span>{CATEGORY_LABELS[p.category]}</span>
