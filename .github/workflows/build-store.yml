@@ -46,7 +46,7 @@ jobs:
           $SDKMANAGER "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Install Capacitor (runner only, not saved to the repo)
-        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/android@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/splash-screen@^6.2.0
+        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/android@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/splash-screen@^6.0.0
 
       - name: Write Capacitor config (live site)
         run: |
@@ -132,7 +132,7 @@ jobs:
           node-version: '20'
 
       - name: Install Capacitor (runner only, not saved to the repo)
-        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/ios@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/splash-screen@^6.2.0
+        run: npm install --no-save @capacitor/core@^6.2.0 @capacitor/ios@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/splash-screen@^6.0.0
 
       - name: Write Capacitor config (live site)
         run: |
