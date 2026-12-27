@@ -1112,15 +1112,15 @@ button.pd-pill{font:inherit;cursor:pointer}
    with a travelling dot under an "اكتشف المزيد" label: a quiet, premium
    invitation to scroll instead of a flat glyph button (replaces PR #54/#57
    chevron button the owner rejected). ===== */
-.home-hero .hero-scroll{width:auto;height:auto;border:0;background:none;box-shadow:none;margin:26px auto 0;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;border-radius:16px}
+.home-hero .hero-scroll{width:auto;height:auto;border:0;background:none;box-shadow:none;margin:26px auto 0;padding:6px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;border-radius:16px;-webkit-tap-highlight-color:transparent}
 .home-hero .hero-scroll::after{content:none}
-.home-hero .hero-scroll .hs-label{font-size:12.5px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(24,17,18,.55);transition:color .25s ease}
-.home-hero .hero-scroll .hs-track{position:relative;width:3px;height:58px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.45) 30%,rgba(255,255,255,.65));box-shadow:0 0 12px rgba(255,255,255,.25)}
-.home-hero .hero-scroll .hs-dot{position:absolute;top:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#f3c6a5;box-shadow:0 0 10px 2px rgba(243,198,165,.75);opacity:.95}
+.home-hero .hero-scroll .hs-label{display:block;text-align:center;line-height:1.5;font-size:12.5px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(24,17,18,.55);transition:color .25s ease}
+.home-hero .hero-scroll .hs-track{position:relative;margin-inline:auto;width:3px;height:58px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.45) 30%,rgba(255,255,255,.65));box-shadow:0 0 12px rgba(255,255,255,.25)}
+.home-hero .hero-scroll .hs-dot{position:absolute;top:6px;left:50%;width:7px;height:7px;transform:translateX(-50%);border-radius:50%;background:#f3c6a5;box-shadow:0 0 10px 2px rgba(243,198,165,.75);opacity:.95}
 @media(prefers-reduced-motion: no-preference){
  .home-hero .hero-scroll{animation:none}
  .home-hero .hero-scroll .hs-dot{animation:hsDrop 2.2s cubic-bezier(.45,0,.55,1) infinite}
- @keyframes hsDrop{0%{transform:translateY(0);opacity:0}18%{opacity:1}72%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+ @keyframes hsDrop{0%{transform:translate(-50%,0);opacity:0}18%{transform:translate(-50%,2px);opacity:1}72%{transform:translate(-50%,26px);opacity:1}100%{transform:translate(-50%,40px);opacity:0}}
 }
 .home-hero .hero-scroll:hover .hs-label{color:#f3c6a5}
 
@@ -1313,3 +1313,13 @@ button.pd-pill{font:inherit;cursor:pointer}
  .pd-cover-text{bottom:84px;max-width:calc(100% - 2*var(--pd-inset))}
  .pd-cover-ctas{bottom:14px}
 }
+
+/* ===== PR #77: app-spec polish — "اكتشف المزيد" centred on one axis with no
+   tap rectangle (keyboard focus ring stays), scrollbars hidden in the app,
+   and the floating button clears the gesture-bar safe area. ===== */
+html{-webkit-tap-highlight-color:transparent}
+.home-hero .hero-scroll:focus{outline:none}
+.home-hero .hero-scroll:focus-visible{outline:2px solid #fff;outline-offset:5px;border-radius:18px;background:rgba(20,10,12,.22)}
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none;width:0;height:0}
+.back-to-top{bottom:calc(20px + env(safe-area-inset-bottom,0px))}

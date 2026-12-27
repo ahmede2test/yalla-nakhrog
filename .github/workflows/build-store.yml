@@ -58,7 +58,7 @@ jobs:
             webDir: 'public',
             server: { url: 'https://yalla-nakhrog.vercel.app', cleartext: false },
             android: { allowMixedContent: false },
-          plugins: { SplashScreen: { launchShowDuration: 1600, backgroundColor: '#7c2d31', showSpinner: false, androidSplashResourceName: 'splash', androidScaleType: 'CENTER_CROP', splashFullScreen: true, splashImmersive: true } },
+          plugins: { SplashScreen: { launchShowDuration: 1500, backgroundColor: '#FFFFFF', showSpinner: false, androidSplashResourceName: 'splash', androidScaleType: 'CENTER', fadeInDuration: 250, fadeOutDuration: 250, splashFullScreen: true, splashImmersive: true } },
           };
           export default config;
           EOF
@@ -67,6 +67,13 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Bump Android version (same package id + signing key)
+        run: |
+          VC=$((GITHUB_RUN_NUMBER + 100))
+          VN="1.1.${GITHUB_RUN_NUMBER}"
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VC}/; s/versionName \"[^\"]*\"/versionName \"${VN}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Install site launcher icons (adaptive + legacy)
         run: |
@@ -84,8 +91,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           cd android/app/src/main/res
           mkdir -p drawable
-          convert "$GITHUB_WORKSPACE/play-store/splash-2732.jpg" -resize 480x320^ -gravity center -extent 480x320 drawable/splash.png
-          for spec in "land-ldpi 320 240" "land-mdpi 400 300" "land-hdpi 640 480" "land-xhdpi 960 720" "land-xxhdpi 1280 960" "land-xxxhdpi 1920 1440" "port-ldpi 240 320" "port-mdpi 300 400" "port-hdpi 480 640" "port-xhdpi 720 960" "port-xxhdpi 960 1280" "port-xxxhdpi 1440 1920"; do set -- $spec; mkdir -p drawable-$1; convert "$GITHUB_WORKSPACE/play-store/splash-2732.jpg" -resize $2x$3^ -gravity center -extent $2x$3 drawable-$1/splash.png; done
+          convert "$GITHUB_WORKSPACE/play-store/splash-2732.jpg" -resize 480x320 -background white -gravity center -extent 480x320 drawable/splash.png
+          for spec in "land-ldpi 320 240" "land-mdpi 400 300" "land-hdpi 640 480" "land-xhdpi 960 720" "land-xxhdpi 1280 960" "land-xxxhdpi 1920 1440" "port-ldpi 240 320" "port-mdpi 300 400" "port-hdpi 480 640" "port-xhdpi 720 960" "port-xxhdpi 960 1280" "port-xxxhdpi 1440 1920"; do set -- $spec; mkdir -p drawable-$1; convert "$GITHUB_WORKSPACE/play-store/splash-2732.jpg" -resize $2x$3 -background white -gravity center -extent $2x$3 drawable-$1/splash.png; done
           ls drawable drawable-port-xxhdpi
 
       - name: Prepare release signing from secrets (optional)
@@ -156,7 +163,7 @@ jobs:
             webDir: 'public',
             server: { url: 'https://yalla-nakhrog.vercel.app', cleartext: false },
             ios: { contentInset: 'automatic' },
-          plugins: { SplashScreen: { launchShowDuration: 1600, backgroundColor: '#7c2d31', showSpinner: false, splashFullScreen: true } },
+          plugins: { SplashScreen: { launchShowDuration: 1500, backgroundColor: '#FFFFFF', showSpinner: false, fadeInDuration: 250, fadeOutDuration: 250, splashFullScreen: true } },
           };
           export default config;
           EOF
@@ -176,7 +183,7 @@ jobs:
         run: |
           SET="ios/App/App/Assets.xcassets/Splash.imageset"
           ls "$SET"
-          python3 -m pip install --quiet --target "$GITHUB_WORKSPACE/.splashlibs" pillow arabic_reshaper python-bidi numpy matplotlib
+          python3 -m pip install --quiet --target "$GITHUB_WORKSPACE/.splashlibs" pillow arabic_reshaper python-bidi numpy matplotlib uharfbuzz fonttools
           export PYTHONPATH="$GITHUB_WORKSPACE/.splashlibs"
           for img in "$SET"/*.png; do
             [ -f "$img" ] || continue

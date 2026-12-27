@@ -1,18 +1,37 @@
 #!/usr/bin/env python3
-"""Render the branded Yalla Nakhrog splash at any size (PR #73).
+"""Render the Yalla Nakhrog white splash (approved design #2) at any size.
 
 Usage:
   python3 gen-splash.py OUT.png W H   # single size (used by the iOS store job)
   python3 gen-splash.py --all         # repo assets: splash-2732.jpg + public/pwa/splash/*.png
 
-Composition scales by u=min(w,h) with fit-to-width text, so portrait
-phones never clip the wordmark (the PR #71 center-crop clipped it).
+Design (image-292): pure white background, icon #2 centred at 35% of screen
+width (clamped 96-160dp), soft wine shadow + warm glow, then burgundy
+Alexandria text: يلا نخرج / YALLA NAKHROG / gold divider /
+خروجات حلوة، قريبة منك, and شبين الكوم near the bottom.
+
+Arabic is shaped with HarfBuzz (uharfbuzz) from the standard codepoints —
+Alexandria ships proper GSUB forms but lacks several presentation-form
+codepoints, so the legacy reshaper path leaves tofu boxes. The shaped glyph
+IDs are remapped to PUA codepoints in a temp font so Pillow/FreeType can
+rasterise them at the exact HarfBuzz advances/offsets.
 """
-import os, sys, random
+import io
+import os
+import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_brand_assets import icon_tile  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+WHITE = (255, 255, 255)
+BURGUNDY = (125, 45, 50)        # #7D2D32
+BURGUNDY_SOFT = (147, 64, 74)   # tagline
+GOLD = (201, 162, 75)           # #C9A24B
 
 try:
     import arabic_reshaper
@@ -22,14 +41,18 @@ try:
 except Exception:
     def ar(s): return s
 
-ROOT = Path(__file__).resolve().parent.parent
-CREAM = (253, 246, 236)
 
-def _font_file(bold):
-    names = ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf'] if bold else ['DejaVuSans.ttf', 'DejaVuSans-Bold.ttf']
-    env = os.environ.get('YN_FONT_BOLD' if bold else 'YN_FONT_REG')
+def _font_file(weight):
+    """Alexandria static weights committed in play-store/fonts (instanced from
+    the official variable font). Env overrides win; DejaVu is the last resort."""
+    env = os.environ.get('YN_FONT_' + {'bold': 'BOLD', 'semi': 'SEMI', 'med': 'MED'}[weight])
     if env and Path(env).exists():
         return env
+    names = {'bold': 'Alexandria-Bold.ttf', 'semi': 'Alexandria-SemiBold.ttf',
+             'med': 'Alexandria-Medium.ttf'}
+    p = ROOT / 'play-store/fonts' / names[weight]
+    if p.exists():
+        return str(p)
     bases = [Path('/usr/share/fonts/truetype/dejavu')]
     try:
         import matplotlib
@@ -37,14 +60,16 @@ def _font_file(bold):
     except Exception:
         pass
     for b in bases:
-        for n in names:
-            p = b / n
-            if p.exists():
-                return str(p)
+        for n in (['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf'] if weight == 'bold'
+                  else ['DejaVuSans.ttf', 'DejaVuSans-Bold.ttf']):
+            if (b / n).exists():
+                return str(b / n)
     return None
 
-def font(bold, size):
-    p = _font_file(bold)
+
+def font(weight, size):
+    from PIL import ImageFont
+    p = _font_file(weight)
     if p:
         return ImageFont.truetype(p, max(8, int(size)))
     try:
@@ -52,119 +77,196 @@ def font(bold, size):
     except TypeError:
         return ImageFont.load_default()
 
-def fit(draw, text, bold, size, max_w):
+
+def fit(draw, text, weight, size, max_w):
+    """Shrink `size` until `text` fits `max_w` (fallback path measure)."""
     while size > 10:
-        f = font(bold, size)
+        f = font(weight, size)
         bb = draw.textbbox((0, 0), text, font=f)
         if bb[2] - bb[0] <= max_w:
             return f, bb
         size -= 2
-    f = font(bold, size)
+    f = font(weight, size)
     return f, draw.textbbox((0, 0), text, font=f)
 
+
+# ---------------------------------------------------------------- shaping ---
+_HB_CACHE = {}
+
+
+def _shaped(font_path, text, direction, script, lang):
+    key = (font_path, text, direction, script, lang)
+    if key in _HB_CACHE:
+        return _HB_CACHE[key]
+    import uharfbuzz as hb
+    from fontTools.ttLib import TTFont
+    face = hb.Face(hb.Blob.from_file_path(font_path))
+    hbfont = hb.Font(face)
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.direction = direction
+    buf.script = script
+    buf.language = lang
+    hb.shape(hbfont, buf)
+    gids = [i.codepoint for i in buf.glyph_infos]
+    poss = [(p.x_advance, p.x_offset, p.y_offset) for p in buf.glyph_positions]
+    tt = TTFont(font_path)
+    order = tt.getGlyphOrder()
+    newmap = {0xE000 + i: order[g] for i, g in enumerate(gids)}
+    for t in tt['cmap'].tables:
+        if t.isUnicode():
+            t.cmap = dict(newmap)
+    bio = io.BytesIO()
+    tt.save(bio)
+    result = (bio.getvalue(), poss, hbfont.scale[0])
+    _HB_CACHE[key] = result
+    return result
+
+
+def _hb_available():
+    try:
+        import uharfbuzz  # noqa: F401
+        import fontTools  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def shaped_width(font_path, text, size, direction, script, lang, tracking=0):
+    _, poss, upem = _shaped(font_path, text, direction, script, lang)
+    return sum(p[0] for p in poss) * size / upem + tracking * max(0, len(poss) - 1)
+
+
+def draw_shaped(draw, cx, baseline, font_path, text, size, fill,
+                direction='rtl', script='Arab', lang='ar', tracking=0):
+    from PIL import ImageFont
+    data, poss, upem = _shaped(font_path, text, direction, script, lang)
+    f = ImageFont.truetype(io.BytesIO(data), int(size))
+    scale = size / upem
+    advs = [p[0] * scale for p in poss]
+    # HarfBuzz returns glyphs in visual order with positive advances for both
+    # directions, so placement is always left-to-right in infos order.
+    total = sum(advs) + tracking * max(0, len(advs) - 1)
+    x = cx - total / 2
+    for i, (adv, xo, yo) in enumerate(poss):
+        draw.text((x + xo * scale, baseline - yo * scale), chr(0xE000 + i),
+                  font=f, fill=fill, anchor='ls')
+        x += advs[i] + tracking
+    return total
+
+
+def draw_centered(draw, cx, baseline, weight, text, size, fill,
+                  direction='rtl', script='Arab', lang='ar', tracking=0, max_w=None):
+    """Draw centred text on `baseline`; HarfBuzz when available, else reshaper."""
+    path = _font_file(weight)
+    if path and _hb_available():
+        size = int(size)
+        if max_w:
+            while size > 10 and shaped_width(path, text, size, direction, script, lang, tracking) > max_w:
+                size -= 3
+        return draw_shaped(draw, cx, baseline, path, text, size, fill,
+                           direction, script, lang, tracking)
+    f, bb = fit(draw, ar(text) if direction == 'rtl' else text, weight, size, max_w or 10 ** 9)
+    draw.text((cx, baseline), ar(text) if direction == 'rtl' else text,
+              font=f, fill=fill, anchor='ms')
+    return bb[2] - bb[0]
+
+
+# ------------------------------------------------------------------ render ---
 def render(w, h):
-    u = min(w, h); k = u / 2732.0
-    a = w / h
-    t = min(1.0, max(0.0, (a - 0.46) / 0.54))  # 0=portrait phone, 1=square/landscape
+    u = min(w, h)
+    cx = w / 2
+    portrait = h >= w
+    base = Image.new('RGBA', (w, h), WHITE + (255,))
 
-    # background: diagonal wine gradient + radial glow
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    tt = ((xx / w) + (yy / h)) / 2.0
-    c1 = np.array([158, 54, 52], np.float32); c2 = np.array([112, 33, 37], np.float32); c3 = np.array([54, 18, 22], np.float32)
-    arr = np.zeros((h, w, 3), np.float32)
-    m1 = tt < 0.5
-    arr[m1] = c1 + (c2 - c1) * (tt[m1] / 0.5)[..., None]
-    arr[~m1] = c2 + (c3 - c2) * ((tt[~m1] - 0.5) / 0.5)[..., None]
-    d = np.sqrt((xx - 0.5 * w) ** 2 + (yy - 0.34 * h) ** 2) / (0.62 * max(w, h))
-    glowv = np.clip(1 - d, 0, 1) ** 2 * 30
-    arr += glowv[..., None] * np.array([1.0, 0.88, 0.66], np.float32)
-    base = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+    # icon width: 35% of screen width, clamped to 96-160dp (411dp reference)
+    density = u / 411.0
+    icon_w = max(96 * density, min(0.35 * w, 160 * density))
+    icon_w = min(icon_w, 0.9 * u)
+    icon_cy = h * (0.30 if portrait else 0.34)
+    icon_top = icon_cy - icon_w / 2
+    icon_bottom = icon_cy + icon_w / 2
 
-    # bokeh + corner rings
-    ov = Image.new('RGBA', (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(ov)
-    random.seed(71)
-    for _ in range(52):
-        r = random.randint(18, 175) * k + 4
-        x = random.random() * w; y = random.random() * h
-        dr.ellipse([x - r, y - r, x + r, y + r], fill=CREAM + (random.randint(5, 17),))
-    for (fx, fy, fr, al) in [(1.02, -0.10, 560, 30), (-0.06, 1.08, 640, 24)]:
-        cx0, cy0, r0 = fx * w, fy * h, fr * k + 10
-        dr.ellipse([cx0 - r0, cy0 - r0, cx0 + r0, cy0 + r0], outline=CREAM + (al,), width=max(2, int(9 * k + 1)))
-    base.alpha_composite(ov)
+    # warm glow behind the icon (light through the open door)
+    gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dist = np.sqrt((gx - cx) ** 2 + (gy - icon_cy) ** 2) / (icon_w * 1.05)
+    ga = (np.clip(1 - dist, 0, 1) ** 2 * 30)
+    glow = np.zeros((h, w, 4), np.float32)
+    glow[..., 0], glow[..., 1], glow[..., 2] = 255, 196, 128
+    glow[..., 3] = ga
+    base.alpha_composite(Image.fromarray(glow.astype(np.uint8)))
 
-    # icon + shadow + glow + rings
-    cx, cy = w // 2, int(h * (0.28 + 0.06 * t))
-    isz = int(0.32 * u)
-    # portrait phones: icon fills half the width so it reads bold and rich
-    if a < 0.8:
-        isz = int(0.52 * w)
-    icon = Image.open(ROOT / 'public/pwa/icon-512.png').convert('RGBA').resize((isz, isz), Image.LANCZOS)
-    _a = icon.split()[3]
-    _rgb = ImageEnhance.Brightness(icon.convert('RGB')).enhance(1.13)
-    _rgb = ImageEnhance.Color(_rgb).enhance(1.14)
-    icon = _rgb.convert('RGBA'); icon.putalpha(_a)
-    shadow = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    sh = Image.new('RGBA', icon.size, (0, 0, 0, 0)); sh.paste((16, 3, 5, 165), (0, 0, *icon.size), icon.split()[3])
-    shadow.alpha_composite(sh, (cx - isz // 2, cy - isz // 2 + int(58 * k) + 8))
-    base.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(max(4, int(58 * k + 2)))))
-    gl = Image.new('RGBA', (w, h), (0, 0, 0, 0)); gd = ImageDraw.Draw(gl)
-    gr = isz * 0.72
-    gd.ellipse([cx - gr, cy - gr, cx + gr, cy + gr], fill=(255, 226, 180, 64))
-    base.alpha_composite(gl.filter(ImageFilter.GaussianBlur(max(6, int(90 * k + 3)))))
-    base.alpha_composite(icon, (cx - isz // 2, cy - isz // 2))
-    rings = Image.new('RGBA', (w, h), (0, 0, 0, 0)); rd = ImageDraw.Draw(rings)
-    GOLD = (232, 192, 122)
-    for extra, wd, al, col in [(36, 10, 165, CREAM), (94, 7, 105, CREAM), (152, 4, 62, CREAM), (196, 5, 205, GOLD)]:
-        r = isz // 2 + int(extra * k) + 4
-        rd.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col + (al,), width=max(1, int(wd * k + 1)))
-    base.alpha_composite(rings)
+    # soft wine shadow under the icon
+    sh = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    sw, sh_h = icon_w * 0.72, icon_w * 0.11
+    sy = icon_bottom + icon_w * 0.015
+    sd.ellipse([cx - sw / 2, sy - sh_h / 2, cx + sw / 2, sy + sh_h / 2], fill=BURGUNDY + (52,))
+    base.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(3, icon_w * 0.045))))
 
-    def centered(y, text, bold, size, fill, shadow=False):
-        lay = Image.new('RGBA', (w, h), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-        f, bb = fit(ld, text, bold, size, int(w * 0.9))
-        x = (w - (bb[2] - bb[0])) // 2 - bb[0]
-        yy0 = int(y - bb[1])
-        if shadow:
-            ld.text((x, yy0 + max(2, int(12 * k))), text, font=f, fill=(30, 5, 8, 70))
-            lay = lay.filter(ImageFilter.GaussianBlur(max(2, int(9 * k + 1))))
-            ld = ImageDraw.Draw(lay)
-        ld.text((x, yy0), text, font=f, fill=fill)
-        base.alpha_composite(lay)
+    # the approved icon tile
+    tile = icon_tile(max(2, int(round(icon_w))))
+    base.alpha_composite(tile, (int(cx - icon_w / 2), int(round(icon_top))))
 
-    centered(h * (0.47 + 0.115 * t), ar('يلا نخرج'), True, 0.138 * u, CREAM + (255,), shadow=True)
-    centered(h * (0.545 + 0.17 * t), ar('دليلك للخروجات الحلوة في شبين الكوم'), False, 0.0465 * u, CREAM + (236,))
-    # divider
-    dy = int(h * (0.605 + 0.187 * t))
-    div = Image.new('RGBA', (w, h), (0, 0, 0, 0)); dd = ImageDraw.Draw(div)
-    half = int(0.075 * u); dh = max(1, int(5 * k)); dia = max(3, int(17 * k))
-    dd.line([cx - half, dy, cx - dia * 2, dy], fill=(232, 192, 122, 150), width=dh)
-    dd.line([cx + dia * 2, dy, cx + half, dy], fill=(232, 192, 122, 150), width=dh)
-    dd.polygon([(cx, dy - dia), (cx + dia, dy), (cx, dy + dia), (cx - dia, dy)], fill=(232, 192, 122, 230))
-    base.alpha_composite(div)
-    centered(h * (0.645 + 0.183 * t), 'Y A L L A   N A K H R O G', True, 0.027 * u, CREAM + (168,))
-    # dots
-    dots = Image.new('RGBA', (w, h), (0, 0, 0, 0)); td2 = ImageDraw.Draw(dots)
-    ty = int(h * (0.71 + 0.182 * t)); rr = max(2, int(17 * k)); gap = max(6, int(68 * k))
-    for i, (al, col) in enumerate([(115, CREAM), (240, (232, 192, 122)), (115, CREAM)]):
-        x = cx + (i - 1) * gap
-        td2.ellipse([x - rr, ty - rr, x + rr, ty + rr], fill=col + (al,))
-    base.alpha_composite(dots)
+    d = ImageDraw.Draw(base)
+    title_size = icon_w * 0.37
+    title_base = icon_bottom + icon_w * 0.20 + title_size * 0.80
+    draw_centered(d, cx, title_base, 'bold', 'يلا نخرج', title_size,
+                  BURGUNDY + (255,), max_w=int(w * 0.88))
+
+    latin_size = title_size * 0.27
+    latin_base = title_base + title_size * 0.42 + latin_size * 0.80
+    tracking = max(2, int(latin_size * 0.42))
+    draw_centered(d, cx, latin_base, 'med', 'YALLA NAKHROG', latin_size,
+                  BURGUNDY + (255,), direction='ltr', script='Latn', lang='en',
+                  tracking=tracking, max_w=int(w * 0.9))
+
+    # gold divider: hairline, centre diamond, hairline
+    div_y = latin_base + latin_size * 1.25
+    half = icon_w * 0.30
+    dr_ = max(3.0, u * 0.0075)
+    lw = max(2, int(u * 0.0018))
+    d.line([(cx - half, div_y), (cx - dr_ * 1.9, div_y)], fill=GOLD + (255,), width=lw)
+    d.line([(cx + dr_ * 1.9, div_y), (cx + half, div_y)], fill=GOLD + (255,), width=lw)
+    d.polygon([(cx, div_y - dr_), (cx + dr_, div_y), (cx, div_y + dr_), (cx - dr_, div_y)],
+              fill=GOLD + (255,))
+
+    tag_size = title_size * 0.315
+    tag_base = div_y + tag_size * 1.7
+    draw_centered(d, cx, tag_base, 'med', 'خروجات حلوة، قريبة منك', tag_size,
+                  BURGUNDY_SOFT + (255,), max_w=int(w * 0.9))
+
+    city_size = title_size * 0.28
+    city_base = h * 0.94
+    draw_centered(d, cx, city_base, 'semi', 'شبين الكوم', city_size,
+                  BURGUNDY + (255,), max_w=int(w * 0.8))
     return base.convert('RGB')
+
+
+def _save(img, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix.lower() in ('.jpg', '.jpeg'):
+        img.save(path, quality=90)
+    else:
+        img.save(path)
+    print('splash', path.relative_to(ROOT), img.size, path.stat().st_size)
+
+
+PWA_SIZES = [(1290, 2796), (1179, 2556), (1170, 2532), (1125, 2436), (1242, 2208), (750, 1334)]
+
 
 def main():
     if len(sys.argv) >= 2 and sys.argv[1] == '--all':
-        render(2732, 2732).save(ROOT / 'play-store/splash-2732.jpg', quality=90)
-        print('saved play-store/splash-2732.jpg')
-        for name, tw, th in [('splash-750x1334.png',750,1334),('splash-1125x2436.png',1125,2436),('splash-1170x2532.png',1170,2532),
-                             ('splash-1179x2556.png',1179,2556),('splash-1242x2208.png',1242,2208),('splash-1290x2796.png',1290,2796)]:
-            render(tw, th).save(ROOT / 'public/pwa/splash' / name)
-            print('saved', name)
-    elif len(sys.argv) == 4:
-        out, w, h = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-        render(w, h).save(out)
-        print('saved', out, w, h)
-    else:
-        print(__doc__); sys.exit(2)
+        _save(render(1242, 2732), ROOT / 'play-store/splash-2732.jpg')
+        for w, h in PWA_SIZES:
+            _save(render(w, h), ROOT / f'public/pwa/splash/splash-{w}x{h}.png')
+        return
+    if len(sys.argv) != 4:
+        print(__doc__)
+        raise SystemExit(2)
+    out, w, h = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+    _save(render(w, h), out)
+
 
 if __name__ == '__main__':
     main()

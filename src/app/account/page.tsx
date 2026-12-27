@@ -1,4 +1,6 @@
 import SiteHeader from '@/components/SiteHeader';
+import type {Metadata} from 'next';
+export const metadata:Metadata={title:'حسابي | يلا نخرج',description:'سجّل دخولك في يلا نخرج عشان تحفظ أماكنك المفضلة وتتابع أماكنك وأماكن الخروجات في شبين الكوم.',robots:{index:false,follow:false},alternates:{canonical:'/account'},openGraph:{type:'website',locale:'ar_EG',url:'/account',siteName:'يلا نخرج',title:'حسابي | يلا نخرج',description:'سجّل دخولك في يلا نخرج عشان تحفظ أماكنك المفضلة وتتابع أماكنك.'}};
 import ServiceNotReady from '@/components/ServiceNotReady';
 import {productionRuntime} from '@/lib/server/environment-gate';
 import DemoAccount from '@/components/DemoAccount';

@@ -42,4 +42,15 @@ assert.ok(css.includes('.pd-cover-fallback{justify-content:flex-start}'), 'PR73:
 const promo = fs.statSync(path.join(root, 'public/demo/restaurant-promo.webm'));
 assert.ok(promo.size > 100000, 'restaurant demo video exists on the site domain');
 
+// PR #77: white splash (image-292) — 1.5s native, white bg, Alexandria type.
+assert.ok(workflow.includes('launchShowDuration: 1500'), 'native splash shows exactly 1.5s on store builds');
+assert.ok(workflow.includes("backgroundColor: '#FFFFFF'"), 'native splash background is pure white');
+assert.ok(workflow.includes("androidScaleType: 'CENTER'"), 'Android splash is letterboxed on white, never cropped');
+assert.ok(!workflow.includes('-resize 480x320^'), 'Android splash conversion pads instead of cropping');
+assert.ok(workflow.includes('-background white'), 'Android splash drawables are padded with white');
+assert.ok(workflow.includes('versionCode'), 'store build bumps the Android versionCode');
+assert.ok(gen.includes('Alexandria-Bold.ttf'), 'splash type is Alexandria (embedded statics in play-store/fonts)');
+assert.ok(gen.includes('uharfbuzz'), 'Arabic splash text is shaped with HarfBuzz');
+assert.ok(gen.includes("icon_tile"), 'splash uses the approved icon #2 tile');
+
 console.log('splash-store guard PASS');
