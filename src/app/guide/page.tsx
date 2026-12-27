@@ -55,7 +55,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
   </div>
  </section>
 
- <section className="yg-chapter" aria-labelledby="yg-install-title">
+ <section id="install-app" className="yg-chapter" aria-labelledby="yg-install-title">
   <div className="yg-chapter-head"><h2 id="yg-install-title">ثبّت التطبيق على موبايلك</h2><span className="yg-rule"/></div>
   <p className="yg-chapter-sub">يلا نخرج بيشتغل كتطبيق من غير تحميل من متجر: ثبّته مرة واحدة من المتصفح وهيفتح كامل الشاشة من أيقونة على شاشتك — وبيتحدّث لوحده مع كل جديد.</p>
   <div className="gp-grid">
