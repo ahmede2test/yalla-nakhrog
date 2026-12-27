@@ -51,4 +51,19 @@ for (const [file, dims] of [
 ]) assert.deepEqual(pngSize(file), dims, file + ' dimensions');
 assert.ok(read('play-store/social/README.md').includes('yallanakhrog'), 'social kit README present');
 
+// Header logo/nav stability + back-to-top clearance (owner phone screenshots):
+// the header must mount in its correct scroll state (no logo flash on
+// navigation), crossfade logos instead of display-swapping, and the
+// floating button must clear the mobile tab bar.
+{
+  const header = read('src/components/SiteHeader.tsx');
+  assert.ok(header.includes("window.scrollY<24"), 'header initialises atTop from real scroll position');
+  assert.ok(header.includes('header-logo-stack'), 'header logos are stacked for crossfade');
+  assert.ok(header.includes('sessionRoleCache'), 'header session is cached across remounts');
+  const css = read('src/app/globals.css');
+  assert.ok(css.includes('.header-logo-stack img'), 'logo stack styles present');
+  assert.ok(!css.includes('.header-logo-white{display'), 'no display-swap logo rules remain');
+  assert.ok(css.includes('@media(max-width:700px){.back-to-top{bottom:calc(88px'), 'back-to-top clears the mobile tab bar');
+}
+
 console.log('app polish guard checks passed');
