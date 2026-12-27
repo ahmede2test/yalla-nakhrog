@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {Coffee,Footprints,Layers,LocateFixed,Maximize2,Minimize2,Sparkles,Utensils,X} from 'lucide-react';
+import {Coffee,Footprints,Layers,LocateFixed,Maximize2,Minimize2,Minus,Plus,Sparkles,Utensils,X} from 'lucide-react';
 import type {Map as LeafletMap,MarkerClusterGroup,TileLayer,LayerGroup} from 'leaflet';
 
 export type MapPlace={id:string;name:string;address:string;category?:string;phone?:string|null;hours?:string|null;latitude?:number|null;longitude?:number|null;imageCount?:number};
@@ -190,7 +190,6 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    const center:import('leaflet').LatLngExpression=firstLocated?[firstLocated.latitude!,firstLocated.longitude!]:SHEBIN_EL_KOM_CENTER;
    const map=L.map(container.current,{zoomControl:false,attributionControl:false,scrollWheelZoom:false,minZoom:12,maxZoom:17,maxBounds:[[30.15,30.55],[30.95,31.55]],maxBoundsViscosity:0.7}).setView(center,firstLocated?15:12);
    mapRef.current=map;
-   L.control.zoom({position:'topright'}).addTo(map);
    L.control.attribution({prefix:false,position:'bottomright'}).addTo(map);
    const retinaTiles=typeof window!=='undefined'&&window.devicePixelRatio>1;
    const shared={maxZoom:20,className:'yn-map-tiles',attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'};
@@ -291,6 +290,8 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    <button type="button" className="yn-route-close" aria-label="إغلاق الطريق" onClick={clearRoute}><X size={16}/></button>
   </div>}
   <div className="yn-map-tools">
+   <button type="button" className="yn-map-tool-button" aria-label="تكبير الخريطة" title="تكبير" onClick={()=>mapRef.current?.zoomIn()}><Plus size={19}/></button>
+   <button type="button" className="yn-map-tool-button" aria-label="تصغير الخريطة" title="تصغير" onClick={()=>mapRef.current?.zoomOut()}><Minus size={19}/></button>
    <button type="button" className="yn-map-tool-button" aria-label="تحديد موقعي" title="تحديد موقعي" onClick={locateUser}><LocateFixed size={19}/></button>
    <button type="button" className="yn-map-tool-button" aria-label={isFullscreen?'الخروج من ملء الشاشة':'ملء الشاشة'} title={isFullscreen?'الخروج من ملء الشاشة':'ملء الشاشة'} onClick={()=>void toggleFullscreen()}>{isFullscreen?<Minimize2 size={19}/>:<Maximize2 size={19}/>}</button>
   </div>
