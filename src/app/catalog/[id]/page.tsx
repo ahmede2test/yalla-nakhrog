@@ -88,9 +88,9 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap">
   <div className="pd-cover-bleed"><div className="pd-cover-wrap">
    <div className="pd-cover">
-    {imageCount>0?<img className="pd-cover-photo" src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} width={1600} height={700}/>:<span className={`reviewed-placeholder-${place.category} pd-cover-fallback`} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={place.category} size={72}/></span>}
+    {imageCount>0?<img className="pd-cover-photo" src={`/api/places/${place.id}/image?n=0&v=2`} alt={`صورة ${place.name}`} width={1600} height={700}/>:<span className={`reviewed-placeholder-${place.category} pd-cover-fallback`} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={place.category} size={72}/></span>}
    </div>
-   <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0`} alt="" loading="lazy"/>:<CategoryIcon category={place.category} size={38}/>}</span>
+   <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0&v=2`} alt="" loading="lazy"/>:<CategoryIcon category={place.category} size={38}/>}</span>
    <div className="pd-cover-text">
     <h1>{place.name}</h1>
     <p><CategoryIcon category={place.category} size={17}/>{CATEGORY_LABELS[place.category]} · شبين الكوم</p>

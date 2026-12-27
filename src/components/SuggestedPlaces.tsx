@@ -113,7 +113,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
 
  const renderCard = (p:SuggestedPlace) => {
   const hasPhoto = p.imageCount > 0;
-  const photo = `/api/places/${p.id}/image?n=0`;
+  const photo = `/api/places/${p.id}/image?n=0&v=2`;
   const openStatus = computeOpenStatus(p.openingHours ?? undefined);
   return <article key={p.id} className="sug-card">
    <div className="sug-media">

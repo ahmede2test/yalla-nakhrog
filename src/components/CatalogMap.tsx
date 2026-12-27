@@ -240,10 +240,10 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    const active=p.id===highlightedId;
    const meta=CATEGORY_META[p.category??'']??DEFAULT_META;
    const icon=hasPhoto
-    ?L.divIcon({className:'yn-photo-marker-wrap',html:`<span class="yn-photo-marker${active?' is-active':''}"><span class="yn-photo-fallback" style="--yn-cat:${meta.color}">${meta.svg}</span><img src="/api/places/${p.id}/image?n=0" alt="" loading="lazy" onerror="this.remove()"/><span class="yn-photo-marker-tail"></span></span>`,iconSize:[52,62],iconAnchor:[26,58]})
+    ?L.divIcon({className:'yn-photo-marker-wrap',html:`<span class="yn-photo-marker${active?' is-active':''}"><span class="yn-photo-fallback" style="--yn-cat:${meta.color}">${meta.svg}</span><img src="/api/places/${p.id}/image?n=0&v=2" alt="" loading="lazy" onerror="this.remove()"/><span class="yn-photo-marker-tail"></span></span>`,iconSize:[52,62],iconAnchor:[26,58]})
     :L.divIcon({className:'yn-cat-marker-wrap',html:`<span class="yn-cat-marker${active?' is-active':''}" style="--yn-cat:${meta.color}">${meta.svg}</span>`,iconSize:[40,46],iconAnchor:[20,42]});
    const popup=document.createElement('div');popup.className='yn-popup';
-   if(hasPhoto){const im=document.createElement('img');im.src=`/api/places/${p.id}/image?n=0`;im.alt='';im.className='yn-popup-img';im.loading='lazy';popup.append(im)}
+   if(hasPhoto){const im=document.createElement('img');im.src=`/api/places/${p.id}/image?n=0&v=2`;im.alt='';im.className='yn-popup-img';im.loading='lazy';popup.append(im)}
    const title=document.createElement('strong');title.textContent=p.name;popup.append(title);
    const catLabel=p.category?CATEGORY_LABELS[p.category]:'';
    if(catLabel){popup.append(document.createElement('br'));const c=document.createElement('span');c.className='yn-popup-cat';c.textContent=catLabel;popup.append(c)}
