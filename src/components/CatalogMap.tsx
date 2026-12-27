@@ -35,8 +35,9 @@ function haversine(a:LatLng,b:LatLng){
  return 2*R*Math.asin(Math.sqrt(h));
 }
 
-// Real catalog map: Leaflet over MapTiler's clean light "bright" style (the
-// Google-Maps-like white/gray look) when a public browser key is configured,
+// Real catalog map: Leaflet over MapTiler's warm "streets" style (beige
+// paper with yellow arterial roads, the Mapbox look of the reference site)
+// when a public browser key is configured,
 // otherwise OpenStreetMap tiles with attribution. A satellite (hybrid) base
 // layer toggles from the Layers pill. Places with a published photo get a
 // circular photo marker (the place's own first photo); photo-less places get
@@ -194,7 +195,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    const retinaTiles=typeof window!=='undefined'&&window.devicePixelRatio>1;
    const shared={maxZoom:20,className:'yn-map-tiles',attribution:'&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'};
    const tiles=key
-    ?L.tileLayer(`https://api.maptiler.com/maps/bright-v2/{z}/{x}/{y}${retinaTiles?'@2x':''}.png?key=${encodeURIComponent(key)}`,shared)
+    ?L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}${retinaTiles?'@2x':''}.png?key=${encodeURIComponent(key)}`,shared)
     :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'yn-map-tiles',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
    tilesRef.current.bright=tiles;
    tiles.on('tileload',()=>{if(!disposed)setLoading(false)});tiles.on('load',()=>{if(!disposed)setLoading(false)});
@@ -239,7 +240,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    const active=p.id===highlightedId;
    const meta=CATEGORY_META[p.category??'']??DEFAULT_META;
    const icon=hasPhoto
-    ?L.divIcon({className:'yn-photo-marker-wrap',html:`<span class="yn-photo-marker${active?' is-active':''}"><span class="yn-photo-fallback" style="--yn-cat:${meta.color}">${meta.svg}</span><img src="/api/places/${p.id}/image?n=0" alt="" loading="lazy" onerror="this.remove()"/><span class="yn-photo-marker-tail"></span></span>`,iconSize:[46,54],iconAnchor:[23,50]})
+    ?L.divIcon({className:'yn-photo-marker-wrap',html:`<span class="yn-photo-marker${active?' is-active':''}"><span class="yn-photo-fallback" style="--yn-cat:${meta.color}">${meta.svg}</span><img src="/api/places/${p.id}/image?n=0" alt="" loading="lazy" onerror="this.remove()"/><span class="yn-photo-marker-tail"></span></span>`,iconSize:[52,62],iconAnchor:[26,58]})
     :L.divIcon({className:'yn-cat-marker-wrap',html:`<span class="yn-cat-marker${active?' is-active':''}" style="--yn-cat:${meta.color}">${meta.svg}</span>`,iconSize:[40,46],iconAnchor:[20,42]});
    const popup=document.createElement('div');popup.className='yn-popup';
    if(hasPhoto){const im=document.createElement('img');im.src=`/api/places/${p.id}/image?n=0`;im.alt='';im.className='yn-popup-img';im.loading='lazy';popup.append(im)}
@@ -264,7 +265,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
   if(!fittedRef.current&&bounds.length>1){
    const lats=bounds.map(b=>(b as [number,number])[0]),lngs=bounds.map(b=>(b as [number,number])[1]);
    const span=(Math.max(...lats)-Math.min(...lats))+(Math.max(...lngs)-Math.min(...lngs));
-   if(Number.isFinite(span)&&span<5){map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{paddingTopLeft:[36,64],paddingBottomRight:[36,36]});fittedRef.current=true}
+   if(Number.isFinite(span)&&span<5){map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{paddingTopLeft:[36,48],paddingBottomRight:[36,36]});fittedRef.current=true}
   }else if(!fittedRef.current&&bounds.length===1){
    map.setView(bounds[0],15);fittedRef.current=true;
   }
@@ -272,13 +273,14 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
  },[ready,places,highlightedId,catFilter]);
 
  return <div ref={wrapperRef} className="yn-map-frame" style={{position:'relative'}}>
-  <div ref={container} className="explore-map" style={{height:420,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
   {located.length>1&&<div className="yn-map-chips" role="group" aria-label="تصفية علامات الخريطة حسب النوع">
    <button type="button" className={catFilter==='all'?'is-active':''} aria-pressed={catFilter==='all'} onClick={()=>setCatFilter('all')}>الكل</button>
    <button type="button" className={catFilter==='restaurant'?'is-active':''} aria-pressed={catFilter==='restaurant'} onClick={()=>setCatFilter('restaurant')}><Utensils size={15}/>مطاعم</button>
    <button type="button" className={catFilter==='cafe'?'is-active':''} aria-pressed={catFilter==='cafe'} onClick={()=>setCatFilter('cafe')}><Coffee size={15}/>كافيهات</button>
    <button type="button" className={catFilter==='entertainment'?'is-active':''} aria-pressed={catFilter==='entertainment'} onClick={()=>setCatFilter('entertainment')}><Sparkles size={15}/>ترفيه</button>
   </div>}
+  <div ref={container} className="explore-map" style={{height:420,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
+  
   {route&&<div className="yn-route-card" role="status">
    <span className="yn-route-walk" aria-hidden="true"><Footprints size={19}/></span>
    <span className="yn-route-opts">

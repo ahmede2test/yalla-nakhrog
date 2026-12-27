@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 
 const catalogMap=read('src/components/CatalogMap.tsx');
-assert.match(catalogMap,/bright-v2/,'production map uses clean light MapTiler bright style (Google-like)');
+assert.match(catalogMap,/streets-v2/,'production map uses warm MapTiler streets style (MarkedPlace/Mapbox-like)');
 assert.match(catalogMap,/className:'yn-map-tiles'/,'tile layer carries the vivid map class');
 assert.match(catalogMap,/L\.control\.zoom\(\{position:'topright'\}\)/,'zoom controls sit on the right like the reference');
 assert.match(catalogMap,/firstLocated\?15:12/,'empty catalog opens at wider district zoom 12');
@@ -24,7 +24,7 @@ assert.match(exploreMap,/className:'yn-map-tiles'/,'demo map uses the same vivid
 assert.match(exploreMap,/position:'topright'/,'demo map zoom also sits on the right');
 
 const css=read('src/app/globals.css');
-assert.match(css,/\.yn-map-tiles\{filter:saturate\(1\.07\)/,'light map tiles stay near-neutral (no heavy saturation)');
+assert.match(css,/\.yn-map-tiles\{filter:saturate\(1\.12\)/,'warm map tiles stay gently saturated (no heavy saturation)');
 assert.match(css,/\.leaflet-control-attribution\{[^}]*font-size:9px/,'legal attribution stays tiny and subtle');
 assert.match(css,/\.yn-map-tool-button\{width:44px;height:44px/,'map tool buttons meet the 44px touch target');
 assert.match(css,/\.leaflet-control-zoom a\{width:40px!important;height:40px!important/,'leaflet zoom buttons are enlarged for touch');

@@ -493,7 +493,7 @@ body:has(.account-page-split) .back-to-top{display:none}
 @media(max-width:700px){.back-to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 .admin-account-list{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none}.admin-account-list li{border:1px solid #ebe8e2;border-radius:12px;padding:14px 16px;display:grid;gap:4px}.admin-account-list li strong{font-size:16px;overflow-wrap:anywhere}.admin-account-list li span{color:#566057;font-size:14px;line-height:1.7}
-.yn-map-tiles{filter:saturate(1.07) contrast(1.03) brightness(1.01)}
+.yn-map-tiles{filter:saturate(1.12) contrast(1.04) brightness(1.01)}
 .yn-map-frame{position:relative}
 .yn-map-frame:fullscreen{height:100%;background:#fff}
 .yn-map-frame:fullscreen .explore-map{height:100%!important}
@@ -865,3 +865,15 @@ button.pd-pill{font:inherit;cursor:pointer}
 .pd-cover-fallback>*{position:relative}
 .pd-cover-fallback::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.22),transparent 42%),radial-gradient(circle at 85% 90%,rgba(255,255,255,.14),transparent 45%)}
 .pd-cover-fallback svg{filter:drop-shadow(0 10px 22px rgba(0,0,0,.28))}
+/* ===== MarkedPlace-style map: warm streets, logo markers, chips row (PR #48) =====
+   Base tiles are MapTiler streets (warm beige + yellow arterials, the Mapbox
+   look of the reference). Photo markers grow into logo-style circles. The
+   category chips leave their overlay position for a static row above the
+   map so they can never cover a marker. */
+.yn-photo-marker>img{width:48px;height:48px;top:2px;left:2px}
+.yn-photo-fallback{width:48px;height:48px;top:2px;left:2px}
+.yn-photo-fallback svg{width:24px;height:24px}
+.yn-photo-marker{width:52px;height:62px}
+.yn-photo-marker-tail{bottom:4px}
+.yn-map-chips{position:static;padding:10px 12px 8px;background:transparent}
+.yn-route-card{top:12px}
