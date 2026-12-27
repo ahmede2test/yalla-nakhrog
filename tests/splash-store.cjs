@@ -68,4 +68,6 @@ assert.ok(workflow.includes('YallaNakhrog-iOS-unsigned'), 'unsigned IPA artifact
 
 assert.ok(workflow.includes('Keystore verified'), 'signing step pre-flights the keystore with readable diagnostics');
 
+assert.ok(/Build debug APK and release AAB[\s\S]{0,300}ANDROID_KEYSTORE_PASSWORD/.test(workflow), 'gradle build step receives the signing passwords via env');
+
 console.log('splash-store guard PASS');
