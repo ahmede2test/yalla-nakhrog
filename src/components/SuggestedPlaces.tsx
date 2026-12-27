@@ -49,12 +49,10 @@ type Props = {
 // are more cards than fit (pauses on hover/focus, respects reduced motion).
 export default function SuggestedPlaces({places, layout = 'carousel', onRemove}: Props){
  const trackRef = useRef<HTMLDivElement|null>(null);
- const dirRef = useRef(1);
  const [paused, setPaused] = useState(false);
  const pausedRef = useRef(false);
- const stillUntilRef = useRef(0);
  const resumeTimerRef = useRef<number | undefined>(undefined);
- useEffect(()=>{ pausedRef.current = paused; if(!paused) stillUntilRef.current = performance.now() + 2400; },[paused]);
+ useEffect(()=>{ pausedRef.current = paused; },[paused]);
  function pokePause(){ setPaused(true); window.clearTimeout(resumeTimerRef.current); resumeTimerRef.current = window.setTimeout(()=>setPaused(false), 3000); }
  const [canScroll, setCanScroll] = useState(false);
  const [page, setPage] = useState(0);
@@ -107,27 +105,25 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   el.scrollTo({left: document.documentElement.dir === 'rtl' ? -next : next, behavior:'smooth'});
  }
 
- // Continuous drift: the track glides slowly on its own, ping-ponging
- // between the ends, and settles for a few seconds after any touch.
+ // Auto-advance (PR #67): every 30 seconds the track steps one card
+ // forward on its own — only when there are more cards than fit — wrapping
+ // back to the first card at the end. Pauses on hover/focus/touch and for a
+ // few seconds after any manual navigation; respects reduced motion.
  useEffect(()=>{
   if(layout !== 'carousel' || !canScroll || places.length < 2) return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let raf = 0; let last = performance.now();
-  const tick = (now: number)=>{
-   raf = requestAnimationFrame(tick);
-   const dt = Math.min(60, now - last); last = now;
-   if(pausedRef.current || now < stillUntilRef.current) return;
+  const id = window.setInterval(()=>{
+   if(pausedRef.current || document.hidden) return;
    const el = trackRef.current; if(!el) return;
    const max = Math.max(0, el.scrollWidth - el.clientWidth); if(max <= 0) return;
+   const card = el.querySelector<HTMLElement>('.sug-card');
+   const step = (card?.offsetWidth ?? 300) + 20;
    const rtl = document.documentElement.dir === 'rtl';
    const cur = rtl ? -el.scrollLeft : el.scrollLeft;
-   let next = cur + dirRef.current * dt * 0.055;
-   if(next >= max){ next = max; dirRef.current = -1; }
-   else if(next <= 0){ next = 0; dirRef.current = 1; }
-   el.scrollLeft = rtl ? -next : next;
-  };
-  raf = requestAnimationFrame(tick);
-  return ()=>{ cancelAnimationFrame(raf); window.clearTimeout(resumeTimerRef.current); };
+   const next = cur >= max - 8 ? 0 : Math.min(max, cur + step);
+   el.scrollTo({left: rtl ? -next : next, behavior: 'smooth'});
+  }, 30000);
+  return ()=>{ window.clearInterval(id); window.clearTimeout(resumeTimerRef.current); };
  },[layout, canScroll, places.length]);
 
  if(places.length === 0) return null;
@@ -164,7 +160,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
  if(layout === 'grid') return <div className="sug-grid">{places.map(renderCard)}</div>;
 
  return <div className="sug-carousel" onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>setPaused(false)} onPointerDown={()=>pokePause()} onWheel={()=>pokePause()} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
-  <div className="sug-track" ref={trackRef}>
+  <div className={`sug-track${canScroll ? '' : ' is-centered'}`} ref={trackRef}>
    {places.map(renderCard)}
   </div>
   {canScroll && pageCount > 1 && <div className="sug-dots" role="group" aria-label="اختيار شريحة الأماكن">
