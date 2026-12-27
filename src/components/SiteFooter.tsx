@@ -1,21 +1,22 @@
 import Link from 'next/link';
 import { Download, Smartphone } from 'lucide-react';
 
-// Unified site footer (reference composition, wine identity): a brand band
-// with the logo, a short pitch and app-install badges — the badges lead to
-// the install guide until the app is published on the stores — over the
-// تصفح / يلا نخرج columns and the slogan. Every link is a real route.
+// Unified site footer: the balanced four-column structure the client picked
+// (brand with its description, تصفح, يلا نخرج, big slogan) in the wine
+// identity, with the app-install badges under the brand description. Every
+// link is a real route; badges lead to the install guide until the app is
+// published on the stores.
 export default function SiteFooter(){
  return <footer className="site-footer">
-  <div className="footer-band">
-   <Link href="/" className="footer-band-brand"><img src="/brand/icon-white.svg" alt="شعار يلا نخرج" width={44} height={44}/><span><b>يلا نخرج</b><small>YALLA NAKHROG</small></span></Link>
-   <p className="footer-band-pitch">المنصة الأولى لتوثيق الأماكن المعروفة في شبين الكوم<br/>حمّل التطبيق وخليه دليلك في كل خروجاتك ومشاويرك</p>
-   <div className="footer-badges">
-    <Link href="/guide#install-app" className="store-badge"><Smartphone size={26}/><span><small>ثبّت التطبيق</small><strong>على موبايلك</strong></span></Link>
-    <Link href="/guide#install-app" className="store-badge"><Download size={26}/><span><small>نسخة أندرويد</small><strong>حمّل الـAPK</strong></span></Link>
-   </div>
-  </div>
   <div className="site-footer-inner">
+   <div className="site-footer-brand">
+    <Link href="/" className="site-footer-logo"><img src="/brand/icon-white.svg" alt="شعار يلا نخرج" width={40} height={40}/>يلا نخرج</Link>
+    <p>دليلك للخروجات الحلوة في شبين الكوم.<br/>اكتشف مكانك الجاي، واعمل ذكريات أحلى.</p>
+    <div className="footer-badges">
+     <Link href="/guide#install-app" className="store-badge"><Smartphone size={24}/><span><small>ثبّت التطبيق</small><strong>على موبايلك</strong></span></Link>
+     <Link href="/guide#install-app" className="store-badge"><Download size={24}/><span><small>نسخة أندرويد</small><strong>حمّل الـAPK</strong></span></Link>
+    </div>
+   </div>
    <nav aria-label="تصفح">
     <h3>تصفح</h3>
     <Link href="/">الرئيسية</Link>
