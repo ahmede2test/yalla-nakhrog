@@ -1086,3 +1086,24 @@ button.pd-pill{font:inherit;cursor:pointer}
 .signup-banner .arr-chip{background:rgba(255,255,255,.16);color:#fff}
 .signup-banner a:hover .arr-chip{background:#fff;color:#253f33;transform:translateX(-3px)}
 @media(max-width:640px){.arr-chip{width:24px;height:24px}}
+
+/* ===== PR #57: hero jump (scroll-down) button — was absolutely positioned
+   over the trust chips; now sits in flow below them, glassy and layered
+   with a soft pulse ring. Arrow chips upgraded to a solid wine gradient
+   so they read as a crafted detail, not a flat glyph. ===== */
+.home-hero .hero-scroll{position:relative;left:auto;bottom:auto;margin:24px auto 0;width:54px;height:54px;background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 32px rgba(24,17,18,.38),inset 0 1px 0 rgba(255,255,255,.55)}
+.home-hero .hero-scroll svg{width:24px;height:24px}
+.home-hero .hero-scroll::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);pointer-events:none}
+.home-hero .hero-scroll:hover{background:linear-gradient(160deg,rgba(164,61,63,.88),rgba(139,48,52,.88))}
+@media(prefers-reduced-motion: no-preference){
+ .home-hero .hero-scroll{animation:heroFloat 2.6s ease-in-out infinite}
+ .home-hero .hero-scroll::after{animation:heroPulse 2.6s ease-out infinite}
+ @keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+ @keyframes heroPulse{0%{transform:scale(1);opacity:.7}70%{transform:scale(1.45);opacity:0}100%{transform:scale(1.45);opacity:0}}
+}
+.arr-chip{background:linear-gradient(145deg,#a43d3f,#8b3034);color:#fff;box-shadow:0 3px 8px rgba(139,48,52,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.home-reviewed-all,.text-link{transition:box-shadow .2s ease,transform .2s ease,background-color .18s ease}
+.home-reviewed-all:hover,.text-link:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(139,48,52,.18)}
+.home-reviewed-all:hover .arr-chip,.text-link:hover .arr-chip{background:linear-gradient(145deg,#b4504f,#8b3034);transform:translateX(-3px) scale(1.1)}
+.signup-banner .arr-chip{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.signup-banner a:hover .arr-chip{background:#fff;color:#253f33;transform:translateX(-3px) scale(1.1)}

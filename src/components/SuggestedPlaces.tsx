@@ -49,6 +49,7 @@ type Props = {
 // are more cards than fit (pauses on hover/focus, respects reduced motion).
 export default function SuggestedPlaces({places, layout = 'carousel', onRemove}: Props){
  const trackRef = useRef<HTMLDivElement|null>(null);
+ const dirRef = useRef(1);
  const [paused, setPaused] = useState(false);
  const [canScroll, setCanScroll] = useState(false);
  const [page, setPage] = useState(0);
@@ -97,15 +98,29 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   const step = (card?.offsetWidth ?? 300) + 20;
   const max = Math.max(0, el.scrollWidth - el.clientWidth);
   const cur = Math.abs(el.scrollLeft);
-  const raw = cur + sign * step;
-  const next = raw > max - 8 ? 0 : raw < 0 ? max : raw;
+  const next = Math.min(max, Math.max(0, cur + sign * step));
+  el.scrollTo({left: document.documentElement.dir === 'rtl' ? -next : next, behavior:'smooth'});
+ }
+
+ // Auto-drift: ping-pongs between the ends so the track glides back and
+ // forth instead of swooping/jumping back to the start.
+ function autoStep(){
+  const el = trackRef.current;
+  if(!el) return;
+  const card = el.querySelector<HTMLElement>('.sug-card');
+  const step = (card?.offsetWidth ?? 300) + 20;
+  const max = Math.max(0, el.scrollWidth - el.clientWidth);
+  const cur = Math.abs(el.scrollLeft);
+  let next = cur + dirRef.current * step;
+  if(next >= max - 8){ next = max; dirRef.current = -1; }
+  else if(next <= 8){ next = 0; dirRef.current = 1; }
   el.scrollTo({left: document.documentElement.dir === 'rtl' ? -next : next, behavior:'smooth'});
  }
 
  useEffect(()=>{
   if(layout !== 'carousel' || !canScroll || paused || places.length < 2) return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const t = setInterval(()=>stepBy(1), 3600);
+  const t = setInterval(()=>autoStep(), 4200);
   return () => clearInterval(t);
  },[layout, canScroll, paused, places.length]);
 
