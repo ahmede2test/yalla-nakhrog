@@ -239,7 +239,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    const active=p.id===highlightedId;
    const meta=CATEGORY_META[p.category??'']??DEFAULT_META;
    const icon=hasPhoto
-    ?L.divIcon({className:'yn-photo-marker-wrap',html:`<span class="yn-photo-marker${active?' is-active':''}"><img src="/api/places/${p.id}/image?n=0" alt="" loading="lazy"/><span class="yn-photo-marker-tail"></span></span>`,iconSize:[46,54],iconAnchor:[23,50]})
+    ?L.divIcon({className:'yn-photo-marker-wrap',html:`<span class="yn-photo-marker${active?' is-active':''}"><span class="yn-photo-fallback" style="--yn-cat:${meta.color}">${meta.svg}</span><img src="/api/places/${p.id}/image?n=0" alt="" loading="lazy" onerror="this.remove()"/><span class="yn-photo-marker-tail"></span></span>`,iconSize:[46,54],iconAnchor:[23,50]})
     :L.divIcon({className:'yn-cat-marker-wrap',html:`<span class="yn-cat-marker${active?' is-active':''}" style="--yn-cat:${meta.color}">${meta.svg}</span>`,iconSize:[40,46],iconAnchor:[20,42]});
    const popup=document.createElement('div');popup.className='yn-popup';
    if(hasPhoto){const im=document.createElement('img');im.src=`/api/places/${p.id}/image?n=0`;im.alt='';im.className='yn-popup-img';im.loading='lazy';popup.append(im)}
@@ -264,7 +264,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
   if(!fittedRef.current&&bounds.length>1){
    const lats=bounds.map(b=>(b as [number,number])[0]),lngs=bounds.map(b=>(b as [number,number])[1]);
    const span=(Math.max(...lats)-Math.min(...lats))+(Math.max(...lngs)-Math.min(...lngs));
-   if(Number.isFinite(span)&&span<5){map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{padding:[36,36]});fittedRef.current=true}
+   if(Number.isFinite(span)&&span<5){map.fitBounds(bounds as import('leaflet').LatLngBoundsExpression,{paddingTopLeft:[36,64],paddingBottomRight:[36,36]});fittedRef.current=true}
   }else if(!fittedRef.current&&bounds.length===1){
    map.setView(bounds[0],15);fittedRef.current=true;
   }

@@ -850,3 +850,18 @@ button.pd-pill{font:inherit;cursor:pointer}
 /* Centered card text (reference-style), applies to carousel + grid cards. */
 .sug-card .sug-name{text-align:center}
 .sug-desc{text-align:center}
+/* ===== Map photo-marker fallback + detail cover sheen (PR #46) =====
+   A photo marker whose image fails (missing/deleted photo) reveals the
+   category icon underneath instead of a broken-image circle. */
+.yn-photo-marker>img{position:absolute;top:1px;left:1px}
+.yn-photo-fallback{position:absolute;top:1px;left:1px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--yn-cat,#8b3034);border:3px solid #fff;box-shadow:0 3px 10px rgba(41,44,41,.35)}
+.yn-photo-fallback svg{width:22px;height:22px}
+.yn-cat-marker-wrap .yn-cat-marker{background:#fff}
+.yn-cat-marker-wrap .yn-cat-marker.is-active{background:var(--yn-cat,#8b3034)}
+.yn-cat-marker-wrap .yn-cat-marker svg{width:21px;height:21px}
+
+/* Richer sheen over photo-less detail covers. */
+.pd-cover-fallback{position:relative}
+.pd-cover-fallback>*{position:relative}
+.pd-cover-fallback::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.22),transparent 42%),radial-gradient(circle at 85% 90%,rgba(255,255,255,.14),transparent 45%)}
+.pd-cover-fallback svg{filter:drop-shadow(0 10px 22px rgba(0,0,0,.28))}
