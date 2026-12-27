@@ -60,4 +60,10 @@ assert.ok(workflow.includes('pre-rendered branded splash'), 'iOS job logs pre-re
 assert.ok(gen.includes('reshaper fallback'), 'generator degrades gracefully when HarfBuzz shaping fails');
 assert.deepStrictEqual(pngSize('play-store/splash-ios/2732x2732.png'), [2732, 2732], 'pre-rendered iOS splash has exact template dimensions');
 
+// PR #80: signed paths must produce genuinely uploadable store files.
+assert.ok(workflow.includes('-exportArchive'), 'signed iOS path exports a real App Store IPA');
+assert.ok(workflow.includes('ExportOptions.plist'), 'signed iOS path generates export options');
+assert.ok(workflow.includes('YallaNakhrog-iOS-signed'), 'signed IPA artifact is named honestly');
+assert.ok(workflow.includes('YallaNakhrog-iOS-unsigned'), 'unsigned IPA artifact remains for sideload testing');
+
 console.log('splash-store guard PASS');

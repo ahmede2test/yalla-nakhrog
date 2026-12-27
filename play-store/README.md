@@ -83,3 +83,39 @@ Actions في صفحة المستودع على GitHub. شغّله يدويًا م
 - **آيفون:** مجموعة `AppIcon.appiconset` كاملة بكل المقاسات المطلوبة + أيقونة المتجر 1024
 - **شاشة البداية:** على أندرويد 12+ بتظهر أيقونة اللانشر نفسها تلقائيًّا فوق خلفية
   `#f9f8f4`، وكمان صور السبلاش المولّدة من `splash-2732.jpg` لكل الكثافات
+
+## بناءات المتجر الموقّعة (AAB / IPA جاهزة للرفع)
+
+الـWorkflow بيبني نسخة تجريبية دائمًا (APK للتجربة + IPA بدون توقيع لـ AltStore).
+عشان يطلع ملف **قابل للرفع على المتاجر** لازم التوقيع يتحط في GitHub Secrets
+مرة واحدة — وبعدها كل بناء بيطلع موقّع تلقائيًا:
+
+### أندرويد — Google Play (AAB موقّع)
+1. أنشئ ختم الرفع مرة واحدة على جهازك (Java keytool) واحفظ الملف في مكانين آمنين:
+   `keytool -genkeypair -v -keystore yalla-release.keystore -alias yalla -keyalg RSA -keysize 2048 -validity 10000`
+2. حوّل الختم لنص base64 (ماك/لينكس: `base64 -w0 yalla-release.keystore` —
+   ويندوز PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("yalla-release.keystore"))`).
+3. في GitHub: Settings ← Secrets and variables ← Actions ← New repository secret:
+   - `ANDROID_KEYSTORE_BASE64` ← ناتج الـ base64
+   - `ANDROID_KEYSTORE_PASSWORD` ← كلمة سر الختم
+   - `ANDROID_KEY_ALIAS` ← `yalla`
+   - `ANDROID_KEY_PASSWORD` ← كلمة سر المفتاح (غالبًا نفس كلمة الختم)
+4. شغّل Workflow ‏«Build store (Android AAB + iOS IPA)» ← نزّل الأرتيفاكت
+   وارفع الـ `.aab` على Play Console.
+
+### آيفون — App Store (IPA موقّع)
+1. اشترك في Apple Developer Program (‏$99/سنة) من developer.apple.com.
+2. من Certificates أنشئ شهادة **Apple Distribution** وصدّرها `.p12` (مع كلمة سر)،
+   ومن Identifiers أنشئ App ID بنفس الباندل `com.yallanakhrog.app`،
+   ومن Profiles أنشئ بروفايل **App Store Connect** لنفس الـ App ID وحمّله.
+3. حوّل الـ `.p12` والبروفايل لـ base64 (نفس أوامر فوق) وحط في GitHub Secrets:
+   - `IOS_P12_BASE64` ← الشهادة
+   - `IOS_P12_PASSWORD` ← كلمة سر الـ `.p12`
+   - `IOS_PROVISIONING_PROFILE_BASE64` ← البروفايل
+   - `IOS_TEAM_ID` ← Team ID من صفحة العضوية
+4. شغّل نفس الـWorkflow ← الأرتيفاكت `YallaNakhrog-iOS-signed-*` فيه IPA جاهز
+   للرفع بتطبيق Transporter (مجاني) أو Xcode Organizer إلى App Store Connect.
+
+> ⚠️ الختم والشهادات وكلمات السر **للأسفارات GitHub Secrets فقط** — ممنوع
+> إرسالها في الشات أو الإيميل. لو ضاع ختم الأندرويد: Google Play يسمح بطلب
+> إعادة ضبط مفتاح الرفع من Play Console، لكن الوقاية (نسختان آمنتان) أسهل.

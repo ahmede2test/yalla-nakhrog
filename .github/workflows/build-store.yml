@@ -238,24 +238,55 @@ jobs:
           fi
           if [ -z "$PROFILE_NAME" ]; then echo "::error::Could not read provisioning profile name"; exit 1; fi
           echo "Provisioning profile: $PROFILE_NAME (team $IOS_TEAM_ID)"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key><string>app-store-connect</string>
+              <key>teamID</key><string>$IOS_TEAM_ID</string>
+              <key>destination</key><string>export</string>
+              <key>signingStyle</key><string>manual</string>
+              <key>stripSwiftSymbols</key><true/>
+              <key>provisioningProfiles</key>
+              <dict><key>com.yallanakhrog.app</key><string>$PROFILE_NAME</string></dict>
+          </dict>
+          </plist>
+          PLIST
           xcodebuild -workspace App/App.xcworkspace -scheme App -configuration Release \
-            -sdk iphoneos -derivedDataPath ./build-dd \
+            -sdk iphoneos -archivePath "$RUNNER_TEMP/YallaNakhrog.xcarchive" \
             CODE_SIGNING_STYLE=Manual DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" build
-          APP=$(find ./build-dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -n 1)
-          codesign --verify --verbose=2 "$APP" && echo "Signed app verified: $APP"
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" archive
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/YallaNakhrog.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          cp "$RUNNER_TEMP"/export/*.ipa ./YallaNakhrog-signed.ipa
+          touch "$RUNNER_TEMP/signed-mode"
+          echo "Signed App Store IPA exported: YallaNakhrog-signed.ipa (upload via Transporter / App Store Connect)"
 
-      - name: Package unsigned IPA
+      - name: Package IPA (signed export or unsigned sideload zip)
         working-directory: ios
         run: |
-          APP=$(find ./build-dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -n 1)
-          echo "Packaging: $APP"
-          rm -rf Payload YallaNakhrog-unsigned.ipa
-          mkdir -p Payload
-          cp -R "$APP" Payload/
-          zip -qry YallaNakhrog-unsigned.ipa Payload
+          if [ -f "$RUNNER_TEMP/signed-mode" ]; then
+            echo "Signed IPA ready: YallaNakhrog-signed.ipa"
+            ls -la YallaNakhrog-signed.ipa
+          else
+            APP=$(find ./build-dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -n 1)
+            echo "Packaging unsigned: $APP"
+            rm -rf Payload YallaNakhrog-unsigned.ipa
+            mkdir -p Payload
+            cp -R "$APP" Payload/
+            zip -qry YallaNakhrog-unsigned.ipa Payload
+          fi
 
       - uses: actions/upload-artifact@v4
+        if: hashFiles('ios/YallaNakhrog-signed.ipa') != ''
+        with:
+          name: YallaNakhrog-iOS-signed-${{ github.run_number }}
+          path: ios/YallaNakhrog-signed.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('ios/YallaNakhrog-unsigned.ipa') != ''
         with:
           name: YallaNakhrog-iOS-unsigned-${{ github.run_number }}
           path: ios/YallaNakhrog-unsigned.ipa
