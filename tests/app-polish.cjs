@@ -66,4 +66,9 @@ assert.ok(read('play-store/social/README.md').includes('yallanakhrog'), 'social 
   assert.ok(css.includes('@media(max-width:700px){.back-to-top{bottom:calc(88px'), 'back-to-top clears the mobile tab bar');
 }
 
+// Marketing execution plan (owner-requested stepwise go-to-market).
+for (const needle of ['القاعدة الذهبية', 'خطة الـ٣٠ يوم', 'الإيقاع الأسبوعي الثابت'])
+  assert.ok(read('docs/marketing-execution-plan-ar.md').includes(needle), 'marketing plan includes: ' + needle);
+assert.ok(fs.existsSync(path.join(root, 'docs/marketing-tracker-template.csv')), 'marketing tracker template exists');
+
 console.log('app polish guard checks passed');
