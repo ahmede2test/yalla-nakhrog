@@ -1225,3 +1225,6 @@ button.pd-pill{font:inherit;cursor:pointer}
 .store-badge{background:transparent;border:1.5px solid rgba(255,255,255,.8);border-radius:10px;box-shadow:none}
 .store-badge:hover{background:rgba(255,255,255,.08);border-color:#fff}
 .store-badge small{color:#d8e2d9}
+
+/* ===== PR #65: single live store-badges image in the footer brand column ===== */
+.footer-badges-img{display:block;width:min(300px,100%);height:auto;margin-top:16px}
