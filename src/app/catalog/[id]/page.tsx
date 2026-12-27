@@ -115,7 +115,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    <div className="pd-cover-ctas">
     {telHref&&<a className="pd-cover-cta" href={telHref} data-place-event="call"><Phone size={18}/> اتصل الآن</a>}
     {waLink&&<a className="pd-cover-cta is-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> واتساب</a>}
-    <PlaceActionBeacon placeId={place.id}/><ClaimPlace placeId={place.id} placeName={place.name}/><PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount}/>
+    <PlaceActionBeacon placeId={place.id}/><PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount}/>
    </div>
   </div></div>
   <PlaceDetailTabs
@@ -125,6 +125,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    reviewsCount={reviewsData.count}
    reviewsData={reviewsData}
    profileMain={<>
+    <ClaimPlace placeId={place.id} placeName={place.name}/>
     <section className="pd-card" id="pd-profile">
      <CardTitle icon={BookOpenText}>تفاصيل عنا</CardTitle>
      {paragraphs.length?paragraphs.map((text,i)=><p key={i} className="pd-about-text">{text}</p>):<p className="pd-muted">الوصف غير متاح حاليًا لهذا المكان.</p>}
