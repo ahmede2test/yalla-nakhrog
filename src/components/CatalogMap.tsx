@@ -231,7 +231,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
   const L=leafletRef.current;const map=mapRef.current;
   if(!ready||!L||!map)return;
   if(clusterRef.current){map.removeLayer(clusterRef.current);clusterRef.current=null}
-  const group=L.markerClusterGroup({maxClusterRadius:56,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:16,iconCreateFunction:(cluster)=>L.divIcon({className:'yn-cluster-wrap',html:`<span class="yn-cluster">${cluster.getChildCount()}</span>`,iconSize:[42,42]})});
+  const group=L.markerClusterGroup({maxClusterRadius:56,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:16,iconCreateFunction:(cluster)=>L.divIcon({className:'yn-cluster-wrap',html:`<span class="yn-cluster">${cluster.getChildCount()}</span>`,iconSize:[48,48]})});
   clusterRef.current=group;map.addLayer(group);
   const visible=catFilter==='all'?located:located.filter(p=>p.category===catFilter);
   const bounds:import('leaflet').LatLngExpression[]=[];
@@ -275,7 +275,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
  return <div ref={wrapperRef} className="yn-map-frame" style={{position:'relative'}}>
   
   <div ref={container} className="explore-map" style={{height:420,width:'100%'}} role="application" aria-label="خريطة الأماكن المنشورة في شبين الكوم"/>
-  {located.length>1&&<div className="yn-map-chips" role="group" aria-label="تصفية علامات الخريطة حسب النوع">
+  {located.length>0&&<div className="yn-map-chips" role="group" aria-label="تصفية علامات الخريطة حسب النوع">
    <button type="button" className={catFilter==='all'?'is-active':''} aria-pressed={catFilter==='all'} onClick={()=>setCatFilter('all')}>الكل</button>
    <button type="button" className={catFilter==='restaurant'?'is-active':''} aria-pressed={catFilter==='restaurant'} onClick={()=>setCatFilter('restaurant')}><Utensils size={15}/>مطاعم</button>
    <button type="button" className={catFilter==='cafe'?'is-active':''} aria-pressed={catFilter==='cafe'} onClick={()=>setCatFilter('cafe')}><Coffee size={15}/>كافيهات</button>

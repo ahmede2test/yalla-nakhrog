@@ -1,0 +1,27 @@
+{
+  "packageId": "com.yallanakhrog.app",
+  "host": "yalla-nakhrog.vercel.app",
+  "name": "يلا نخرج",
+  "shortName": "يلا نخرج",
+  "startUrl": "/",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#8b3034",
+  "backgroundColor": "#f9f8f4",
+  "iconUrl": "https://yalla-nakhrog.vercel.app/pwa/icon-512.png",
+  "maskableIconUrl": "https://yalla-nakhrog.vercel.app/pwa/maskable-512.png",
+  "webManifestUrl": "https://yalla-nakhrog.vercel.app/manifest.webmanifest",
+  "splashScreenFadeOutDuration": 300,
+  "fallbackType": "customtabs",
+  "features": [],
+  "alphaDependencies": { "enabled": false },
+  "enableNotifications": false,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "yalla-nakhrog"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap"
+}

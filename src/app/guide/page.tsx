@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Smartphone,Download,Share2,Share,Plus,LockKeyhole,Navigation,MoreVertical,ArrowLeft,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
+import {Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,Navigation,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 
 function Faq({q,open=false,children}:{q:string;open?:boolean;children:React.ReactNode}){
@@ -15,7 +15,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
   <h1>كل يوزر ليه <em>شغله.</em></h1>
   <p>يلا نخرج دليل خروجات شبين الكوم والمنوفية. الأماكن بتظهر في الدليل وعلى الخريطة بعد ما صاحب المكان يبعتها ومدير الموقع يوافق عليها — بالصور والإحداثيات اللي صاحب المكان حدّدها بنفسه.</p>
   <div className="yg-hero-actions">
-   <Link className="yg-btn-primary" href="/explore">استكشف الأماكن الآن <ArrowLeft size={18}/></Link>
+   <Link className="yg-btn-primary" href="/explore">استكشف الأماكن الآن </Link>
    <Link className="yg-btn-ghost" href="/add-place">أضف مكانك</Link>
   </div>
   <div className="yg-hero-points">
@@ -38,7 +38,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
      'يشوف العنوان والهاتف والمواعيد والوصف وصور المكان وموقعه على الخريطة',
      'يحفظ أماكن في «المحفوظات» على جهازه الحالي — من غير حساب، وبتختفي لو مسح بيانات المتصفح أو فتح من جهاز تاني',
     ]}/>
-    <Link className="yg-card-link" href="/explore">استكشف الأماكن الآن <ArrowLeft size={17}/></Link>
+    <Link className="yg-card-link" href="/explore">استكشف الأماكن الآن </Link>
    </section>
    <section className="guide-feature yg-card">
     <div className="yg-icon-tile is-ink"><MapPin size={30}/></div>
@@ -50,7 +50,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
      'من نافذة أي مكان اختار «احسب الطريق من موقعي» وهيترسم خط مشي بالدقايق والمسافة — ومسار بديل تقدر تبدّل بينهم',
      'مفيش أي مكان بيظهر قبل ما يمر بالمراجعة ويتوافق عليه',
     ]}/>
-    <Link className="yg-card-link" href="/explore">افتح دليل الأماكن <ArrowLeft size={17}/></Link>
+    <Link className="yg-card-link" href="/explore">افتح دليل الأماكن </Link>
    </section>
   </div>
  </section>
@@ -115,10 +115,10 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
     <p>التصفح والبحث وحفظ الأماكن على جهازك شغالين من غير أي حساب. الحساب لازم بس لو عايز تضيف مكانك أو تبعت رسالة لصاحب مكان.</p>
     <Checks items={[
      'أي إيميل بيسجل بيبقى «صاحب مكان» فورًا — من غير موافقة حد',
-     'تسجيل الدخول بكلمة السر بس — مفيش تحقق بخطوتين مطلوب منك',
+     'الدخول الأساسي بكلمة السر — وكود التحقق بيظهر بس للحسابات المفعّلة فيه التحقق بخطوتين (شرحناه بالصور تحت)',
      'نسيت كلمة السر؟ من «نسيت كلمة السر» في صفحة الحساب هتوصلك رسالة إعادة تعيين',
     ]}/>
-    <Link className="yg-card-link" href="/account">افتح صفحة الحساب <ArrowLeft size={17}/></Link>
+    <Link className="yg-card-link" href="/account">افتح صفحة الحساب </Link>
    </section>
    <section className="guide-feature yg-card">
     <div className="yg-icon-tile is-green"><ShieldCheck size={30}/></div>
@@ -131,6 +131,82 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
     ]}/>
    </section>
   </div>
+ </section>
+
+ <section className="yg-chapter" aria-labelledby="yg-register-title">
+  <div className="yg-chapter-head"><h2 id="yg-register-title">التسجيل والتحقق خطوة بخطوة</h2><span className="yg-rule"/></div>
+  <p className="yg-chapter-sub">كل اللي هيعدّي عليك من أول فتح الحساب لحد ما تدخل — مصوّر خطوة بخطوة من غير تخمين.</p>
+  <div className="gp-grid">
+   <article className="gp-card">
+    <h3><UserPlus size={19}/> إنشاء الحساب</h3>
+    <div className="gp-phone" aria-hidden="true">
+     <div className="gp-notch"/>
+     <div className="gp-screen">
+      <div className="gp-url">yalla-nakhrog.vercel.app/account</div>
+      <div className="gp-hero">حساب يلا نخرج</div>
+      <div className="gp-field"><label>البريد الإلكتروني</label><div className="gp-input" dir="ltr"><span>name@example.com</span><Mail size={11}/></div></div>
+      <div className="gp-field"><label>كلمة السر</label><div className="gp-input"><span className="dots">••••••••</span><LockKeyhole size={11}/></div></div>
+      <div className="gp-field"><label>تأكيد كلمة السر</label><div className="gp-input"><span className="dots">••••••••</span><LockKeyhole size={11}/></div></div>
+      <div className="gp-hint">كلمة السر ١٢ حرفًا على الأقل</div>
+      <div className="gp-submit">إنشاء حساب</div>
+     </div>
+    </div>
+    <ol className="gp-steps">
+     <li>افتح <strong>صفحة الحساب</strong> واختار تبويب <strong>«حساب جديد»</strong>.</li>
+     <li>اكتب <strong>بريدك الإلكتروني</strong> وكلمة سر من <strong>١٢ حرفًا على الأقل</strong>، واكتبها مرة تانية في خانة «تأكيد كلمة السر».</li>
+     <li>لو ظهرت خانة <strong>«أنا مش روبوت»</strong> كمّلها، وبعدين دوس <strong>«إنشاء حساب»</strong>.</li>
+     <li>هتلاقي نفسك <strong>دخلت على طول</strong> من غير رسالة تأكيد بريد — حسابك بيبقى «صاحب مكان» جاهز تضيف منه أماكنك من «مساحة صاحب المكان».</li>
+    </ol>
+   </article>
+   <article className="gp-card">
+    <h3><ShieldCheck size={19}/> كود التحقق بخطوتين</h3>
+    <div className="gp-phone" aria-hidden="true">
+     <div className="gp-notch"/>
+     <div className="gp-screen">
+      <div className="gp-url">yalla-nakhrog.vercel.app/account</div>
+      <div className="gp-hero">التحقق بخطوتين</div>
+      <div className="gp-lines"><i/><i className="short"/><i/></div>
+      <label style={{fontSize:9.5,fontWeight:800,color:'#7a6a61',textAlign:'center'}}>كود المصادقة</label>
+      <div className="gp-code-row">
+       <span className="gp-code-box is-on">1</span><span className="gp-code-box is-on">2</span><span className="gp-code-box is-on">3</span><span className="gp-code-box"/><span className="gp-code-box"/><span className="gp-code-box"/>
+      </div>
+      <div className="gp-submit">تأكيد الدخول</div>
+     </div>
+    </div>
+    <ol className="gp-steps">
+     <li>الشاشة دي بتظهر <strong>بس</strong> للحسابات المفعّل عليها التحقق بخطوتين — أي حساب تاني بيدخل بكلمة السر على طول من غير الكود ده.</li>
+     <li>افتح <strong>تطبيق المصادقة</strong> على موبايلك وخد الكود الحالي من ٦ أرقام — الكود بيتغيّر كل ٣٠ ثانية.</li>
+     <li>اكتب الكود هنا ودوس <strong>«تأكيد الدخول»</strong> على طول من غير تأخير عشان الكود ما يتبدلش منك.</li>
+    </ol>
+   </article>
+  </div>
+  <article className="gp-card" style={{marginTop:22}}>
+   <div className="gp-wide">
+    <div className="gp-phone" aria-hidden="true">
+     <div className="gp-notch"/>
+     <div className="gp-screen">
+      <div className="gp-url">play.google.com/store</div>
+      <div className="gp-store">
+       <div className="gp-store-ico"><LockKeyhole size={26}/></div>
+       <div className="gp-store-name">Microsoft Authenticator</div>
+       <div className="gp-store-sub" dir="ltr">Microsoft Corporation · مجاني</div>
+       <span className="gp-stars"><Star size={12}/><Star size={12}/><Star size={12}/><Star size={12}/><Star size={12}/></span>
+       <span className="gp-store-btn">تثبيت</span>
+       <span className="gp-store-btns"><span className="gp-store-alt">Google Play</span><span className="gp-store-alt">App Store</span></span>
+      </div>
+     </div>
+    </div>
+    <div>
+     <h3><Smartphone size={19}/> تنزيل تطبيق المصادقة وتشغيله</h3>
+     <ol className="gp-steps">
+      <li>من <strong>Google Play</strong> (أندرويد) أو <strong>App Store</strong> (آيفون) ابحث عن <strong>Microsoft Authenticator</strong> وثبّته — ده التطبيق الرسمي المجاني من مايكروسوفت، وتطبيق Google Authenticator بيشتغل بنفس الفكرة.</li>
+      <li>افتح التطبيق ودوس <strong>إضافة حساب (+)</strong>، ووجّه كاميرا موبايلك على <strong>رمز QR</strong> اللي هيظهر لك وقت تفعيل التحقق بخطوتين على حسابك.</li>
+      <li>من ساعتها في كل دخول هتلاقي <strong>كود جديد جاهز</strong> في التطبيق تكتبه عندنا وتكمّل دخولك.</li>
+     </ol>
+    </div>
+   </div>
+  </article>
+  <p className="gp-note">تنبيه مهم: إنشاء حساب يلا نخرج نفسه بيتم بالإيميل وكلمة السر بس ومش محتاج أي تطبيق — تطبيق المصادقة ليه لازمة بس لو حسابك مفعّل فيه التحقق بخطوتين وظهرت لك شاشة الكود. لو الشاشة دي ما ظهرتش، نزّله مش هيفرق معاك في حاجة.</p>
  </section>
 
  <section className="yg-chapter" aria-labelledby="yg-owner-title">
@@ -146,7 +222,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
      'يستورد كذا مكان مرة واحدة من ملف CSV',
      'يرسل كل مكان للمراجعة ويتابع حالته، والرفض بيوصله بسبب مكتوب يقدر يعدّل على أساسه',
     ]}/>
-    <Link className="yg-card-link" href="/add-place">أضف مكانك الآن <ArrowLeft size={17}/></Link>
+    <Link className="yg-card-link" href="/add-place">أضف مكانك الآن </Link>
    </section>
    <section className="guide-feature yg-card">
     <div className="yg-icon-tile is-ochre"><KeyRound size={30}/></div>
@@ -157,7 +233,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
      'وبعدين تسجل دخول تاني بالكلمة الجديدة — والحساب بيفتح تلقائيًا',
      'بعد كده بتشتغل زي صاحب المكان بالظبط: تضيف وتبعت وتتابع طلباتك',
     ]}/>
-    <Link className="yg-card-link" href="/account">دخول الحساب <ArrowLeft size={17}/></Link>
+    <Link className="yg-card-link" href="/account">دخول الحساب </Link>
    </section>
   </div>
   <div className="yg-steps-band">
@@ -167,7 +243,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
     <li className="yg-step"><span className="yg-step-num">٢</span><p><strong>يدوس «إرسال للمراجعة».</strong> النسخة المرسلة بتتجمّد زي ما هي: لو عدّل مسودته بعد الإرسال، الطلب اللي عند المراجع مش بيتغير.</p></li>
     <li className="yg-step"><span className="yg-step-num">٣</span><p><strong>المدير يراجع:</strong> موافقة فالمكان يظهر في الدليل والخريطة بالصور والإحداثيات، أو رفض بسبب واضح يرجع لصاحب المكان.</p></li>
    </ol>
-   <Link className="yg-card-link" href="/explore">افتح دليل الأماكن <ArrowLeft size={17}/></Link>
+   <Link className="yg-card-link" href="/explore">افتح دليل الأماكن </Link>
   </div>
  </section>
 
@@ -177,7 +253,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    <h2>مدير الموقع</h2>
    <p>المدير حساب واحد خاص بالإدارة، مش بيتنشئ بالتسجيل العام. من <Link href="/admin">لوحة المراجعة</Link> بيراجع الطلبات المرسلة (بما فيها الصور وإحداثيات الموقع)، والموافقة بتنشر النسخة المرسلة في الدليل وعلى الخريطة فورًا، والرفض لازم له سبب. كل قرار بيتسجل في سجل التدقيق.</p>
   </div>
-  <Link className="yg-btn-primary" href="/admin">لوحة المراجعة <ArrowLeft size={17}/></Link>
+  <Link className="yg-btn-primary" href="/admin">لوحة المراجعة </Link>
  </section>
 
  <section className="yg-faq" aria-labelledby="yg-faq-title">
@@ -196,7 +272,10 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    هتفضل مسجل دخول — الجلسة محفوظة على جهازك مدة طويلة، فمش هتحتاج تدخل كلمة السر كل مرة تفتح المتصفح. لو الجهاز مشترك سجّل الخروج من صفحة الحساب بعد ما تخلص.
   </Faq>
   <Faq q="هل في تحقق بخطوتين (كود موبايل)؟">
-   لا — مش مطلوب منك أي تحقق بخطوتين. الدخول بكلمة السر بس، فاختار كلمة سر قوية ومش مستخدمة في حسابات تانية.
+   إنشاء الحساب والدخول الأساسي بكلمة السر بس ومش محتاج أي تطبيق. شاشة كود التحقق المكوّن من ٦ أرقام بتظهر بس للحسابات المفعّل عليها التحقق بخطوتين — وساعتها هتحتاج تطبيق مصادقة زي Microsoft Authenticator تنزّله من المتجر وتاخد منه الكود الحالي. الشرح المصوّر كامل في قسم «التسجيل والتحقق خطوة بخطوة» فوق.
+  </Faq>
+  <Faq q="كلمة السر لازم تكون كام حرف؟">
+   ١٢ حرفًا على الأقل، واكتبها مرتين (كلمة السر وتأكيد كلمة السر) من غير غلطة. واختار كلمة مختلفة عن باقي حساباتك ومش مستخدمة في مكان تاني.
   </Faq>
   <Faq q="إزاي أحسب الطريق لمكان؟">
    من الدليل أو الخريطة افتح نافذة المكان ودوس «احسب الطريق من موقعي» — الموقع هيطلب إذن موقعك مرة واحدة، وبعدين هيترسم خط مشي بالدقايق والمسافة مع مسار بديل تقدر تبدّل بينهم. أو دوس «الاتجاهات» في صفحة المكان لفتح خرائط جوجل.
