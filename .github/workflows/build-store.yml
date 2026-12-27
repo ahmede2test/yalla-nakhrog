@@ -183,14 +183,24 @@ jobs:
         run: |
           SET="ios/App/App/Assets.xcassets/Splash.imageset"
           ls "$SET"
-          python3 -m pip install --quiet --target "$GITHUB_WORKSPACE/.splashlibs" pillow arabic_reshaper python-bidi numpy matplotlib uharfbuzz fonttools
+          # Preferred path: pre-rendered approved splash assets committed in
+          # play-store/splash-ios (zero CI python risk). Generator is fallback.
+          python3 --version || true
+          python3 -m pip install --quiet --target "$GITHUB_WORKSPACE/.splashlibs" pillow arabic_reshaper python-bidi numpy uharfbuzz fonttools || python3 -m pip install --quiet --target "$GITHUB_WORKSPACE/.splashlibs" pillow arabic_reshaper python-bidi numpy || echo "::warning::splash generator deps unavailable - pre-rendered assets only"
           export PYTHONPATH="$GITHUB_WORKSPACE/.splashlibs"
+          python3 -c "import uharfbuzz; print('harfbuzz shaping available')" || echo "::warning::uharfbuzz unavailable - generator reshaper fallback"
           for img in "$SET"/*.png; do
             [ -f "$img" ] || continue
             w=$(sips -g pixelWidth "$img" | awk '/pixelWidth/{print $2}')
             h=$(sips -g pixelHeight "$img" | awk '/pixelHeight/{print $2}')
-            echo "branded splash $img ${w}x${h}"
-            python3 play-store/gen-splash.py "$img" "$w" "$h"
+            pre="$GITHUB_WORKSPACE/play-store/splash-ios/${w}x${h}.png"
+            if [ -f "$pre" ]; then
+              cp "$pre" "$img"
+              echo "pre-rendered branded splash ${w}x${h} -> $img"
+            else
+              echo "generating branded splash $img ${w}x${h}"
+              python3 play-store/gen-splash.py "$img" "$w" "$h"
+            fi
           done
           ls -la "$SET"
 
