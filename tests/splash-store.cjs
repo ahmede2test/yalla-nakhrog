@@ -66,4 +66,6 @@ assert.ok(workflow.includes('ExportOptions.plist'), 'signed iOS path generates e
 assert.ok(workflow.includes('YallaNakhrog-iOS-signed'), 'signed IPA artifact is named honestly');
 assert.ok(workflow.includes('YallaNakhrog-iOS-unsigned'), 'unsigned IPA artifact remains for sideload testing');
 
+assert.ok(workflow.includes('Keystore verified'), 'signing step pre-flights the keystore with readable diagnostics');
+
 console.log('splash-store guard PASS');

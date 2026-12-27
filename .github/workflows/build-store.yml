@@ -107,6 +107,17 @@ jobs:
             exit 0
           fi
           echo "$KEYSTORE_B64" | base64 -d > android/release.keystore
+          # Diagnostics (no secrets printed): proves the decoded keystore, the
+          # store password and the alias BEFORE gradle runs, so a bad secret
+          # fails here with a readable reason instead of a gradle stacktrace.
+          echo "::warning::Decoded keystore size: $(stat -c%s android/release.keystore) bytes (healthy keystores are ~2-3 KB)"
+          if keytool -list -keystore android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::notice::Keystore verified: store password + alias are correct"
+          else
+            echo "::error::Keystore check FAILED - one of ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_PASSWORD / ANDROID_KEY_ALIAS is wrong"
+            keytool -list -keystore android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" 2>&1 | head -3 | sed 's/^/::error::/' || true
+            exit 1
+          fi
           cat >> android/app/build.gradle <<'GRADLE'
 
           android {
