@@ -8,6 +8,7 @@ export default function SiteFooter(){
    <div className="site-footer-brand">
     <Link href="/" className="site-footer-logo"><img src="/brand/icon.svg" alt="شعار يلا نخرج" width={40} height={40}/>يلا نخرج</Link>
     <p>دليلك للخروجات الحلوة في شبين الكوم.<br/>اكتشف مكانك الجاي، واعمل ذكريات أحلى.</p>
+    <Link href="/guide#install-app" className="footer-app-link">حمّل التطبيق على موبايلك</Link>
    </div>
    <nav aria-label="تصفح">
     <h3>تصفح</h3>
