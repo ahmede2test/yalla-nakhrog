@@ -28,13 +28,14 @@ assert.match(owner, /branches:branches\.filter/, 'only filled branches submitted
 assert.match(owner, /offers:offers\.filter/, 'only dated offers submitted');
 
 // --- Detail page: reference tabs + gated branches/offers ---
-assert.match(page, /pd-tabs/, 'reference tabs bar on detail page');
-assert.match(page, /البروفايل/, 'profile tab');
-assert.match(page, /المنيو/, 'menu tab when the place has a menu');
+const tabsComp = read('src/components/PlaceDetailTabs.tsx');
+assert.match(tabsComp, /pd-tabs/, 'reference tabs bar on detail page');
+assert.match(tabsComp, /البروفايل/, 'profile tab');
+assert.match(tabsComp, /المنيو/, 'menu tab');
 assert.match(page, /id="pd-profile"/, 'profile anchor target');
 assert.match(page, /id="pd-menu"/, 'menu anchor target');
-assert.match(page, /pd-reviews/, 'reviews anchor target');
-assert.match(page, /اكتب تقييم/, 'write-review action');
+assert.match(tabsComp, /pd-reviews/, 'reviews anchor target');
+assert.match(tabsComp, /اكتب تقييم/, 'write-review action');
 assert.match(page, /activeOffers/, 'offers filtered to the current Cairo date');
 assert.match(page, /العروض الحالية/, 'offers card when an offer is active today');
 assert.match(page, /الفروع/, 'branches card gated on owner branches');
