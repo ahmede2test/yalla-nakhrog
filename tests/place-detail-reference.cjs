@@ -13,7 +13,7 @@ assert.match(page, /تفاصيل عنا/, 'about card');
 assert.match(page, /معرض الصور/, 'gallery card');
 assert.match(page, /اللوكيشن/, 'map card');
 assert.match(page, /ساعات العمل/, 'hours sidebar card');
-assert.match(page, /تواصل مع المكان/, 'contact sidebar card');
+assert.doesNotMatch(page, /تواصل مع المكان/, 'contact card removed from sidebar (cover CTAs remain)');
 assert.match(page, /التصنيف/, 'category card');
 assert.match(page, /المنطقة/, 'region card');
 assert.match(page, /أماكن مقترحة لك/, 'suggested section');
@@ -112,5 +112,15 @@ assert.match(page, /pd-week-list/, 'weekly hours toggle in status card');
 assert.match(page, /pd-category-row/, 'category card with badge');
 assert.match(page, /المسؤول/, 'owner card in sidebar');
 assert.match(page, /ملاحظات/, 'notes card in sidebar');
+
+// --- Gallery grid variant, suggested carousel, motion ---
+assert.match(page, /variant="grid"/, 'sidebar gallery uses the thumbnail grid');
+assert.match(gallery, /pd-gallery-grid/, 'gallery grid variant markup');
+assert.match(suggested, /sug-track/, 'suggested cards in a horizontal track');
+assert.match(suggested, /prefers-reduced-motion/, 'auto-scroll respects reduced motion');
+assert.match(suggested, /FALLBACK_VARIANTS/, 'per-place fallback gradient variants');
+assert.match(css, /\.sug-track\{/, 'css suggested track');
+assert.match(css, /\.pd-gallery-grid\{/, 'css gallery grid');
+assert.match(layout, /<ScrollReveal\/>/, 'scroll reveal mounted globally');
 
 console.log('place detail reference-structure guard checks passed');

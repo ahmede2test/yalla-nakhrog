@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useMemo,useRef,useState} from 'react';
-import {Armchair,Bike,Car,Clock,Clock3,Coffee,CreditCard,Gamepad2,Laptop,MapPin,Phone,Search,Sparkles,Sun,Tv,Users,UtensilsCrossed,Wifi,type LucideIcon} from 'lucide-react';
+import {Armchair,Bike,Car,Clock,Clock3,Coffee,CreditCard,Gamepad2,Laptop,MapPin,Phone,Search,SlidersHorizontal,Sparkles,Sun,Tv,Users,UtensilsCrossed,Wifi,type LucideIcon} from 'lucide-react';
 import {detectAmenities} from '@/lib/amenities';
 import {computeOpenStatus,type OpeningHours} from '@/lib/opening-hours';
 import CatalogMap, {type MapBounds} from './CatalogMap';
@@ -30,7 +30,7 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
  function scrollToPlace(id:string){cardRefs.current.get(id)?.scrollIntoView({behavior:'smooth',block:'center'})}
  return <div className="explore-modern">
   <aside className="results-panel explore-filters" aria-label="فلترة النتائج">
-   <h2>فلترة</h2>
+   <h2 className="explore-filter-title"><SlidersHorizontal size={18}/> فلترة</h2>
    <form action="/explore">
     <label className="reviewed-search">بتدور على إيه؟ <input name="q" aria-label="ابحث عن مكان" defaultValue={query} maxLength={120} placeholder="اسم المكان أو عنوانه"/></label>
     <div className="explore-tabs" role="group" aria-label="الأقسام">{categories.map(c=><button key={c} type="submit" name="category" value={c} aria-pressed={category===c} className={category===c?'active':''}>{c}</button>)}</div>
