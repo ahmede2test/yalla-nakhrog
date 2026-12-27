@@ -53,7 +53,10 @@ assert.match(css, /\.sug-card\{/, 'css suggested cards');
 assert.match(css, /\.sug-circle\{/, 'css overlapping circle thumb');
 assert.match(css, /\.sug-circle\{[^}]*translateY\(50%\)/, 'circle straddles the photo/body boundary like the reference');
 assert.match(css, /\.sug-photo\{/, 'css clipped photo wrapper for suggested cards');
-assert.match(css, /\.sug-fallback\{[^}]*display:flex/, 'suggested fallback centers its icon');
+assert.match(css, /\.sug-fallback\{[^}]*place-items:center/, 'suggested fallback centers its icon');
+assert.doesNotMatch(suggested, /sug-phone|sug-address/, 'reference cards carry no address/phone rows');
+assert.match(page, /pd-cover-bleed/, 'cover bleeds edge-to-edge like the reference');
+assert.match(css, /\.pd-tabs\{[^}]*position:sticky/, 'tabs stick under the header like the reference');
 
 // --- Reference actions implemented with real behavior ---
 assert.match(page, /<ShareButton/, 'detail share button wired');

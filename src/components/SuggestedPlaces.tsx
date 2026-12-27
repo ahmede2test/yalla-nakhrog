@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Coffee, Gamepad2, MapPin, Phone, Search, UtensilsCrossed} from 'lucide-react';
+import {Coffee, Gamepad2, Search, UtensilsCrossed} from 'lucide-react';
 import {FavoriteButton} from './CatalogFavorites';
 import {computeOpenStatus, type OpeningHours} from '../lib/opening-hours';
 
@@ -30,7 +30,6 @@ export default function SuggestedPlaces({places}:{places:SuggestedPlace[]}){
      <span className="sug-photo">{hasPhoto ? <img src={photo} alt={`صورة ${p.name}`} loading="lazy" width={800} height={450}/> : <span className={`reviewed-placeholder reviewed-placeholder-${p.category} sug-fallback`} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={p.category} size={54}/></span>}</span>
      <span className="sug-chips">
       <span className="sug-chip">شبين الكوم</span>
-      <span className="sug-chip">{CATEGORY_LABELS[p.category]}</span>
       {openStatus.state !== 'unknown' && <span className={`sug-chip sug-open-chip${openStatus.state === 'closed' ? ' is-closed' : ''}`}>{openStatus.label}</span>}
      </span>
      <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={photo} alt="" loading="lazy"/> : <CategoryIcon category={p.category} size={26}/>}</span>
@@ -38,8 +37,6 @@ export default function SuggestedPlaces({places}:{places:SuggestedPlace[]}){
     <div className="sug-body">
      <h3><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>
      {p.description && <p className="sug-desc">{p.description}</p>}
-     {p.address && <p className="sug-address"><MapPin size={14}/> {p.address}</p>}
-     {p.phone && <p className="sug-phone"><Phone size={14}/> <span dir="ltr">{p.phone}</span></p>}
      <div className="sug-foot">
       <span className="sug-cat"><span className="sug-cat-icon"><CategoryIcon category={p.category}/></span>{CATEGORY_LABELS[p.category]}</span>
       <span className="sug-actions">
