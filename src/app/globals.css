@@ -1283,3 +1283,13 @@ button.pd-pill{font:inherit;cursor:pointer}
 .claim-place-btn:disabled{opacity:.6;cursor:default}
 .claim-place-error{color:#8b3034}
 .adv-price small{font-size:13px;color:#8a8d88;font-weight:600}
+
+/* ===== PR #71: app polish — wine splash theme, footer hidden inside the app, detail-cover readability ===== */
+@media (display-mode: standalone){.site-footer{display:none!important}}
+.app-native .site-footer{display:none!important}
+.pd-cover-fallback{align-items:flex-start;justify-content:flex-end;padding:22px 28px;color:rgba(255,255,255,.36)}
+.pd-cover-fallback svg{width:132px;height:132px}
+@media (max-width:640px){
+ .pd-cover-avatar{top:14px;bottom:auto;inset-inline-start:auto;inset-inline-end:14px;transform:none;width:62px;height:62px;border-width:3px}
+ .pd-cover-text{inset-inline-start:var(--pd-inset);max-width:calc(100% - 2*var(--pd-inset))}
+}
