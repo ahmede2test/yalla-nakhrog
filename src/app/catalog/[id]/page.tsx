@@ -18,8 +18,18 @@ import {z} from 'zod';
 
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
-// Keep unpublished material and the prelaunch directory out of search engines.
-export const metadata:Metadata={title:'تفاصيل المكان | يلا نخرج',robots:{index:false,follow:false}};
+export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{
+ const SITE='https://yalla-nakhrog.vercel.app';let place:Place|null=null;
+ try{const pid=z.string().uuid().safeParse((await params).id);if(pid.success&&catalogEnabled())place=await catalogDetail(pid.data) as Place|null}catch{place=null}
+ if(!place||!place.name)return{title:'تفاصيل المكان | يلا نخرج',robots:{index:false,follow:false}};
+ const catAr=place.category==='restaurant'?'مطعم في شبين الكوم':place.category==='cafe'?'كافيه في شبين الكوم':'مكان ترفيه في شبين الكوم';
+ const title=`${place.name} | يلا نخرج`;
+ const rawDesc=(place.description||'').trim().replace(/\s+/g,' ');
+ const description=(rawDesc||`${place.name} — ${catAr} في المنوفية. شوف العنوان والصور والمواعيد على يلا نخرج.`).slice(0,160);
+ const hasImg=(place.imageCount??place.image_count??0)>0;
+ const img=`${SITE}/api/places/${place.id}/image?n=0&v=2`;
+ return{title,description,alternates:{canonical:`/catalog/${place.id}`},openGraph:{type:'website',locale:'ar_EG',url:`/catalog/${place.id}`,siteName:'يلا نخرج',title,description,...(hasImg?{images:[{url:img,alt:`صورة ${place.name}` }]}:{})},twitter:{card:'summary_large_image',title,description,...(hasImg?{images:[img]}:{})}};
+}
 type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number;video_url?:string;facebook_url?:string;instagram_url?:string;website_url?:string;opening_hours?:OpeningHours;openingHours?:OpeningHours;menu_items?:{name:string;price:string;description?:string}[];menuItems?:{name:string;price:string;description?:string}[];branches?:{name:string;address:string}[];offers?:{title:string;description:string;starts_on:string;ends_on:string}[]};
 const AR_COUNT=['٠','١','٢','٣','٤'];
 function CategoryIcon({category,size=18}:{category:Place['category'];size?:number}){
@@ -52,6 +62,8 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const todayRange=weeklyRows.find(r=>r.isToday)?.range??'';
  const localNow=new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date());
  const videoId=extractYouTubeId(place.video_url);
+ const ldCatAr=place.category==='restaurant'?'مطعم':place.category==='cafe'?'كافيه':'مكان ترفيه';
+ const placeLd={'@context':'https://schema.org','@type':place.category==='restaurant'?'Restaurant':place.category==='cafe'?'CafeOrCoffeeShop':'EntertainmentBusiness',name:place.name,description:place.description||undefined,image:imageCount>0?`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=0&v=2`:undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{})};
  const menuItems=place.menuItems??place.menu_items??[];
  const branches=place.branches??[];
  const todayCairo=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
@@ -228,5 +240,5 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    <div className="yg-chapter-head"><h2>أماكن مقترحة لك</h2><span className="yg-rule"/></div>
    <SuggestedPlaces places={suggested}/>
   </section>}
- </div></main></>;
+ </div><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(placeLd).replace(/</g,'\u003c')}}/></main></>;
 }

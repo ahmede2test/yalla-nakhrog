@@ -23,7 +23,6 @@ export const metadata: Metadata = {
   // and shared with rich previews. Private/demo routes stay noindexed via
   // scoped X-Robots-Tag headers in next.config.ts.
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
-  alternates: { canonical: '/' },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'يلا نخرج', statusBarStyle: 'default', startupImage: [
       { url: '/pwa/splash/splash-1290x2796.png', media: '(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)' },
@@ -73,5 +72,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       'query-input': 'required name=search_term_string',
     },
   };
-  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/><InstallHint/><BackToTop/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema).replace(/</g,'\u003c')}}/></body></html>;
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'يلا نخرج',
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/pwa/icon-512.png`,
+    inLanguage: 'ar-EG',
+    description: SITE_DESCRIPTION,
+  };
+  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/><InstallHint/><BackToTop/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema).replace(/</g,'\u003c')}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organizationSchema).replace(/</g,'\u003c')}}/></body></html>;
 }

@@ -4,7 +4,8 @@ import SiteHeader from '@/components/SiteHeader';
 import { publicCatalog } from '@/lib/server/catalog';
 import { ArrowLeft, BadgeCheck, BookOpen, Coffee, Gamepad2, MapPin, Smartphone, Sparkles, UserPlus, UtensilsCrossed } from 'lucide-react';
 
-export const metadata: Metadata = { title: 'من نحن | يلا نخرج', description: 'تعرّف على فكرة يلا نخرج ودليل الخروجات الموثّق في شبين الكوم والمنوفية — انضم لنا الآن واكتشف أهمية المنصة لأصحاب الأماكن وأقسامها.' };
+export const metadata: Metadata = {
+ alternates: { canonical: '/about' }, title: 'من نحن | يلا نخرج', description: 'تعرّف على فكرة يلا نخرج ودليل الخروجات الموثّق في شبين الكوم والمنوفية — انضم لنا الآن واكتشف أهمية المنصة لأصحاب الأماكن وأقسامها.' };
 export const dynamic = 'force-dynamic';
 
 const CATS = [

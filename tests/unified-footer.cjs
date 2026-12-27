@@ -13,7 +13,7 @@ assert.match(layout, /<SiteFooter\/>/, 'layout renders the unified footer once')
 assert.doesNotMatch(home, /<footer/, 'home no longer renders its own duplicate footer');
 assert.doesNotMatch(home, /footer-main/, 'home duplicate footer markup gone');
 
-// Chosen design (client's last screenshot): brand + تصفح + يلا نخرج + slogan.
+// Reference-style band (brand + pitch + app badges) over تصفح + يلا نخرج + slogan.
 assert.match(footer, /خروجات أحلى/, 'footer slogan line 1');
 assert.match(footer, /مستنياك\./, 'footer slogan line 2');
 assert.match(footer, /معمول بحب في شبين الكوم/, 'footer bottom sign-off');
@@ -28,8 +28,8 @@ for (const href of ['/', '/explore', '/catalog', '/about', '/guide', '/privacy',
 }
 assert.doesNotMatch(footer, /href="#/, 'no dead anchor links in footer');
 
-// Deep-green four-column styling + account-page hide rule retained.
-assert.match(css, /\.site-footer\{background:#2e4a3e\}/, 'footer deep green');
+// Wine-identity band styling + account-page hide rule retained.
+assert.match(css, /\.site-footer\{background:linear-gradient\(180deg,#7e2b30 0%,#5b2125 48%,#37171a 100%\)/, 'footer wine identity gradient');
 assert.match(css, /\.site-footer-slogan\{/, 'footer slogan styling');
 assert.match(css, /body:has\(\.account-page-split\) \.site-footer\{display:none\}/, 'footer hidden on immersive account pages');
 
