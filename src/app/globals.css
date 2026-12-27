@@ -1293,3 +1293,11 @@ button.pd-pill{font:inherit;cursor:pointer}
  .pd-cover-avatar{top:14px;bottom:auto;inset-inline-start:auto;inset-inline-end:14px;transform:none;width:62px;height:62px;border-width:3px}
  .pd-cover-text{inset-inline-start:var(--pd-inset);max-width:calc(100% - 2*var(--pd-inset))}
 }
+
+/* ===== PR #72: branded confirm dialog replaces native browser confirms ===== */
+.yn-confirm-actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.yn-confirm-ok{background:#8b3034;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:800;min-height:44px;cursor:pointer}
+.yn-confirm-ok.is-danger{background:#9c2b2e}
+.yn-confirm-ok:disabled{opacity:.6;cursor:default}
+.yn-confirm-cancel{background:#fff;color:#292c29;border:1.5px solid #e3d9d2;border-radius:999px;padding:11px 22px;font-weight:700;min-height:44px;cursor:pointer}
+.yn-confirm-cancel:disabled{opacity:.6;cursor:default}

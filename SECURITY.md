@@ -117,3 +117,11 @@ The splash artwork is now the brand wine gradient with the wordmark
 the web footer is hidden so app screens stay app-like; the browser
 version is unchanged. No new data collection: the detail-cover fixes are
 pure CSS presentation.
+
+## Branded confirmations (PR #72, 26 Dec 2026)
+Native browser `confirm()` popups (ugly system dialogs inconsistent with
+the brand and easy to mis-tap) are replaced everywhere in the owner
+workspace, review queue, and test surfaces by the shared `ConfirmDialog`
+component. Behavior is unchanged — same server calls and guards — only
+the presentation: wine-styled modal, Escape/backdrop cancel, focused
+confirm action. No security model changes.

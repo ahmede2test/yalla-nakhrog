@@ -1,5 +1,6 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
+import ConfirmDialog from './ConfirmDialog';
 type MediaFile={name:string;mime:string}|null;
 type MediaState={menu:MediaFile;video:MediaFile};
 type Kind='menu'|'video';
@@ -7,6 +8,7 @@ const MENU_MIMES=['application/pdf','image/jpeg','image/png','image/webp'];
 const VIDEO_MIMES=['video/mp4','video/webm'];
 export default function OwnerPlaceFiles({draftId}:{draftId:string}){
  const [open,setOpen]=useState(false),[media,setMedia]=useState<MediaState>({menu:null,video:null}),[busy,setBusy]=useState(''),[loading,setLoading]=useState(false),[progress,setProgress]=useState(0),[message,setMessage]=useState('');
+ const [pendingRemove,setPendingRemove]=useState<Kind|null>(null);
  const path=`/api/drafts/${encodeURIComponent(draftId)}/media`;
  const refresh=useCallback(async()=>{const res=await fetch(path,{cache:'no-store'});if(!res.ok)throw Error('تعذّر تحميل ملفات المكان.');const d=await res.json();setMedia({menu:d.media?.menu??null,video:d.media?.video??null})},[path]);
  useEffect(()=>{if(open){setLoading(true);void refresh().catch(()=>setMessage('تعذّر تحميل ملفات المكان.')).finally(()=>setLoading(false))}},[open,refresh]);
@@ -36,7 +38,7 @@ export default function OwnerPlaceFiles({draftId}:{draftId:string}){
   finally{setBusy('');setProgress(0)}
  }
  async function remove(kind:Kind){
-  if(busy||!window.confirm('حذف الملف من المسودة؟ النسخ المرسلة للمراجعة تحتفظ بنسختها.'))return;
+  if(busy)return;
   setBusy(kind);setMessage('');
   try{const res=await fetch(`${path}?kind=${kind}`,{method:'DELETE'});if(!res.ok)throw Error('تعذّر حذف الملف.');await refresh();setMessage('تم حذف الملف من المسودة.')}
   catch(error){setMessage(error instanceof Error?error.message:'تعذّر حذف الملف.')}
@@ -46,7 +48,7 @@ export default function OwnerPlaceFiles({draftId}:{draftId:string}){
   <div className="owner-media-block">
    <strong>{title}</strong>
    {media[kind]
-    ?<div className="owner-media-row"><span className="owner-media-name">{media[kind]!.name}</span><button type="button" disabled={!!busy} onClick={()=>void remove(kind)}>حذف الملف</button></div>
+    ?<div className="owner-media-row"><span className="owner-media-name">{media[kind]!.name}</span><button type="button" disabled={!!busy} onClick={()=>setPendingRemove(kind)}>حذف الملف</button></div>
     :<p className="owner-media-hint">{hint}</p>}
    <label className="owner-upload-label">{media[kind]?'استبدال الملف':'رفع ملف'}<input type="file" accept={accept} disabled={!!busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void upload(kind,f)}}/></label>
    {busy===kind&&progress>0&&<p role="status">جارٍ الرفع… {progress}%</p>}
@@ -57,5 +59,5 @@ export default function OwnerPlaceFiles({draftId}:{draftId:string}){
   <Block kind="menu" title="ملف المنيو" accept="application/pdf,image/jpeg,image/png,image/webp" hint="ارفع ملف PDF أو صورة تحتوي المنيو كامل."/>
   <Block kind="video" title="فيديو المكان" accept="video/mp4,video/webm" hint="ارفع فيديو قصير عن المكان يُشاهد داخل صفحة المكان."/>
   {message&&<p role="status">{message}</p>}
- </div>}</div>;
+ </div>}<ConfirmDialog open={pendingRemove!==null} title={pendingRemove==='menu'?'حذف ملف المنيو':'حذف ملف الفيديو'} message="حذف الملف من المسودة؟ النسخ المرسلة للمراجعة تحتفظ بنسختها." confirmLabel="احذف الملف" danger busy={!!busy} onClose={()=>setPendingRemove(null)} onConfirm={()=>{const k=pendingRemove;setPendingRemove(null);if(k)void remove(k);}}/></div>;
 }
