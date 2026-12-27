@@ -9,6 +9,9 @@ assert.ok(workflow.includes('Splash.imageset'), 'iOS job installs into the Splas
 assert.ok(workflow.includes('gen-splash.py'), 'iOS splash is rendered by the branded generator');
 assert.ok(workflow.includes('sips -g pixelWidth'), 'iOS splash reads each template size');
 assert.ok(workflow.includes('play-store/splash-2732.jpg'), 'Android splash still generated from the master artwork');
+assert.ok(workflow.includes('IOS_P12_BASE64') && workflow.includes('IOS_PROVISIONING_PROFILE_BASE64'), 'optional iOS signing via repo secrets');
+assert.ok(workflow.includes('building UNSIGNED IPA'), 'unsigned fallback stays explicit when no signing secrets exist');
+assert.ok(workflow.includes('PROVISIONING_PROFILE_SPECIFIER'), 'signed build uses the installed provisioning profile');
 
 const gen = read('play-store/gen-splash.py');
 assert.ok(gen.includes('fit(') && gen.includes('0.9'), 'generator fits text to width so portrait never clips');

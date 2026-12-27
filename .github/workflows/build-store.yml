@@ -187,12 +187,46 @@ jobs:
           done
           ls -la "$SET"
 
-      - name: Build unsigned iOS app
+      - name: Build iOS app (signed when signing secrets exist, else unsigned)
         working-directory: ios
+        env:
+          IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
         run: |
+          if [ -z "$IOS_P12_BASE64" ] || [ -z "$IOS_PROVISIONING_PROFILE_BASE64" ] || [ -z "$IOS_TEAM_ID" ]; then
+            echo "No iOS signing secrets configured - building UNSIGNED IPA (install via AltStore/Sideloadly with your Apple ID)."
+            xcodebuild -workspace App/App.xcworkspace -scheme App -configuration Release \
+              -sdk iphoneos -derivedDataPath ./build-dd \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+            exit 0
+          fi
+          echo "Signing secrets found - building SIGNED IPA."
+          KEYCHAIN_PATH="$RUNNER_TEMP/build.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          python3 -c "import base64,os,sys; open(sys.argv[2],'wb').write(base64.b64decode(os.environ[sys.argv[1]]))" IOS_P12_BASE64 "$RUNNER_TEMP/cert.p12"
+          python3 -c "import base64,os,sys; open(sys.argv[2],'wb').write(base64.b64decode(os.environ[sys.argv[1]]))" IOS_PROVISIONING_PROFILE_BASE64 "$RUNNER_TEMP/profile.mobileprovision"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cert.p12" -P "$IOS_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          mkdir -p "$HOME/Library/MobileProvisioning/Devices"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileProvisioning/Devices/"
+          PROFILE_NAME=$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" | python3 -c "import sys,plistlib; print(plistlib.load(sys.stdin.buffer)['Name'])" 2>/dev/null || true)
+          if [ -z "$PROFILE_NAME" ]; then
+            PROFILE_NAME=$(plutil -extract Name raw -o - "$RUNNER_TEMP/profile.mobileprovision" 2>/dev/null || true)
+          fi
+          if [ -z "$PROFILE_NAME" ]; then echo "::error::Could not read provisioning profile name"; exit 1; fi
+          echo "Provisioning profile: $PROFILE_NAME (team $IOS_TEAM_ID)"
           xcodebuild -workspace App/App.xcworkspace -scheme App -configuration Release \
             -sdk iphoneos -derivedDataPath ./build-dd \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+            CODE_SIGNING_STYLE=Manual DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" build
+          APP=$(find ./build-dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -n 1)
+          codesign --verify --verbose=2 "$APP" && echo "Signed app verified: $APP"
 
       - name: Package unsigned IPA
         working-directory: ios

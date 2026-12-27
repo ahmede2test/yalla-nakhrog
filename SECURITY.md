@@ -135,3 +135,13 @@ longer clip the wordmark. The iOS store job now renders every
 template splash). A generated restaurant promo clip
 (`public/demo/restaurant-promo.webm`) is linked as the test restaurant's
 in-site video so visitors can watch the PR #69 video path end to end.
+
+## Optional iOS signing (PR #76, 27 Dec 2026)
+The iOS store job can produce a properly signed IPA when the repository
+secrets `IOS_P12_BASE64`, `IOS_P12_PASSWORD`,
+`IOS_PROVISIONING_PROFILE_BASE64`, and `IOS_TEAM_ID` are configured by
+the repo owner in GitHub's secret store (never in chat or code). The
+certificate is imported into a throwaway runner keychain, the profile
+is read with plistlib/plutil, and xcodebuild signs manually; the app is
+then verified with `codesign --verify`. With no secrets configured the
+job builds the unsigned IPA exactly as before (AltStore/Sideloadly path).
