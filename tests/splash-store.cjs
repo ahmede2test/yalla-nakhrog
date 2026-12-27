@@ -70,4 +70,7 @@ assert.ok(workflow.includes('Keystore verified'), 'signing step pre-flights the 
 
 assert.ok(/Build debug APK and release AAB[\s\S]{0,300}ANDROID_KEYSTORE_PASSWORD/.test(workflow), 'gradle build step receives the signing passwords via env');
 
+assert.ok(workflow.includes('action-gh-release'), 'direct-download release publishing present');
+assert.ok(workflow.includes('android-build-'), 'release tag naming present');
+
 console.log('splash-store guard PASS');
