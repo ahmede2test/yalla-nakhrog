@@ -819,3 +819,34 @@ button.pd-pill{font:inherit;cursor:pointer}
 .yn-popup-route{background:#1b6fe0;color:#fff;border:0;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .yn-popup-gmaps{display:inline-flex;align-items:center;background:#f3efe9;color:#8b3034;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;text-decoration:none}
 .leaflet-popup-content{font-family:inherit;line-height:1.55}
+/* ===== Storefront: unboxed full-bleed carousel, premium cards (PR #45) =====
+   The reviewed-places section leaves its white card: heading, filters and
+   track bleed to the viewport edges like the reference storefront, so card
+   peeking happens at the screen edge instead of being clipped by a box. */
+.home-reviewed{--bleed-pad:max(16px,calc((100vw - 1180px)/2));width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+@media(max-width:1243px) and (min-width:681px){.home-reviewed{--bleed-pad:32px}}
+.owner-workspace-card.home-reviewed{background:transparent;border:0;border-radius:0;box-shadow:none;padding:26px 0 6px}
+.home-reviewed-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-inline:var(--bleed-pad)}
+.home-reviewed-head h3{margin:0;font-size:24px;font-weight:800;color:#292c29}
+.home-reviewed-all{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;background:#fff;border:1.5px solid #eadfd6;color:#8b3034;border-radius:99px;padding:9px 16px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 3px 10px rgba(73,49,43,.07)}
+.home-reviewed-all:hover{background:#8b3034;color:#fff;border-color:#8b3034}
+.owner-workspace-card.home-reviewed .sug-carousel{margin-top:14px}
+.home-reviewed>.filter-row{padding-inline:var(--bleed-pad);margin:14px 0 2px}
+.home-reviewed .filter-row button{border-radius:99px;padding:9px 18px;font-size:12.5px;background:#fff;border:1.5px solid #eadfd6;color:#7a6a61;box-shadow:0 2px 8px rgba(73,49,43,.06)}
+.home-reviewed .filter-row button.selected{background:linear-gradient(135deg,#a43d3f,#8b3034);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(139,48,52,.30)}
+.home-reviewed .sug-track{padding:14px 22px 20px;padding-inline-start:var(--bleed-pad);scroll-padding-inline-start:var(--bleed-pad)}
+.home-reviewed .sug-card{flex:0 0 320px;border-radius:18px;border-color:#f3ece5;box-shadow:0 10px 28px rgba(73,49,43,.10)}
+@media(max-width:400px){.home-reviewed .sug-card{flex-basis:82vw}}
+.home-reviewed .sug-media{height:195px}
+.home-reviewed .sug-photo{border-radius:18px 18px 0 0}
+.home-reviewed .sug-fallback svg{width:64px;height:64px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+
+/* Solid white circular arrows everywhere the carousel renders. */
+.sug-carousel .sug-arrow{width:44px;height:44px;border-radius:50%;background:#fff;color:#8b3034;border:1px solid #f0e6de;box-shadow:0 8px 24px rgba(41,44,41,.22)}
+.sug-carousel .sug-arrow:hover{background:#8b3034;color:#fff;border-color:#8b3034}
+.home-reviewed .sug-arrow-start{inset-inline-start:max(8px,calc(var(--bleed-pad) - 22px))}
+.home-reviewed .sug-arrow-end{inset-inline-end:max(8px,calc(var(--bleed-pad) - 22px))}
+
+/* Centered card text (reference-style), applies to carousel + grid cards. */
+.sug-card .sug-name{text-align:center}
+.sug-desc{text-align:center}
