@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {Signal,Wifi,BatteryFull,Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,Navigation,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
@@ -9,6 +10,7 @@ function Checks({items}:{items:string[]}){
  return <ul className="yg-checks">{items.map(item=><li key={item}><Check size={17}/><span>{item}</span></li>)}</ul>;
 }
 
+export const metadata: Metadata = { title: 'دليل الاستخدام | يلا نخرج', description: 'إزاي تستخدم يلا نخرج خطوة بخطوة: البحث عن مكان، الخريطة، حفظ المفضلة، إضافة مكانك للمراجعة، وتثبيت التطبيق على موبايلك.', alternates: { canonical: '/guide' } };
 export default function GuidePage(){return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap guide-wrap">
  <section className="yg-hero">
   <span className="yg-kicker"><ClipboardCheck size={15}/> دليل الاستخدام — شبين الكوم</span>

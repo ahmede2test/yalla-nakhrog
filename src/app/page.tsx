@@ -1,4 +1,6 @@
 import Home from '@/components/Home';
+import type { Metadata } from 'next';
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 import {demoPlaces} from '@/lib/server/demo-store';
 import {productionCatalogFallback} from '@/lib/server/public-catalog-mode';
 import {ownerPublicationEnabled,ownerPublicPlaces,reviewedCatalogPreviewEnabled} from '@/lib/server/owner-publication';

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {Camera,ClipboardCheck,UserPlus} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
@@ -8,6 +9,7 @@ import {enabled} from '@/lib/server/drafts';
 import {reviewEnabled} from '@/lib/server/reviews';
 import {liveEnabled} from '@/lib/server/live';
 export const dynamic='force-dynamic';
+export const metadata: Metadata = { title: 'ضيف مكانك | يلا نخرج', description: 'عندك مطعم أو كافيه في شبين الكوم؟ املأ بيانات مكانك وابعته للمراجعة عشان يظهر في دليل يلا نخرج ويوصل لزوّار أكتر.', alternates: { canonical: '/add-place' } };
 export default function AddPlace(){
  if(liveEnabled()){
   return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap"><div className="addplace-hero"><div>

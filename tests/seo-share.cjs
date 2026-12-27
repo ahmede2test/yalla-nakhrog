@@ -25,7 +25,13 @@ assert.match(config, /source: '\/admin'/, 'admin stays noindexed');
 
 const robots = read('src/app/robots.ts');
 assert.match(robots, /sitemap-static\.xml/, 'robots advertises the static sitemap');
-assert.match(robots, /disallow: \['\/admin', '\/account', '\/owner', '\/api\/'\]/, 'private surfaces are disallowed');
+assert.match(robots, /disallow: \['\/admin', '\/account', '\/owner', '\/owner-place', '\/favorites', '\/api\/', '\/workspace-demo', '\/editorial-test', '\/review-test'\]/, 'private surfaces are disallowed');
+assert.match(read('src/app/explore/page.tsx'), /canonical: '\/explore'/, 'explore has its own canonical');
+assert.match(read('src/app/guide/page.tsx'), /canonical: '\/guide'/, 'guide has its own canonical');
+assert.doesNotMatch(read('src/app/catalog/page.tsx'), /index: false/, 'catalog directory is indexable');
+assert.match(read('src/app/catalog/[id]/page.tsx'), /generateMetadata/, 'place detail emits dynamic metadata');
+assert.match(read('src/app/catalog/[id]/page.tsx'), /CafeOrCoffeeShop/, 'place detail emits LocalBusiness JSON-LD');
+assert.doesNotMatch(layout, /alternates: \{ canonical: '\/' \}/, 'no global canonical poisoning subpages');
 
 const staticSitemap = read('src/app/sitemap-static.xml/route.ts');
 for (const p of ['/', '/explore', '/guide', '/about', '/add-place']) assert.ok(staticSitemap.includes(`'${p}'`), `static sitemap includes ${p}`);

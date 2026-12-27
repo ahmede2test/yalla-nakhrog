@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Explore from '@/components/Explore';
 import ReviewedExplore from '@/components/ReviewedExplore';
 import {ownerPublicationEnabled,ownerPublicPlaces,searchOwnerPublicPlaces,reviewedCatalogPreviewEnabled} from '@/lib/server/owner-publication';
@@ -5,6 +6,7 @@ import {demoPlaces} from '@/lib/server/demo-store';
 import {productionCatalogFallback} from '@/lib/server/public-catalog-mode';
 import {productionCatalogEnabled,readProductionCatalog} from '@/lib/server/production-catalog';
 export const dynamic='force-dynamic';
+export const metadata: Metadata = { title: 'استكشف الأماكن | يلا نخرج', description: 'تصفّح مطاعم وكافيهات وأماكن الخروج المنشورة بعد المراجعة في شبين الكوم والمنوفية — بالصور الحقيقية والمواعيد والخريطة. ابحث وفلتر حسب النوع والمكان واكتشف خروجاتك الجاية.', alternates: { canonical: '/explore' } };
 export default async function Page({searchParams}:{searchParams:Promise<{q?:string|string[];category?:string|string[];page?:string|string[]}>}){
  if(productionCatalogFallback()){
   if(!productionCatalogEnabled())return <ReviewedExplore places={[]} query="" category="الكل" page={1} hasNext={false} unavailable/>;

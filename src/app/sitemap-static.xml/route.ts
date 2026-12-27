@@ -2,7 +2,7 @@ import { sitemapHeaders, xmlPrefix } from '@/lib/server/sitemap';
 
 export const dynamic = 'force-dynamic';
 
-const PATHS = ['/', '/explore', '/catalog', '/guide', '/about', '/add-place', '/contact', '/privacy', '/terms'];
+const PATHS = ['/', '/explore', '/catalog', '/guide', '/about', '/add-place', '/contact', '/privacy', '/terms', '/advertise', '/recommendations'];
 
 function origin() {
   const value = process.env.SITEMAP_ORIGIN;

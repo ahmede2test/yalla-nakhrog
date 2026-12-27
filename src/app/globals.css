@@ -1165,3 +1165,30 @@ button.pd-pill{font:inherit;cursor:pointer}
 .story-art{background:radial-gradient(circle at 16% 20%,rgba(164,61,63,.15),transparent 42%),radial-gradient(circle at 86% 80%,rgba(179,118,47,.18),transparent 46%),radial-gradient(circle at 62% 30%,rgba(56,91,77,.10),transparent 40%),#f3e7e3}
 .footer-app-link{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:8px 16px;border:1.5px solid rgba(255,255,255,.35);border-radius:99px;color:#fff;font-weight:700;font-size:13px;transition:background .2s ease,color .2s ease,border-color .2s ease}
 .footer-app-link:hover{background:#fff;color:#2e4a3e;border-color:#fff}
+
+/* ===== PR #61: hero clearance, soft scroll cue, wine reference footer ===== */
+.home-hero{height:auto;min-height:max(85vh,620px);padding-top:118px}
+.home-hero .hero-scroll{background:radial-gradient(ellipse closest-side,rgba(22,13,14,.45),rgba(22,13,14,0) 74%);border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.home-hero .hero-scroll .hs-label{text-shadow:0 1px 12px rgba(18,9,10,.6)}
+.site-links a,.site-links summary{white-space:nowrap}
+.header-search{min-width:0}
+.site-footer{background:linear-gradient(180deg,#7e2b30 0%,#5b2125 48%,#37171a 100%);color:#f7efe9}
+.footer-band{width:min(1450px,calc(100% - 48px));margin:auto;padding:34px 0 26px;display:flex;align-items:center;justify-content:space-between;gap:28px;border-bottom:1px solid rgba(255,255,255,.16)}
+.footer-band-brand{display:flex;align-items:center;gap:12px;color:#fff;flex:none}
+.footer-band-brand img{width:44px;height:44px}
+.footer-band-brand span{display:flex;flex-direction:column;line-height:1.15}
+.footer-band-brand b{font-size:24px;font-weight:900}
+.footer-band-brand small{font:700 8px Arial;letter-spacing:2px;color:#e5c9c2;direction:ltr;margin-top:3px;text-align:left}
+.footer-band-pitch{margin:0;text-align:center;font-size:14px;line-height:1.9;color:#f3e7e2;font-weight:600}
+.footer-badges{display:flex;gap:12px;flex:none}
+.store-badge{display:flex;align-items:center;gap:10px;background:#221114;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:9px 16px;transition:transform .2s ease,border-color .2s ease}
+.store-badge:hover{transform:translateY(-2px);border-color:#fff}
+.store-badge span{display:flex;flex-direction:column;line-height:1.3;text-align:right}
+.store-badge small{font-size:10px;color:#e8d5cf}
+.store-badge strong{font-size:15px;font-weight:800;white-space:nowrap}
+.site-footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr)}
+.site-footer-slogan{grid-column:auto}
+.site-footer-bottom{justify-content:center;text-align:center}
+@media(max-width:900px){.home-hero{padding-top:104px}.footer-band{flex-direction:column;text-align:center}.footer-band-pitch{text-align:center}}
+@media(max-width:760px){.site-footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.site-footer-slogan{grid-column:1/-1;text-align:center}}
+@media(max-width:560px){.footer-badges{flex-wrap:wrap;justify-content:center}.footer-band{width:calc(100% - 32px)}}

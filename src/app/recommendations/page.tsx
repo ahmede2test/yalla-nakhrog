@@ -7,6 +7,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
+ alternates: { canonical: '/recommendations' },
  title: 'توصيات يلا نخرج | أماكن منتقاة في شبين الكوم',
  description: 'توصيات منتقاة من الأماكن المنشورة بعد المراجعة في يلا نخرج — كروت أماكن حقيقية من شبين الكوم من غير فلاتر.',
 };

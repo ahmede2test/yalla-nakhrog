@@ -4,6 +4,7 @@ import SiteHeader from '@/components/SiteHeader';
 import { ArrowLeft, HeartHandshake, MapPin, Megaphone, MessagesSquare, Phone } from 'lucide-react';
 
 export const metadata: Metadata = {
+ alternates: { canonical: '/contact' },
  title: 'اتصل بنا | يلا نخرج',
  description: 'تواصل مع فريق يلا نخرج: إضافة مكان، مساعدة في الاستخدام، وخدمات إعلانية وباقات لأصحاب الأماكن في شبين الكوم.',
 };
