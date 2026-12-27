@@ -108,6 +108,37 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
   <div className="yg-badges"><img src="/brand/app-badges.png" width={1520} height={330} alt="شعارا تنزيل يلا نخرج من متجر آبل على آيفون ومن جوجل بلاي على أندرويد"/></div>
  </section>
 
+ <section id="store-launch" className="yg-chapter" aria-labelledby="yg-store-title">
+  <div className="yg-chapter-head"><h2 id="yg-store-title">من الموقع للتطبيق على المتجر — إيه المطلوب؟</h2><span className="yg-rule"/></div>
+  <p className="yg-chapter-sub">الموقع والتطبيق شغالين دلوقتي بالكامل. دي الخطوات الباقية بس عشان التطبيق ينزل على Google Play وApp Store بشكل رسمي — وكل خطوة فيهم مرة واحدة بس.</p>
+  <div className="gp-grid">
+   <article className="gp-card">
+    <h3>١) حماية إنشاء الحساب (الكابتشا)</h3>
+    <ol className="gp-steps">
+     <li>يعني إيه؟ اختبار صغير («أنا مش روبوت») بيظهر عند إنشاء حساب جديد، عشان البرامج المؤتمتة متعملش حسابات مزيفة وسبام.</li>
+     <li>الكود جاهز عندنا من الأول. الناقص بس مفتاح مجاني من موقع Cloudflare (اسمه Turnstile) بنحطه في إعدادات الموقع، ونفعّل نفس المفتاح من لوحة Supabase.</li>
+     <li>لحد ما المفتاح يتحط، إنشاء الحسابات شغال عادي — من غير الاختبار ده بس.</li>
+    </ol>
+   </article>
+   <article className="gp-card">
+    <h3>٢) ختم التطبيق للتوقيع (الكيستور)</h3>
+    <ol className="gp-steps">
+     <li>يعني إيه؟ كل تطبيق على المتجر لازم «ختم» رقمي خاص بصاحبه يثبت إن النسخة دي منه. الختم ده ملف واحد بنعمله مرة واحدة ونحتفظ بيه.</li>
+     <li>النسخ اللي بنطلعها حاليًا صالحة للتثبيت والتجربة على الموبايل، بس Google Play بيرفض أي نسخة من غير ختم.</li>
+     <li>بنحط الختم بصيغة مشفرة في أسرار GitHub مرة واحدة، وبعدها كل النسخ الجاية بتتختم لوحدها تلقائيًا. خطوة الآيفون الأخيرة بس بتحتاج جهاز Mac.</li>
+    </ol>
+   </article>
+   <article className="gp-card">
+    <h3>٣) صور المتجر وقياس الأداء</h3>
+    <ol className="gp-steps">
+     <li>يعني إيه؟ صفحة التطبيق على المتجر بتحتاج صور من جوه التطبيق عشان الناس تشوف شكله قبل ما تحمّله.</li>
+     <li>بنصوّر الشاشات الرئيسية من الموبايل (الرئيسية وصفحة مكان والخريطة) وبنرفعها في صفحة التطبيق على المتجر.</li>
+     <li>وLighthouse أداة جوّه متصفح كروم بتقيس سرعة الموقع وجودة الـSEO وتديك درجات — تشغيلها دقيقة واحدة من تبويب DevTools، ومفيدة تعرف بيها حالة موقعك.</li>
+    </ol>
+   </article>
+  </div>
+ </section>
+
  <section id="owner-guide" className="yg-chapter" aria-labelledby="yg-owner-title">
   <div className="yg-chapter-head"><h2 id="yg-owner-title">دليل صاحب المكان خطوة بخطوة</h2><span className="yg-rule"/></div>
   <p className="yg-chapter-sub">من أول ما تضيف مكانك لحد ما تتبع أداءه — كل اللي تقدر تعمله من مساحة صاحب المكان، والإدراج الأساسي مجاني بالكامل.</p>

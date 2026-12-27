@@ -107,3 +107,13 @@ the visitor's browser — coordinates never leave the device except to map
 tiles the page already loads. Turnstile on production signup stays
 env-gated (`SUPABASE_CAPTCHA_ENFORCED=true` + `TURNSTILE_SITE_KEY`, with
 the secret configured in the Supabase dashboard captcha settings).
+
+## App polish (PR #71, 26 Dec 2026)
+The splash artwork is now the brand wine gradient with the wordmark
+(Android `play-store/splash-2732.jpg`, iOS PWA startup PNGs, manifest
+`background_color`, and the Capacitor `backgroundColor` in
+`build-store.yml` all aligned to `#7c2d31`). Inside the installed app
+(standalone PWA or Capacitor native shell, detected by `AppShellGate`),
+the web footer is hidden so app screens stay app-like; the browser
+version is unchanged. No new data collection: the detail-cover fixes are
+pure CSS presentation.

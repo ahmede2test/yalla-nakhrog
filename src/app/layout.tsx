@@ -6,6 +6,7 @@ import './globals.css';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import MobileNav from '@/components/MobileNav';
 import SiteFooter from '@/components/SiteFooter';
+import AppShellGate from '@/components/AppShellGate';
 import BackToTop from '@/components/BackToTop';
 import ScrollReveal from '@/components/ScrollReveal';
 import InstallHint from '@/components/InstallHint';
@@ -81,5 +82,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     inLanguage: 'ar-EG',
     description: SITE_DESCRIPTION,
   };
-  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/><InstallHint/><BackToTop/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema).replace(/</g,'\u003c')}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organizationSchema).replace(/</g,'\u003c')}}/></body></html>;
+  return <html lang="ar" dir="rtl"><body>{children}<AppShellGate/><SiteFooter/><ServiceWorkerRegistration/><MobileNav/><InstallHint/><BackToTop/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema).replace(/</g,'\u003c')}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organizationSchema).replace(/</g,'\u003c')}}/></body></html>;
 }
