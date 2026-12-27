@@ -12,7 +12,7 @@ import os, sys, random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 try:
     import arabic_reshaper
@@ -70,14 +70,14 @@ def render(w, h):
     # background: diagonal wine gradient + radial glow
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     tt = ((xx / w) + (yy / h)) / 2.0
-    c1 = np.array([176, 74, 72], np.float32); c2 = np.array([139, 48, 52], np.float32); c3 = np.array([87, 31, 35], np.float32)
+    c1 = np.array([158, 54, 52], np.float32); c2 = np.array([112, 33, 37], np.float32); c3 = np.array([54, 18, 22], np.float32)
     arr = np.zeros((h, w, 3), np.float32)
     m1 = tt < 0.5
     arr[m1] = c1 + (c2 - c1) * (tt[m1] / 0.5)[..., None]
     arr[~m1] = c2 + (c3 - c2) * ((tt[~m1] - 0.5) / 0.5)[..., None]
     d = np.sqrt((xx - 0.5 * w) ** 2 + (yy - 0.34 * h) ** 2) / (0.62 * max(w, h))
-    glowv = np.clip(1 - d, 0, 1) ** 2 * 26
-    arr += glowv[..., None] * np.array([1.0, 0.92, 0.82], np.float32)
+    glowv = np.clip(1 - d, 0, 1) ** 2 * 30
+    arr += glowv[..., None] * np.array([1.0, 0.88, 0.66], np.float32)
     base = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
     # bokeh + corner rings
@@ -93,25 +93,30 @@ def render(w, h):
     base.alpha_composite(ov)
 
     # icon + shadow + glow + rings
-    cx, cy = w // 2, int(h * (0.29 + 0.06 * t))
-    isz = max(16, int(0.30 * u * (1.35 - 0.35 * t))) if t < 1 else int(0.30 * u)
-    # portrait: icon a bit larger relative to width so the splash feels bold
+    cx, cy = w // 2, int(h * (0.28 + 0.06 * t))
+    isz = int(0.32 * u)
+    # portrait phones: icon fills half the width so it reads bold and rich
     if a < 0.8:
-        isz = int(0.44 * w)
+        isz = int(0.52 * w)
     icon = Image.open(ROOT / 'public/pwa/icon-512.png').convert('RGBA').resize((isz, isz), Image.LANCZOS)
+    _a = icon.split()[3]
+    _rgb = ImageEnhance.Brightness(icon.convert('RGB')).enhance(1.13)
+    _rgb = ImageEnhance.Color(_rgb).enhance(1.14)
+    icon = _rgb.convert('RGBA'); icon.putalpha(_a)
     shadow = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    sh = Image.new('RGBA', icon.size, (0, 0, 0, 0)); sh.paste((20, 4, 6, 120), (0, 0, *icon.size), icon.split()[3])
-    shadow.alpha_composite(sh, (cx - isz // 2, cy - isz // 2 + int(44 * k) + 6))
-    base.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(max(4, int(46 * k + 2)))))
+    sh = Image.new('RGBA', icon.size, (0, 0, 0, 0)); sh.paste((16, 3, 5, 165), (0, 0, *icon.size), icon.split()[3])
+    shadow.alpha_composite(sh, (cx - isz // 2, cy - isz // 2 + int(58 * k) + 8))
+    base.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(max(4, int(58 * k + 2)))))
     gl = Image.new('RGBA', (w, h), (0, 0, 0, 0)); gd = ImageDraw.Draw(gl)
     gr = isz * 0.72
-    gd.ellipse([cx - gr, cy - gr, cx + gr, cy + gr], fill=CREAM + (46,))
+    gd.ellipse([cx - gr, cy - gr, cx + gr, cy + gr], fill=(255, 226, 180, 64))
     base.alpha_composite(gl.filter(ImageFilter.GaussianBlur(max(6, int(90 * k + 3)))))
     base.alpha_composite(icon, (cx - isz // 2, cy - isz // 2))
     rings = Image.new('RGBA', (w, h), (0, 0, 0, 0)); rd = ImageDraw.Draw(rings)
-    for extra, wd, al in [(36, 10, 165), (94, 7, 105), (152, 4, 62)]:
+    GOLD = (232, 192, 122)
+    for extra, wd, al, col in [(36, 10, 165, CREAM), (94, 7, 105, CREAM), (152, 4, 62, CREAM), (196, 5, 205, GOLD)]:
         r = isz // 2 + int(extra * k) + 4
-        rd.ellipse([cx - r, cy - r, cx + r, cy + r], outline=CREAM + (al,), width=max(1, int(wd * k + 1)))
+        rd.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col + (al,), width=max(1, int(wd * k + 1)))
     base.alpha_composite(rings)
 
     def centered(y, text, bold, size, fill, shadow=False):
@@ -132,17 +137,17 @@ def render(w, h):
     dy = int(h * (0.605 + 0.187 * t))
     div = Image.new('RGBA', (w, h), (0, 0, 0, 0)); dd = ImageDraw.Draw(div)
     half = int(0.075 * u); dh = max(1, int(5 * k)); dia = max(3, int(17 * k))
-    dd.line([cx - half, dy, cx - dia * 2, dy], fill=CREAM + (130,), width=dh)
-    dd.line([cx + dia * 2, dy, cx + half, dy], fill=CREAM + (130,), width=dh)
-    dd.polygon([(cx, dy - dia), (cx + dia, dy), (cx, dy + dia), (cx - dia, dy)], fill=CREAM + (200,))
+    dd.line([cx - half, dy, cx - dia * 2, dy], fill=(232, 192, 122, 150), width=dh)
+    dd.line([cx + dia * 2, dy, cx + half, dy], fill=(232, 192, 122, 150), width=dh)
+    dd.polygon([(cx, dy - dia), (cx + dia, dy), (cx, dy + dia), (cx - dia, dy)], fill=(232, 192, 122, 230))
     base.alpha_composite(div)
     centered(h * (0.645 + 0.183 * t), 'Y A L L A   N A K H R O G', True, 0.027 * u, CREAM + (168,))
     # dots
     dots = Image.new('RGBA', (w, h), (0, 0, 0, 0)); td2 = ImageDraw.Draw(dots)
     ty = int(h * (0.71 + 0.182 * t)); rr = max(2, int(17 * k)); gap = max(6, int(68 * k))
-    for i, al in enumerate([115, 235, 115]):
+    for i, (al, col) in enumerate([(115, CREAM), (240, (232, 192, 122)), (115, CREAM)]):
         x = cx + (i - 1) * gap
-        td2.ellipse([x - rr, ty - rr, x + rr, ty + rr], fill=CREAM + (al,))
+        td2.ellipse([x - rr, ty - rr, x + rr, ty + rr], fill=col + (al,))
     base.alpha_composite(dots)
     return base.convert('RGB')
 
