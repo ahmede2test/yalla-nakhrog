@@ -84,7 +84,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
 
  return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap">
   <Link className="catalog-back" href="/catalog"><ArrowRight size={17}/> كل الأماكن</Link>
-  <div className="pd-cover-wrap">
+  <div className="pd-cover-bleed"><div className="pd-cover-wrap">
    <div className="pd-cover">
     {imageCount>0?<img className="pd-cover-photo" src={`/api/places/${place.id}/image?n=0`} alt={`صورة ${place.name}`} width={1600} height={700}/>:<span className={`reviewed-placeholder-${place.category} pd-cover-fallback`} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={place.category} size={84}/></span>}
    </div>
@@ -97,7 +97,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
     {telHref&&<a className="pd-cover-cta" href={telHref}><Phone size={18}/> اتصل الآن</a>}
     {waLink&&<a className="pd-cover-cta is-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> واتساب</a>}
    </div>}
-  </div>
+  </div></div>
   <nav className="pd-tabs" aria-label="أقسام صفحة المكان">
    <a href="#pd-profile">البروفايل</a>
    {menuItems.length>0&&<a href="#pd-menu">المنيو</a>}
