@@ -68,6 +68,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Install site launcher icons (adaptive + legacy)
+        run: |
+          RES=android/app/src/main/res
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp play-store/app-icons/android/mipmap-$d/*.png "$RES/mipmap-$d/"
+          done
+          mkdir -p "$RES/mipmap-anydpi-v26" "$RES/values"
+          cp play-store/app-icons/android/mipmap-anydpi-v26/*.xml "$RES/mipmap-anydpi-v26/"
+          cp play-store/app-icons/android/values/ic_launcher_background.xml "$RES/values/"
+          ls "$RES/mipmap-xxxhdpi" "$RES/mipmap-anydpi-v26"
+
       - name: Generate Android splash screens (all densities)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
@@ -154,6 +165,12 @@ jobs:
         run: |
           npx cap add ios
           npx cap sync ios
+
+      - name: Install site app icon (AppIcon set)
+        run: |
+          rm -rf ios/App/App/Assets.xcassets/AppIcon.appiconset
+          cp -R play-store/app-icons/ios/AppIcon.appiconset ios/App/App/Assets.xcassets/AppIcon.appiconset
+          ls ios/App/App/Assets.xcassets/AppIcon.appiconset
 
       - name: Build unsigned iOS app
         working-directory: ios

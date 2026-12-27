@@ -12,7 +12,7 @@ const config: NextConfig = {
       "img-src 'self' data: blob: https://api.maptiler.com https://*.maptiler.com https://tile.openstreetmap.org",
       "font-src 'self' data:",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.maptiler.com https://router.project-osrm.org https://nominatim.openstreetmap.org https://api.hcaptcha.com" + (isProd ? '' : ' ws://localhost:* http://localhost:*'),
-      "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com",
+      "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com https://www.youtube-nocookie.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
