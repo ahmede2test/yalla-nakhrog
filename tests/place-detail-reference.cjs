@@ -123,4 +123,14 @@ assert.match(css, /\.sug-track\{/, 'css suggested track');
 assert.match(css, /\.pd-gallery-grid\{/, 'css gallery grid');
 assert.match(layout, /<ScrollReveal\/>/, 'scroll reveal mounted globally');
 
+// --- Favorites page: professional grid cards with remove ---
+const favoritesComp = read('src/components/CatalogFavorites.tsx');
+assert.match(favoritesComp, /layout="grid"/, 'favorites render as grid cards');
+assert.match(favoritesComp, /onRemove/, 'favorites cards wire the remove action');
+assert.match(suggested, /onRemove/, 'shared card supports remove mode');
+assert.doesNotMatch(favoritesComp, /saved-list/, 'plain favorites rows retired');
+assert.match(css, /\.sug-grid\{/, 'css favorites grid');
+assert.match(css, /\.sug-remove\{/, 'css card remove button');
+assert.match(css, /\.favorites-head\{/, 'css favorites heading');
+
 console.log('place detail reference-structure guard checks passed');
