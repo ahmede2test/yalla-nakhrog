@@ -35,7 +35,7 @@ export default async function AboutPage() {
       <div className="about-stats">
        <div><b>{placeCount > 0 ? placeCount.toLocaleString('ar-EG') : '—'}</b><span>مكان منشور بعد المراجعة</span></div>
        <div><b>٣</b><span>تصنيفات: مطاعم وكافيهات وترفيه</span></div>
-       <div><b><bdi>١٠٠٪</bdi></b><span>مراجعة بشرية قبل النشر</span></div>
+       <div><b dir="ltr">100%</b><span>مراجعة بشرية قبل النشر</span></div>
       </div>
      </div>
      <div className="info-art" role="img" aria-label="صورة توضيحية لجلسة وخروجة">

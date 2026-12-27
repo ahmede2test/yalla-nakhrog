@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,Navigation,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
+import {Signal,Wifi,BatteryFull,Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,Navigation,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 
 function Faq({q,open=false,children}:{q:string;open?:boolean;children:React.ReactNode}){
@@ -62,7 +62,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    <article className="gp-card">
     <h3><Smartphone size={19}/> أندرويد — كروم</h3>
     <div className="gp-phone" aria-hidden="true">
-     <div className="gp-notch"/>
+     <div className="gp-notch"/><div className="gp-statusbar"><span>٩:٤١</span><span className="gp-sicons"><Signal size={10}/><Wifi size={10}/><BatteryFull size={13}/></span></div>
      <div className="gp-screen">
       <div className="gp-url">yalla-nakhrog.vercel.app</div>
       <div className="gp-hero">يلا نخرج</div>
@@ -82,8 +82,8 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    </article>
    <article className="gp-card">
     <h3><Smartphone size={19}/> آيفون — سفاري</h3>
-    <div className="gp-phone" aria-hidden="true">
-     <div className="gp-notch"/>
+    <div className="gp-phone island" aria-hidden="true">
+     <div className="gp-notch"/><div className="gp-statusbar"><span>٩:٤١</span><span className="gp-sicons"><Signal size={10}/><Wifi size={10}/><BatteryFull size={13}/></span></div>
      <div className="gp-screen">
       <div className="gp-url">yalla-nakhrog.vercel.app</div>
       <div className="gp-hero">يلا نخرج</div>
@@ -140,7 +140,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    <article className="gp-card">
     <h3><UserPlus size={19}/> إنشاء الحساب</h3>
     <div className="gp-phone" aria-hidden="true">
-     <div className="gp-notch"/>
+     <div className="gp-notch"/><div className="gp-statusbar"><span>٩:٤١</span><span className="gp-sicons"><Signal size={10}/><Wifi size={10}/><BatteryFull size={13}/></span></div>
      <div className="gp-screen">
       <div className="gp-url">yalla-nakhrog.vercel.app/account</div>
       <div className="gp-hero">حساب يلا نخرج</div>
@@ -161,7 +161,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    <article className="gp-card">
     <h3><ShieldCheck size={19}/> كود التحقق بخطوتين</h3>
     <div className="gp-phone" aria-hidden="true">
-     <div className="gp-notch"/>
+     <div className="gp-notch"/><div className="gp-statusbar"><span>٩:٤١</span><span className="gp-sicons"><Signal size={10}/><Wifi size={10}/><BatteryFull size={13}/></span></div>
      <div className="gp-screen">
       <div className="gp-url">yalla-nakhrog.vercel.app/account</div>
       <div className="gp-hero">التحقق بخطوتين</div>
@@ -183,7 +183,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
   <article className="gp-card" style={{marginTop:22}}>
    <div className="gp-wide">
     <div className="gp-phone" aria-hidden="true">
-     <div className="gp-notch"/>
+     <div className="gp-notch"/><div className="gp-statusbar"><span>٩:٤١</span><span className="gp-sicons"><Signal size={10}/><Wifi size={10}/><BatteryFull size={13}/></span></div>
      <div className="gp-screen">
       <div className="gp-url">play.google.com/store</div>
       <div className="gp-store">
