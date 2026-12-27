@@ -133,4 +133,11 @@ assert.match(css, /\.sug-grid\{/, 'css favorites grid');
 assert.match(css, /\.sug-remove\{/, 'css card remove button');
 assert.match(css, /\.favorites-head\{/, 'css favorites heading');
 
+assert.match(favoritesComp, /saved-count/, 'saved places count line');
+assert.match(css, /\.saved-count\{/, 'css saved count');
+// Layout-critical favorites styles must never be trapped inside the
+// reduced-motion media block (they silently vanish for those users).
+const motionClose = css.indexOf('\n}', css.indexOf('.rv-init{'));
+assert(motionClose > 0 && css.indexOf('.sug-grid{') > motionClose, 'favorites grid styles outside reduced-motion block');
+
 console.log('place detail reference-structure guard checks passed');
