@@ -1253,3 +1253,7 @@ button.pd-pill{font:inherit;cursor:pointer}
 .home-reviewed-head{flex-direction:column;align-items:center;text-align:center;justify-content:center}
 .home-reviewed .filter-row{justify-content:center}
 .home-reviewed-all{margin-inline:auto}
+
+/* ===== PR #68: store badges image also lives in the guide install section ===== */
+.yg-badges{background:#2e4a3e;border-radius:18px;padding:22px;display:flex;justify-content:center;margin-top:18px}
+.yg-badges img{width:min(340px,100%);height:auto;display:block}
