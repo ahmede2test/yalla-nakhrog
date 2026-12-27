@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Generate Yalla Nakhrog social-media brand assets (icon #2, PR #85).
+"""Generate Yalla Nakhrog social-media brand assets (icon #2, PR #85/#88).
 
-Outputs (official platform sizes):
+v2 (PR #88, owner-requested "distinctive" covers): warm real cafe photo
+(public/images/cafe-2.webp) under a burgundy wash, the door glyph inside
+a glowing gold double-ring badge, soft text shadows. Same lockup copy
+and the same official output sizes as v1:
+
   avatar-1024.png            1024x1024  profile picture (FB/IG/TikTok/X/WhatsApp/YouTube)
   facebook-cover.png         1640x924   Facebook page cover
   youtube-banner.png         2560x1440  YouTube channel banner (lockup inside the 1235x338 safe area)
@@ -14,12 +18,11 @@ pipeline as the store splash). Run:
   PYTHONPATH=/tmp/pylibs python3 play-store/social/gen_social_assets.py
 """
 import importlib.util
-import random
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 PLAY = HERE.parent
@@ -33,97 +36,131 @@ _spec.loader.exec_module(_gs)
 draw_centered = _gs.draw_centered
 
 BURGUNDY = (125, 45, 50)      # #7D2D32
-BURGUNDY_LIGHT = (150, 58, 64)
+DARK = (32, 9, 12)            # text shadow
 CREAM = (255, 250, 244)       # #FFFAF4
 GOLD = (201, 162, 75)         # #C9A24B
 TITLE_AR = 'يلا نخرج'
 TITLE_LATIN = 'YALLA NAKHROG'
 TAGLINE = 'خروجات حلوة، قريبة منك'
 PLACE = 'شبين الكوم · المنوفية'
+PHOTO = ROOT / 'public/images/cafe-2.webp'
 
 
-def gradient(w, h, c1=BURGUNDY, c2=BURGUNDY_LIGHT):
-    """Diagonal burgundy gradient with a soft centre glow."""
-    x = np.linspace(0, 1, w)[None, :]
-    y = np.linspace(0, 1, h)[:, None]
-    t = (x * 0.65 + y * 0.35)[:, :, None]
-    a = np.array(c1, float)[None, None, :]
-    b = np.array(c2, float)[None, None, :]
-    img = a + (b - a) * t
-    yy, xx = np.mgrid[0:h, 0:w]
-    d = np.sqrt(((xx - w / 2) / (w * 0.62)) ** 2 + ((yy - h / 2) / (h * 0.62)) ** 2)
-    glow = np.clip(1 - d, 0, 1)[:, :, None] * 26
-    out = np.clip(img + glow, 0, 255).astype(np.uint8)
-    return Image.fromarray(out, 'RGB').convert('RGBA')
+# ---------------------------------------------------------------- helpers
+def crop_cover(w, h, fx=0.5, fy=0.55):
+    """Warm cafe photo cropped to exactly w×h around a focus point."""
+    src = Image.open(PHOTO).convert('RGB')
+    iw, ih = src.size
+    scale = max(w / iw, h / ih)
+    nw, nh = int(iw * scale + 0.5), int(ih * scale + 0.5)
+    src = src.resize((nw, nh), Image.LANCZOS)
+    left = min(max(int((nw - w) * fx), 0), nw - w)
+    top = min(max(int((nh - h) * fy), 0), nh - h)
+    return src.crop((left, top, left + w, top + h)).convert('RGBA')
 
 
-def confetti(draw, w, h, n=110, seed=7):
-    rnd = random.Random(seed)
-    for _ in range(n):
-        cx, cy = rnd.randrange(w), rnd.randrange(h)
-        r = rnd.randrange(3, 11)
-        color = GOLD if rnd.random() < 0.55 else CREAM
-        alpha = rnd.randrange(35, 115)
-        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color + (alpha,))
+def wash(img, mode, cx=None, cy=None):
+    """Burgundy wash over the photo so cream/gold text stays readable."""
+    w, h = img.size
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    if mode == 'bottom':                       # strong at the bottom
+        a = 0.16 + 0.72 * (yy / h) ** 1.4
+    elif mode == 'cover':                      # overall + centre pool
+        ccx = w / 2 if cx is None else cx
+        ccy = h * 0.52 if cy is None else cy
+        d = np.sqrt(((xx - ccx) / (w * 0.42)) ** 2 + ((yy - ccy) / (h * 0.42)) ** 2)
+        a = 0.34 + 0.85 * np.clip(1 - d, 0, 1) ** 1.5 + 0.30 * (yy / h)
+    else:                                      # 'side': even wash + centre pool
+        ccx = w / 2 if cx is None else cx
+        ccy = h / 2 if cy is None else cy
+        d = np.sqrt(((xx - ccx) / (w * 0.40)) ** 2 + ((yy - ccy) / (h * 0.55)) ** 2)
+        a = 0.42 + 0.75 * np.clip(1 - d, 0, 1) ** 1.5
+    a = np.clip(a, 0, 0.93)[:, :, None]
+    base = np.array(img.convert('RGB'), float)
+    burg = np.array(BURGUNDY, float)[None, None, :]
+    out = burg * a + base * (1 - a)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
 def paste_glyph(img, px, cx, cy):
-    """Transparent door glyph ('fg' raster) centred at (cx, cy); the glyph
-    itself occupies roughly the central 55% of the canvas."""
+    """Transparent door glyph ('fg' raster); glyph ≈ central 55% of canvas."""
     tile = icon(px, 'fg').convert('RGBA')
     img.alpha_composite(tile, (int(cx - px / 2), int(cy - px / 2)))
     return tile
 
 
-def paste_icon(img, px, cx, cy):
-    tile = icon(px, 'full').convert('RGBA')
-    img.alpha_composite(tile, (int(cx - px / 2), int(cy - px / 2)))
-    return tile
+def sparkle(draw, cx, cy, s, color=GOLD + (255,)):
+    draw.line([(cx - s, cy), (cx + s, cy)], fill=color, width=4)
+    draw.line([(cx, cy - s), (cx, cy + s)], fill=color, width=4)
+    draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=color)
+
+
+def ring_badge(img, cx, cy, r):
+    """Door glyph inside a glowing gold double ring, with sparkles."""
+    glow = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([cx - r * 1.22, cy - r * 1.22, cx + r * 1.22, cy + r * 1.22],
+               fill=GOLD + (52,))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(28)))
+    paste_glyph(img, int(r * 2.6), cx, cy)
+    draw = ImageDraw.Draw(img)
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=GOLD + (255,),
+                 width=max(4, r // 20))
+    r2 = r * 0.87
+    draw.ellipse([cx - r2, cy - r2, cx + r2, cy + r2], outline=GOLD + (170,),
+                 width=max(2, r // 45))
+    sparkle(draw, cx - r * 1.28, cy - r * 0.62, max(7, r // 12))
+    sparkle(draw, cx + r * 1.22, cy + r * 0.48, max(6, r // 15))
+    sparkle(draw, cx + r * 0.55, cy - r * 1.30, max(5, r // 18))
+
+
+def shadow_text(draw, cx, baseline, weight, text, size, fill, **kw):
+    draw_centered(draw, cx + 3, baseline + 4, weight, text, size, DARK + (165,), **kw)
+    return draw_centered(draw, cx, baseline, weight, text, size, fill, **kw)
 
 
 def latin(draw, cx, baseline, size, fill, tracking=10):
-    return draw_centered(draw, cx, baseline, 'semi', TITLE_LATIN, size, fill,
-                         direction='ltr', script='Latn', lang='en', tracking=tracking)
+    return shadow_text(draw, cx, baseline, 'semi', TITLE_LATIN, size, fill,
+                       direction='ltr', script='Latn', lang='en', tracking=tracking)
 
 
-def divider(draw, cx, y, half=110, color=GOLD, width=5):
-    draw.line([(cx - half, y), (cx + half, y)], fill=color + (255,), width=width)
+def divider(draw, cx, y, half=120, width=5):
+    draw.line([(cx - half, y), (cx + half, y)], fill=GOLD + (255,), width=width)
+    draw.ellipse([cx - 6, y - 6, cx + 6, y + 6], fill=GOLD + (255,))
 
 
-def lockup_center(img, cx, top, icon_px, title_px, latin_px, tag_px, place_px=None):
-    """Centred vertical lockup; returns the y just below the lockup."""
+def lockup_center(img, cx, badge_cy, r, title_px, latin_px, tag_px, place_px=None):
     draw = ImageDraw.Draw(img)
-    paste_glyph(img, icon_px, cx, top + icon_px / 2)
-    y = top + icon_px * 0.82 + title_px * 0.95
-    draw_centered(draw, cx, y, 'bold', TITLE_AR, title_px, CREAM + (255,))
+    ring_badge(img, cx, badge_cy, r)
+    y = badge_cy + r + title_px * 0.98
+    shadow_text(draw, cx, y, 'bold', TITLE_AR, title_px, CREAM + (255,))
     y += title_px * 0.42 + latin_px * 0.9
     latin(draw, cx, y, latin_px, GOLD + (255,))
-    y += title_px * 0.34
+    y += title_px * 0.36
     divider(draw, cx, y)
     y += tag_px * 1.05
-    draw_centered(draw, cx, y, 'med', TAGLINE, tag_px, CREAM + (255,))
+    shadow_text(draw, cx, y, 'med', TAGLINE, tag_px, CREAM + (255,))
     if place_px:
         y += place_px * 1.2
-        draw_centered(draw, cx, y, 'semi', PLACE, place_px, GOLD + (255,))
+        shadow_text(draw, cx, y, 'semi', PLACE, place_px, GOLD + (255,))
     return y
 
 
-def lockup_side(img, cx, cy, icon_px, title_px, latin_px, tag_px):
-    """Horizontal lockup (icon + text side by side) centred at (cx, cy)."""
+def lockup_side(img, cx, cy, r, title_px, latin_px, tag_px):
+    """Horizontal lockup (ring badge + text) centred at (cx, cy)."""
     draw = ImageDraw.Draw(img)
     title_w = _gs.shaped_width(_gs._font_file('bold'), TITLE_AR, title_px, 'rtl', 'Arab', 'ar')
-    gap = title_px * 0.5
-    total_w = icon_px + gap + title_w
-    ix = cx - total_w / 2 + icon_px / 2
-    paste_glyph(img, icon_px, ix, cy)
-    tx = cx - total_w / 2 + icon_px + gap + title_w / 2
-    y = cy - title_px * 0.42
-    draw_centered(draw, tx, y, 'bold', TITLE_AR, title_px, CREAM + (255,))
-    y += title_px * 0.4 + latin_px * 0.95
-    draw_centered(draw, tx, y, 'semi', TITLE_LATIN, latin_px, GOLD + (255,),
-                  direction='ltr', script='Latn', lang='en', tracking=8)
+    gap = title_px * 0.55
+    total_w = r * 2 + gap + title_w
+    ix = cx - total_w / 2 + r
+    ring_badge(img, ix, cy, r)
+    tx = cx - total_w / 2 + r * 2 + gap + title_w / 2
+    y = cy - title_px * 0.40
+    shadow_text(draw, tx, y, 'bold', TITLE_AR, title_px, CREAM + (255,))
+    y += title_px * 0.40 + latin_px * 0.95
+    latin(draw, tx, y, latin_px, GOLD + (255,), tracking=8)
     y += latin_px * 0.6 + tag_px * 0.95
-    draw_centered(draw, tx, y, 'med', TAGLINE, tag_px, CREAM + (255,))
+    shadow_text(draw, tx, y, 'med', TAGLINE, tag_px, CREAM + (255,))
 
 
 def save(img, name):
@@ -136,46 +173,40 @@ def main():
     # 1) Avatar — full-bleed icon tile (platforms circle-crop it safely)
     save(icon(1024, 'full'), 'avatar-1024.png')
 
-    # 2) Facebook page cover 1640x924 — centred lockup
-    img = gradient(1640, 924)
-    confetti(ImageDraw.Draw(img), 1640, 924)
-    lockup_center(img, 820, 58, 520, 140, 44, 54, 40)
+    # 2) Facebook page cover 1640x924 — photo + centred ring lockup
+    img = wash(crop_cover(1640, 924, fy=0.62), 'cover')
+    lockup_center(img, 820, 296, 132, 158, 46, 54, 40)
     save(img, 'facebook-cover.png')
 
     # 3) YouTube banner 2560x1440 — horizontal lockup inside safe area
-    img = gradient(2560, 1440)
-    confetti(ImageDraw.Draw(img), 2560, 1440, n=150, seed=11)
-    lockup_side(img, 1280, 720, 380, 118, 40, 50)
+    img = wash(crop_cover(2560, 1440, fy=0.58), 'side')
+    lockup_side(img, 1280, 720, 118, 118, 40, 50)
     save(img, 'youtube-banner.png')
 
     # 4) X header 1500x500 — horizontal lockup, bottom-left kept clear for avatar
-    img = gradient(1500, 500)
-    confetti(ImageDraw.Draw(img), 1500, 500, n=70, seed=23)
-    lockup_side(img, 830, 250, 420, 112, 38, 46)
+    img = wash(crop_cover(1500, 500, fy=0.60), 'side')
+    lockup_side(img, 840, 250, 104, 112, 38, 46)
     save(img, 'x-header.png')
 
-    # 5) Launch post 1080x1080 — light cream canvas
-    img = Image.new('RGBA', (1080, 1080), CREAM + (255,))
+    # 5) Launch post 1080x1080 — photo square with centred badge lockup
+    img = wash(crop_cover(1080, 1080, fy=0.45), 'bottom')
     draw = ImageDraw.Draw(img)
-    confetti(draw, 1080, 1080, n=80, seed=5)
-    paste_icon(img, 380, 540, 255)
-    draw_centered(draw, 540, 640, 'bold', 'أهلاً بيكم في يلا نخرج', 88, BURGUNDY + (255,))
-    draw_centered(draw, 540, 735, 'semi', 'خروجات شبين الكوم والمنوفية في مكان واحد', 50, (90, 60, 55, 255))
-    divider(draw, 540, 795, half=130, width=6)
-    draw_centered(draw, 540, 885, 'med', 'مطاعم · كافيهات · أماكن حلوة', 52, BURGUNDY + (255,))
-    draw_centered(draw, 540, 985, 'semi', 'ضيف مكانك مجانًا — اللينك في البايو', 44, GOLD + (255,))
+    ring_badge(img, 540, 352, 138)
+    shadow_text(draw, 540, 692, 'bold', 'أهلاً بيكم في يلا نخرج', 86, CREAM + (255,))
+    shadow_text(draw, 540, 776, 'semi', 'خروجات شبين الكوم والمنوفية في مكان واحد', 50, GOLD + (255,))
+    divider(draw, 540, 824, half=125, width=6)
+    shadow_text(draw, 540, 948, 'med', 'ضيف مكانك مجانًا — اللينك في البايو', 46, CREAM + (255,))
     save(img, 'launch-post-1080.png')
 
-    # 6) Story / reel cover 1080x1920 — burgundy vertical
-    img = gradient(1080, 1920)
-    confetti(ImageDraw.Draw(img), 1080, 1920, n=130, seed=31)
+    # 6) Story / reel cover 1080x1920 — photo vertical with badge lockup
+    img = wash(crop_cover(1080, 1920, fy=0.40), 'bottom')
     draw = ImageDraw.Draw(img)
-    paste_glyph(img, 760, 540, 430)
-    draw_centered(draw, 540, 815, 'bold', 'خروجة النهاردة؟', 118, CREAM + (255,))
-    draw_centered(draw, 540, 960, 'bold', TITLE_AR, 96, GOLD + (255,))
-    divider(draw, 540, 1030, half=140, width=6)
-    draw_centered(draw, 540, 1145, 'med', 'مطاعم · كافيهات · أماكن حلوة في شبين', 54, CREAM + (255,))
-    draw_centered(draw, 540, 1720, 'semi', 'تابعنا — اللينك في البايو', 50, GOLD + (255,))
+    ring_badge(img, 540, 500, 165)
+    shadow_text(draw, 540, 862, 'bold', 'خروجة النهاردة؟', 112, CREAM + (255,))
+    shadow_text(draw, 540, 992, 'bold', TITLE_AR, 94, GOLD + (255,))
+    divider(draw, 540, 1048, half=135, width=6)
+    shadow_text(draw, 540, 1162, 'med', 'مطاعم · كافيهات · أماكن حلوة في شبين', 52, CREAM + (255,))
+    shadow_text(draw, 540, 1748, 'semi', 'تابعنا — اللينك في البايو', 50, GOLD + (255,))
     save(img, 'story-1080x1920.png')
 
 
