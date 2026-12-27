@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {Signal,Wifi,BatteryFull,Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,Navigation,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store} from 'lucide-react';
+import {Signal,Wifi,BatteryFull,Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store,Megaphone,Crown} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 
 function Faq({q,open=false,children}:{q:string;open?:boolean;children:React.ReactNode}){
@@ -10,15 +10,21 @@ function Checks({items}:{items:string[]}){
  return <ul className="yg-checks">{items.map(item=><li key={item}><Check size={17}/><span>{item}</span></li>)}</ul>;
 }
 
-export const metadata: Metadata = { title: 'دليل الاستخدام | يلا نخرج', description: 'إزاي تستخدم يلا نخرج خطوة بخطوة: البحث عن مكان، الخريطة، حفظ المفضلة، إضافة مكانك للمراجعة، وتثبيت التطبيق على موبايلك.', alternates: { canonical: '/guide' } };
+export const metadata: Metadata = { title: 'دليل الاستخدام | يلا نخرج', description: 'إزاي تستخدم يلا نخرج خطوة بخطوة حسب انت مين: الزائر بيتصفح ويلاقي خروجة، والحساب والتسجيل، وصاحب المكان بينشر ويتابع، وخدمة الإعلان والباقات، وتثبيت التطبيق على موبايلك.', alternates: { canonical: '/guide' } };
 export default function GuidePage(){return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap guide-wrap">
  <section className="yg-hero">
   <span className="yg-kicker"><ClipboardCheck size={15}/> دليل الاستخدام — شبين الكوم</span>
-  <h1>كل يوزر ليه <em>شغله.</em></h1>
-  <p>يلا نخرج دليل خروجات شبين الكوم والمنوفية. الأماكن بتظهر في الدليل وعلى الخريطة بعد ما صاحب المكان يبعتها ومدير الموقع يوافق عليها — بالصور والإحداثيات اللي صاحب المكان حدّدها بنفسه.</p>
+  <h1>إزاي تستخدم يلا نخرج؟ <em>اختار رحلتك.</em></h1>
+  <p>يلا نخرج دليل خروجات شبين الكوم والمنوفية، وكل واحد ليه مكانه هنا: زائر بيدوّر على خروجة، وصاحب حساب، وصاحب مكان عايز يتنشر ويتشاف، وصاحب مكان عايز إعلان يوصل مكانه لناس أكتر. اختار اللي يناسبك من تحت وهنمشي معاك خطوة خطوة.</p>
   <div className="yg-hero-actions">
    <Link className="yg-btn-primary" href="/explore">استكشف الأماكن الآن </Link>
    <Link className="yg-btn-ghost" href="/add-place">أضف مكانك</Link>
+  </div>
+  <div className="yg-hero-actions" style={{marginTop:14}}>
+   <a className="yg-btn-ghost" href="#yg-user-title">أنا زائر</a>
+   <a className="yg-btn-ghost" href="#yg-account-title">عندي حساب / لسه هسجل</a>
+   <a className="yg-btn-ghost" href="#owner-guide">عندي مكان</a>
+   <a className="yg-btn-ghost" href="#advertise-guide">عايز إعلان لمكاني</a>
   </div>
   <div className="yg-hero-points">
    <span><Search size={16}/> من غير حساب تقدر تتفرج وتبحث</span>
@@ -28,17 +34,17 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
  </section>
 
  <section className="yg-chapter" aria-labelledby="yg-user-title">
-  <div className="yg-chapter-head"><h2 id="yg-user-title">دليل المستخدم</h2><span className="yg-rule"/></div>
-  <p className="yg-chapter-sub">جاي تتفرج وتكتشف أماكن شبين الكوم؟ كل اللي تحتاجه من غير ما تعمل أي حساب.</p>
+  <div className="yg-chapter-head"><h2 id="yg-user-title">دليل المستخدم — أنت زائر؟</h2><span className="yg-rule"/></div>
+  <p className="yg-chapter-sub">شوفت الموقع وعايز تلاقي خروجة حلوة؟ كل اللي تحت ده ليك — من غير ما تعمل أي حساب. ادخل، دوّر، شوف الصور والمواعيد، واحفظ اللي يعجبك على موبايلك.</p>
   <div className="yg-cards">
    <section className="guide-feature yg-card">
     <div className="yg-icon-tile"><Search size={30}/></div>
     <h3>زائر بدون حساب</h3>
-    <p>يقدر يتفرج على الدليل والخريطة، ويشوف تفاصيل أي مكان منشور كاملة قبل ما يروح. الحساب مش شرط أبدًا للتصفح.</p>
+    <p>تقدر تتفرج على الدليل والخريطة، وتشوف تفاصيل أي مكان منشور كاملة قبل ما تروح. الحساب مش شرط أبدًا للتصفح.</p>
     <Checks items={[
-     'يبحث بالاسم أو التصنيف (مطعم، كافيه، ترفيه) ويتصفح الخريطة',
-     'يشوف العنوان والهاتف والمواعيد والوصف وصور المكان وموقعه على الخريطة',
-     'يحفظ أماكن في «المحفوظات» على جهازه الحالي — من غير حساب، وبتختفي لو مسح بيانات المتصفح أو فتح من جهاز تاني',
+     'دوّر بالاسم أو التصنيف (مطعم، كافيه، ترفيه) وتصفح الخريطة',
+     'شوف العنوان والهاتف والمواعيد والوصف وصور المكان وموقعه على الخريطة',
+     'احفظ أماكن في «المحفوظات» على جهازك الحالي — من غير حساب، وبتختفي لو مسحت بيانات المتصفح أو فتحت من جهاز تاني',
     ]}/>
     <Link className="yg-card-link" href="/explore">استكشف الأماكن الآن </Link>
    </section>
@@ -108,64 +114,6 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
   <div className="yg-badges"><img src="/brand/app-badges.png" width={1520} height={330} alt="شعارا تنزيل يلا نخرج من متجر آبل على آيفون ومن جوجل بلاي على أندرويد"/></div>
  </section>
 
- <section id="store-launch" className="yg-chapter" aria-labelledby="yg-store-title">
-  <div className="yg-chapter-head"><h2 id="yg-store-title">من الموقع للتطبيق على المتجر — إيه المطلوب؟</h2><span className="yg-rule"/></div>
-  <p className="yg-chapter-sub">الموقع والتطبيق شغالين دلوقتي بالكامل. دي الخطوات الباقية بس عشان التطبيق ينزل على Google Play وApp Store بشكل رسمي — وكل خطوة فيهم مرة واحدة بس.</p>
-  <div className="gp-grid">
-   <article className="gp-card">
-    <h3>١) حماية إنشاء الحساب (الكابتشا)</h3>
-    <ol className="gp-steps">
-     <li>يعني إيه؟ اختبار صغير («أنا مش روبوت») بيظهر عند إنشاء حساب جديد، عشان البرامج المؤتمتة متعملش حسابات مزيفة وسبام.</li>
-     <li>الكود جاهز عندنا من الأول. الناقص بس مفتاح مجاني من موقع Cloudflare (اسمه Turnstile) بنحطه في إعدادات الموقع، ونفعّل نفس المفتاح من لوحة Supabase.</li>
-     <li>لحد ما المفتاح يتحط، إنشاء الحسابات شغال عادي — من غير الاختبار ده بس.</li>
-    </ol>
-   </article>
-   <article className="gp-card">
-    <h3>٢) ختم التطبيق للتوقيع (الكيستور)</h3>
-    <ol className="gp-steps">
-     <li>يعني إيه؟ كل تطبيق على المتجر لازم «ختم» رقمي خاص بصاحبه يثبت إن النسخة دي منه. الختم ده ملف واحد بنعمله مرة واحدة ونحتفظ بيه.</li>
-     <li>النسخ اللي بنطلعها حاليًا صالحة للتثبيت والتجربة على الموبايل، بس Google Play بيرفض أي نسخة من غير ختم.</li>
-     <li>بنحط الختم بصيغة مشفرة في أسرار GitHub مرة واحدة، وبعدها كل النسخ الجاية بتتختم لوحدها تلقائيًا. خطوة الآيفون الأخيرة بس بتحتاج جهاز Mac.</li>
-    </ol>
-   </article>
-   <article className="gp-card">
-    <h3>٣) صور المتجر وقياس الأداء</h3>
-    <ol className="gp-steps">
-     <li>يعني إيه؟ صفحة التطبيق على المتجر بتحتاج صور من جوه التطبيق عشان الناس تشوف شكله قبل ما تحمّله.</li>
-     <li>بنصوّر الشاشات الرئيسية من الموبايل (الرئيسية وصفحة مكان والخريطة) وبنرفعها في صفحة التطبيق على المتجر.</li>
-     <li>وLighthouse أداة جوّه متصفح كروم بتقيس سرعة الموقع وجودة الـSEO وتديك درجات — تشغيلها دقيقة واحدة من تبويب DevTools، ومفيدة تعرف بيها حالة موقعك.</li>
-    </ol>
-   </article>
-  </div>
- </section>
-
- <section id="owner-guide" className="yg-chapter" aria-labelledby="yg-owner-title">
-  <div className="yg-chapter-head"><h2 id="yg-owner-title">دليل صاحب المكان خطوة بخطوة</h2><span className="yg-rule"/></div>
-  <p className="yg-chapter-sub">من أول ما تضيف مكانك لحد ما تتبع أداءه — كل اللي تقدر تعمله من مساحة صاحب المكان، والإدراج الأساسي مجاني بالكامل.</p>
-  <div className="gp-grid">
-   <article className="gp-card">
-    <h3>أضف مكانك وانشره</h3>
-    <ol className="gp-steps">
-     <li>اعمل حسابك من صفحة الحساب — كل حساب جديد بيبقى صاحب مكان تلقائيًا.</li>
-     <li>من «مساحة صاحب المكان» املى الاسم والنوع والعنوان والمواعيد والنبذة، وحدد موقعك على الخريطة بالإحداثيات.</li>
-     <li>ارفع صور مكانك، وملف المنيو كاملًا (PDF أو صورة) من «ملفات المكان» — أو اكتب الأصناف يدويًا، الاتنين شغالين.</li>
-     <li>عايز فيديو؟ الصق لينك يوتيوب أو فيميو أو ملف فيديو مباشر، أو ارفع ملف فيديو بنفسك — الزائر هيشوفه جوه صفحة مكانك.</li>
-     <li>احفظ المسودة وابعتها للمراجعة. المكان بيظهر للعامة بعد موافقة المراجع بس.</li>
-    </ol>
-   </article>
-   <article className="gp-card">
-    <h3>تابع مكانك وطوّره</h3>
-    <ol className="gp-steps">
-     <li>«تنبيهاتك»: رسائل الزوار الجديدة وقرارات المراجعة بتظهر هنا أول بأول — وردّ على الزوار من نفس المساحة.</li>
-     <li>«أداء أماكنك»: مشاهدات صفحتك وضغطات الاتصال والاتجاهات ورسائل الزوار لآخر ٣٠ يوم.</li>
-     <li>مكانك منشور من عندنا ومش مربوط بحسابك؟ افتح صفحته ودوس «أنت صاحب المكان ده؟» واطلب الملكية برقم موبايلك.</li>
-     <li>عايز ظهور أكتر؟ شوف «الخدمات الإعلانية» وباقات الظهور المميّز بأسعار بسيطة تبدأ من ٤٩٩ جنيه شهريًا.</li>
-    </ol>
-   </article>
-  </div>
-  <p className="gp-note">كزوّار كمان: في «استكشف الأماكن» تقدر تفعّل فلتر «مفتوح الآن فقط» وتظبط الترتيب على «الأقرب إليّ» عشان تلاقي خروجة شغّالة قريبة منك على طول.</p>
- </section>
-
  <section className="yg-chapter" aria-labelledby="yg-account-title">
   <div className="yg-chapter-head"><h2 id="yg-account-title">الحساب والدخول</h2><span className="yg-rule"/></div>
   <p className="yg-chapter-sub">مفيش حاجة اسمها «لازم تسجل دخول عشان تتفرج» — الحساب لأصحاب الأماكن بس، والجلسة بتفضل معاك مدة طويلة من غير ما تدخل كل مرة.</p>
@@ -192,10 +140,8 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
     ]}/>
    </section>
   </div>
- </section>
 
- <section className="yg-chapter" aria-labelledby="yg-register-title">
-  <div className="yg-chapter-head"><h2 id="yg-register-title">التسجيل والتحقق خطوة بخطوة</h2><span className="yg-rule"/></div>
+  <div className="yg-chapter-head" style={{marginTop:44}}><h3 id="yg-register-title" style={{fontSize:22}}>التسجيل والتحقق خطوة بخطوة</h3><span className="yg-rule"/></div>
   <p className="yg-chapter-sub">كل اللي هيعدّي عليك من أول فتح الحساب لحد ما تدخل — مصوّر خطوة بخطوة من غير تخمين.</p>
   <div className="gp-grid">
    <article className="gp-card">
@@ -270,10 +216,40 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
   <p className="gp-note">تنبيه مهم: إنشاء حساب يلا نخرج نفسه بيتم بالإيميل وكلمة السر بس ومش محتاج أي تطبيق — تطبيق المصادقة ليه لازمة بس لو حسابك مفعّل فيه التحقق بخطوتين وظهرت لك شاشة الكود. لو الشاشة دي ما ظهرتش، نزّله مش هيفرق معاك في حاجة.</p>
  </section>
 
- <section className="yg-chapter" aria-labelledby="yg-owner-title">
-  <div className="yg-chapter-head"><h2 id="yg-owner-title">دليل أصحاب الأماكن</h2><span className="yg-rule"/></div>
-  <p className="yg-chapter-sub">عندك مكان وعايز تعرفه لأهل شبين الكوم؟ دي خطواتك من أول التسجيل لحد النشر.</p>
-  <div className="yg-cards">
+ <section id="owner-guide" className="yg-chapter" aria-labelledby="yg-owner-title">
+  <div className="yg-chapter-head"><h2 id="yg-owner-title">دليل أصحاب الأماكن خطوة بخطوة</h2><span className="yg-rule"/></div>
+  <p className="yg-chapter-sub">عندك مكان وعايز تعرفه لأهل شبين الكوم؟ دي خطواتك من أول التسجيل لحد النشر والمتابعة — والإدراج الأساسي مجاني بالكامل.</p>
+  <div className="gp-grid">
+   <article className="gp-card">
+    <h3>أضف مكانك وانشره</h3>
+    <ol className="gp-steps">
+     <li>اعمل حسابك من صفحة الحساب — كل حساب جديد بيبقى صاحب مكان تلقائيًا.</li>
+     <li>من «مساحة صاحب المكان» املى الاسم والنوع والعنوان والمواعيد والنبذة، وحدد موقعك على الخريطة بالإحداثيات.</li>
+     <li>ارفع صور مكانك، وملف المنيو كاملًا (PDF أو صورة) من «ملفات المكان» — أو اكتب الأصناف يدويًا، الاتنين شغالين.</li>
+     <li>عايز فيديو؟ الصق لينك يوتيوب أو فيميو أو ملف فيديو مباشر، أو ارفع ملف فيديو بنفسك — الزائر هيشوفه جوه صفحة مكانك.</li>
+     <li>احفظ المسودة وابعتها للمراجعة. المكان بيظهر للعامة بعد موافقة المراجع بس.</li>
+    </ol>
+   </article>
+   <article className="gp-card">
+    <h3>تابع مكانك وطوّره</h3>
+    <ol className="gp-steps">
+     <li>«تنبيهاتك»: رسائل الزوار الجديدة وقرارات المراجعة بتظهر هنا أول بأول — وردّ على الزوار من نفس المساحة.</li>
+     <li>«أداء أماكنك»: مشاهدات صفحتك وضغطات الاتصال والاتجاهات ورسائل الزوار لآخر ٣٠ يوم.</li>
+     <li>مكانك منشور من عندنا ومش مربوط بحسابك؟ افتح صفحته ودوس «أنت صاحب المكان ده؟» واطلب الملكية برقم موبايلك — بتوصلنا طلباتك ولما نتأكد إن الرقم شغال بنربط المكان بحسابك وتبقى إنت صاحبه رسميًا وتقدر تعدّل وترد على زوارك.</li>
+     <li>عايز ظهور أكتر؟ شوف قسم «الخدمة الإعلانية» تحت وباقات الظهور المميّز بأسعار بسيطة تبدأ من ٤٩٩ جنيه شهريًا.</li>
+    </ol>
+   </article>
+  </div>
+  <div className="yg-steps-band">
+   <h3>كيف بيتنشر مكان؟</h3>
+   <ol className="yg-steps">
+    <li className="yg-step"><span className="yg-step-num">١</span><p><strong>صاحب المكان يضيف بياناته وصوره</strong> من مساحته — البيانات الأساسية، والإحداثيات اختياريًا من العنوان، وحتى ٤ صور.</p></li>
+    <li className="yg-step"><span className="yg-step-num">٢</span><p><strong>يدوس «إرسال للمراجعة».</strong> النسخة المرسلة بتتجمّد زي ما هي: لو عدّل مسودته بعد الإرسال، الطلب اللي عند المراجع مش بيتغير.</p></li>
+    <li className="yg-step"><span className="yg-step-num">٣</span><p><strong>المدير يراجع:</strong> موافقة فالمكان يظهر في الدليل والخريطة بالصور والإحداثيات، أو رفض بسبب واضح يرجع لصاحب المكان.</p></li>
+   </ol>
+   <Link className="yg-card-link" href="/explore">افتح دليل الأماكن </Link>
+  </div>
+  <div className="yg-cards" style={{marginTop:22}}>
    <section className="guide-feature yg-card">
     <div className="yg-icon-tile is-green"><Store size={30}/></div>
     <h3>صاحب مكان</h3>
@@ -297,15 +273,40 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
     <Link className="yg-card-link" href="/account">دخول الحساب </Link>
    </section>
   </div>
-  <div className="yg-steps-band">
-   <h3>كيف بيتنشر مكان؟</h3>
-   <ol className="yg-steps">
-    <li className="yg-step"><span className="yg-step-num">١</span><p><strong>صاحب المكان يضيف بياناته وصوره</strong> من مساحته — البيانات الأساسية، والإحداثيات اختياريًا من العنوان، وحتى ٤ صور.</p></li>
-    <li className="yg-step"><span className="yg-step-num">٢</span><p><strong>يدوس «إرسال للمراجعة».</strong> النسخة المرسلة بتتجمّد زي ما هي: لو عدّل مسودته بعد الإرسال، الطلب اللي عند المراجع مش بيتغير.</p></li>
-    <li className="yg-step"><span className="yg-step-num">٣</span><p><strong>المدير يراجع:</strong> موافقة فالمكان يظهر في الدليل والخريطة بالصور والإحداثيات، أو رفض بسبب واضح يرجع لصاحب المكان.</p></li>
-   </ol>
-   <Link className="yg-card-link" href="/explore">افتح دليل الأماكن </Link>
+  <p className="gp-note">وكزوّار كمان: في «استكشف الأماكن» تقدر تفعّل فلتر «مفتوح الآن فقط» وتظبط الترتيب على «الأقرب إليّ» عشان تلاقي خروجة شغّالة قريبة منك على طول.</p>
+ </section>
+
+ <section id="advertise-guide" className="yg-chapter" aria-labelledby="yg-adv-title">
+  <div className="yg-chapter-head"><h2 id="yg-adv-title">الخدمة الإعلانية — خلي مكانك يتشاف</h2><span className="yg-rule"/></div>
+  <p className="yg-chapter-sub">عندك مكان منشور وعايز ناس أكتر تلاقيه قبل أي مكان تاني؟ الخدمة الإعلانية بتدي مكانك أولوية ظهور في الواجهة ونتائج البحث — وبنفس الصفحة الاحترافية اللي بتحكي قصة مكانك بالصور والمنيو والعروض.</p>
+  <div className="gp-grid">
+   <article className="gp-card">
+    <h3><Megaphone size={19}/> يعني إيه خدمة إعلانية؟</h3>
+    <ol className="gp-steps">
+     <li>الإدراج في الدليل مجاني دايمًا — تضيف مكانك وتبعته للمراجعة ويتنشر بعد الموافقة من غير أي فلوس.</li>
+     <li>الخدمة الإعلانية خطوة بعد النشر: مكانك يظهر في قسم «خروجات تستاهل التجربة» في الصفحة الرئيسية، ويطلع الأول في نتائج البحث والتصنيفات، وعليه شارة «مكان مميّز».</li>
+     <li>الإعلان بييجي بعد المراجعة دايمًا — يعني مكانك موجود فعلًا وبياناته سليمة، والإعلان بيزوّد ظهوره بس.</li>
+    </ol>
+   </article>
+   <article className="gp-card">
+    <h3><Crown size={19}/> الباقات ببساطة</h3>
+    <ol className="gp-steps">
+     <li><strong>الأساسي — مجانية:</strong> إدراج في الدليل والخريطة + صفحة مكان كاملة بالصور والمواعيد وأزرار الاتصال والواتساب والاتجاهات.</li>
+     <li><strong>المميّز — ٤٩٩ جنيه شهريًا:</strong> كل اللي فات + ظهور مميّز في واجهة الصفحة الرئيسية وأولوية في البحث وشارة «مكان مميّز».</li>
+     <li><strong>شريك النجاح — ١٤٩٩ جنيه شهريًا:</strong> كل اللي فات + مكان ثابت في أقسام الواجهة وبانر إعلاني داخل الدليل وأولوية للعروض والمناسبات.</li>
+     <li>الأسعار تبدأ من كده وتتظبط حسب حجم النشاط وموقعه ومدة التعاقد.</li>
+    </ol>
+   </article>
   </div>
+  <article className="gp-card" style={{marginTop:22}}>
+   <h3>إزاي تفعّلها في ٣ خطوات؟</h3>
+   <ol className="gp-steps">
+    <li><strong>أضف مكانك وابعته للمراجعة</strong> من «مساحة صاحب المكان» — مجانًا ومش بياخد دقايق.</li>
+    <li><strong>بعد موافقة المراجعة ونشر مكانك، كلّمنا</strong> من <Link href="/contact">صفحة اتصل بنا</Link> واختار الباقة اللي تناسبك — التفعيل بيتم بالتواصل مع الإدارة، من غير دفع أونلاين لسه.</li>
+    <li><strong>مكانك يظهر مميّزًا:</strong> شارة «مميّز» على كارت مكانك وأولوية في الواجهة والبحث — والناس بتلاقيك قبل أي حد.</li>
+   </ol>
+   <Link className="yg-card-link" href="/advertise">شوف صفحة الخدمات الإعلانية والباقات كاملة </Link>
+  </article>
  </section>
 
  <section className="yg-admin-banner">
@@ -319,13 +320,15 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
 
  <section className="yg-faq" aria-labelledby="yg-faq-title">
   <div className="yg-chapter-head"><h2 id="yg-faq-title">الأسئلة الشائعة</h2><span className="yg-rule"/></div>
-  <p className="yg-chapter-sub">أكتر الأسئلة اللي بتوصلنا عن التسجيل ونشر الأماكن، وإجاباتها في مكان واحد.</p>
+  <p className="yg-chapter-sub">أكتر الأسئلة اللي بتوصلنا عن التسجيل ونشر الأماكن والإعلانات، وإجاباتها في مكان واحد.</p>
   <div className="yg-faq-grid">
    <Faq q="لازم أعمل حساب عشان أتفرج على الدليل والخريطة؟" open>لا. التفرج والبحث وحفظ الأماكن على جهازك شغالين من غير حساب. الحساب لازم بس لو عايز تضيف مكانك أو تبعته للمراجعة.</Faq>
    <Faq q="إزاي أضيف مكاني؟">سجّل من <Link href="/account">صفحة الحساب</Link> — أي إيميل بيسجل بيبقى «صاحب مكان» فورًا. من <Link href="/owner">مساحة صاحب المكان</Link> املأ بيانات مكانك (الاسم، النوع، العنوان، الهاتف، المواعيد، النبذة، وإحداثيات الموقع اختياريًا من العنوان) وارفع حتى ٤ صور، وبعدين دوس «إرسال للمراجعة». تقدر كمان تستورد كذا مكان مرة واحدة من ملف CSV.</Faq>
    <Faq q="إمتى يظهر مكاني في الدليل وعلى الخريطة؟">بعد ما المدير يراجع طلبك ويوافق عليه. الموافقة بتنشر النسخة المرسلة كاملة — البيانات والصور والإحداثيات — في الدليل وعلى الخريطة. والرفض بيوصلك بسبب مكتوب تقدر تعدّل على أساسه وتبعت تاني.</Faq>
    <Faq q="صور مكاني هتظهر للعامة؟">الصور بتوصل المراجع مع الطلب الأول، وبعد الموافقة بتظهر مع المكان في الدليل وعلى الخريطة. النسخة المرسلة ثابتة: لو عدّلت مسودتك بعد الإرسال، الطلب اللي عند المراجع مش بيتغير.</Faq>
    <Faq q="عملولي حساب يدوي بكلمة سر مؤقتة، أعمل إيه؟">عند أول دخول حسابك بيكون مقفول: غيّر كلمة السر من داخل حسابك وسجّل دخول تاني بالكلمة الجديدة. بعد كده بتشتغل زي أي صاحب مكان بالظبط.</Faq>
+   <Faq q="مكاني منشور من عندكم ومش مربوط بحسابي، أعمل إيه؟">ده بيحصل لما الإدارة تنشر مكانك من غير حساب مرتبط بيك. افتح صفحة مكانك ودوس «أنت صاحب المكان ده؟» واطلب الملكية برقم موبايل شغال — بنراجع الطلب ونربط المكان بحسابك، ومن ساعتها تقدر تعدّل بياناته وترد على رسائل زواره من مساحتك.</Faq>
+   <Faq q="إزاي أفعّل الخدمة الإعلانية لمكاني؟">الأول انشر مكانك مجانًا بعد موافقة المراجعة. بعد النشر كلّمنا من <Link href="/contact">صفحة اتصل بنا</Link> واختار الباقة (المميّز من ٤٩٩ جنيه شهريًا) وهنفعّلها لك. التفاصيل والباقات كلها في <Link href="/advertise">صفحة الخدمات الإعلانية</Link>.</Faq>
   <Faq q="إزاي أثبّت يلا نخرج على موبايلي كتطبيق؟">
    على أندرويد: افتح الموقع في كروم، ودوس <strong>⋮</strong> فوق واختار «تثبيت التطبيق». على آيفون: افتح الموقع في سفاري، ودوس زرار المشاركة اللي تحت، واختار «إضافة إلى الشاشة الرئيسية». الشرح المصوّر خطوة بخطوة في قسم «ثبّت التطبيق على موبايلك» فوق.
   </Faq>
@@ -333,7 +336,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    هتفضل مسجل دخول — الجلسة محفوظة على جهازك مدة طويلة، فمش هتحتاج تدخل كلمة السر كل مرة تفتح المتصفح. لو الجهاز مشترك سجّل الخروج من صفحة الحساب بعد ما تخلص.
   </Faq>
   <Faq q="هل في تحقق بخطوتين (كود موبايل)؟">
-   إنشاء الحساب والدخول الأساسي بكلمة السر بس ومش محتاج أي تطبيق. شاشة كود التحقق المكوّن من ٦ أرقام بتظهر بس للحسابات المفعّل عليها التحقق بخطوتين — وساعتها هتحتاج تطبيق مصادقة زي Microsoft Authenticator تنزّله من المتجر وتاخد منه الكود الحالي. الشرح المصوّر كامل في قسم «التسجيل والتحقق خطوة بخطوة» فوق.
+   إنشاء الحساب والدخول الأساسي بكلمة السر بس ومش محتاج أي تطبيق. شاشة كود التحقق المكوّن من ٦ أرقام بتظهر بس للحسابات المفعّل عليها التحقق بخطوتين — وساعتها هتحتاج تطبيق مصادقة زي Microsoft Authenticator تنزّله من المتجر وتاخد منه الكود الحالي. الشرح المصوّر كامل في قسم «الحساب والدخول» فوق.
   </Faq>
   <Faq q="كلمة السر لازم تكون كام حرف؟">
    ١٢ حرفًا على الأقل، واكتبها مرتين (كلمة السر وتأكيد كلمة السر) من غير غلطة. واختار كلمة مختلفة عن باقي حساباتك ومش مستخدمة في مكان تاني.
