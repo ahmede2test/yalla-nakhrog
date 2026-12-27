@@ -1257,3 +1257,29 @@ button.pd-pill{font:inherit;cursor:pointer}
 /* ===== PR #68: store badges image also lives in the guide install section ===== */
 .yg-badges{background:#2e4a3e;border-radius:18px;padding:22px;display:flex;justify-content:center;margin-top:18px}
 .yg-badges img{width:min(340px,100%);height:auto;display:block}
+
+/* ===== PR #70: closing package — open-now/nearest, owner notifications+analytics, claim place ===== */
+.explore-sort{display:flex;flex-direction:column;gap:6px;font-weight:700;margin-top:10px}
+.explore-sort select{border:1px solid #e3d9d2;border-radius:12px;padding:9px 12px;font:inherit;background:#fff;min-height:44px}
+.owner-notifications,.owner-analytics{margin-top:28px}
+.owner-notif-actions{display:flex;gap:8px;flex-wrap:wrap}
+.owner-notif-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.owner-notif-item{background:#fff;border:1px solid #eee4df;border-inline-start:3px solid #eee4df;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.owner-notif-item.is-unread{border-inline-start-color:#8b3034;background:#fdf6f1}
+.owner-notif-body{color:#605e59;font-size:14px}
+.owner-notif-meta{display:flex;gap:10px;align-items:center;font-size:12px;color:#8a8d88;flex-wrap:wrap}
+.owner-notif-notice{color:#8b3034}
+.owner-analytics-sub{color:#8a8d88;font-size:13px;margin:6px 0 12px}
+.owner-analytics-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.owner-analytics-item{background:#fff;border:1px solid #eee4df;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.owner-analytics-stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:#605e59}
+.owner-analytics-stats b{color:#8b3034}
+.claim-place{margin-top:18px;background:#fdf6ee;border:1px solid #ead9c8;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.claim-place strong{color:#8b3034;display:inline-flex;gap:6px;align-items:center}
+.claim-place p{margin:0;color:#605e59;font-size:14px}
+.claim-place label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:13px}
+.claim-place input{border:1px solid #e3d9d2;border-radius:12px;padding:10px 12px;font:inherit;min-height:44px;background:#fff}
+.claim-place-btn{background:#8b3034;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;min-height:44px;cursor:pointer;align-self:flex-start}
+.claim-place-btn:disabled{opacity:.6;cursor:default}
+.claim-place-error{color:#8b3034}
+.adv-price small{font-size:13px;color:#8a8d88;font-weight:600}

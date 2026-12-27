@@ -93,3 +93,17 @@ embeds load only from the allowlisted nocookie/player origins, and direct
 files play in a native `<video>` element under
 `media-src 'self' blob: https:` (playback only — no script execution from
 media origins). No new credentials or proxies are introduced.
+
+## Closing package (PR #70, 26 Dec 2026)
+Analytics events (`app_private.place_events`), owner notification reads,
+and place claims are recorded only through SECURITY DEFINER RPCs with
+row-level security locked down (no direct table access). The public event
+endpoint is IP-rate-limited and accepts only the four known kinds for
+published places. Owner notifications/analytics are scoped to
+`auth.uid()`-owned places; claim submission requires sign-in and a
+claimable (published, not-yours) place, and ownership only moves when an
+admin (role checked in the RPC) approves. The geo sort runs entirely in
+the visitor's browser — coordinates never leave the device except to map
+tiles the page already loads. Turnstile on production signup stays
+env-gated (`SUPABASE_CAPTCHA_ENFORCED=true` + `TURNSTILE_SITE_KEY`, with
+the secret configured in the Supabase dashboard captcha settings).

@@ -1,9 +1,10 @@
 'use client';
 import Link from 'next/link';
-import {useMemo,useRef,useState} from 'react';
+import {useMemo,useRef,useState,type ChangeEvent} from 'react';
 import {Armchair,Bike,Car,Clock,Clock3,Coffee,CreditCard,Gamepad2,Laptop,MapPin,Phone,Search,SlidersHorizontal,Sparkles,Sun,Tv,Users,UtensilsCrossed,Wifi,type LucideIcon} from 'lucide-react';
 import {detectAmenities} from '@/lib/amenities';
 import {computeOpenStatus,type OpeningHours} from '@/lib/opening-hours';
+import {haversineKm} from '@/lib/geo';
 import CatalogMap, {type MapBounds} from './CatalogMap';
 import {FavoriteButton} from './CatalogFavorites';
 
@@ -21,11 +22,35 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
  const [highlightedId,setHighlightedId]=useState<string|null>(null);
  const [searchAsYouMove,setSearchAsYouMove]=useState(false);
  const [viewport,setViewport]=useState<MapBounds|null>(null);
+ const [openNow,setOpenNow]=useState(false);
+ const [sortMode,setSortMode]=useState<'default'|'nearest'>('default');
+ const [userLoc,setUserLoc]=useState<{lat:number;lng:number}|null>(null);
+ const [locNote,setLocNote]=useState('');
+ const visiblePlaces=useMemo(()=>{
+  let list=places;
+  if(openNow)list=list.filter(p=>{if(!p.openingHours)return false;const st=computeOpenStatus(p.openingHours).state;return st==='open'||st==='always';});
+  if(sortMode==='nearest'&&userLoc){
+   const dist=(p:ExplorePlace)=>typeof p.latitude==='number'&&typeof p.longitude==='number'?haversineKm(userLoc.lat,userLoc.lng,p.latitude,p.longitude):Number.POSITIVE_INFINITY;
+   list=[...list].sort((x,y)=>dist(x)-dist(y));
+  }
+  return list;
+ },[places,openNow,sortMode,userLoc]);
+ function chooseNearest(e:ChangeEvent<HTMLSelectElement>){
+  const v=e.target.value as 'default'|'nearest';
+  if(v==='default'){setSortMode('default');return}
+  if(userLoc){setSortMode('nearest');return}
+  if(!('geolocation' in navigator)){setLocNote('المتصفح مش بيدعم تحديد الموقع هنا — الترتيب الافتراضي شغال.');return}
+  setLocNote('بنحدد موقعك…');
+  navigator.geolocation.getCurrentPosition(
+   pos=>{setUserLoc({lat:pos.coords.latitude,lng:pos.coords.longitude});setSortMode('nearest');setLocNote('')},
+   ()=>{setLocNote('ما قدرناش نحدد موقعك — فعّل الموقع في المتصفح أو سيب الترتيب الافتراضي.');setSortMode('default')},
+   {timeout:8000});
+ }
  const cardRefs=useRef(new Map<string,HTMLElement|null>());
  const mapPlaces=useMemo(()=>{
-  if(!searchAsYouMove||!viewport)return places;
-  return places.filter(p=>typeof p.latitude==='number'&&typeof p.longitude==='number'&&p.latitude<=viewport.north&&p.latitude>=viewport.south&&p.longitude<=viewport.east&&p.longitude>=viewport.west);
- },[places,searchAsYouMove,viewport]);
+  if(!searchAsYouMove||!viewport)return visiblePlaces;
+  return visiblePlaces.filter(p=>typeof p.latitude==='number'&&typeof p.longitude==='number'&&p.latitude<=viewport.north&&p.latitude>=viewport.south&&p.longitude<=viewport.east&&p.longitude>=viewport.west);
+ },[visiblePlaces,searchAsYouMove,viewport]);
  function link(n:number){const p=new URLSearchParams();if(query)p.set('q',query);if(category!=='الكل')p.set('category',category);if(n>1)p.set('page',String(n));return `/explore${p.size?'?'+p.toString():''}`}
  function scrollToPlace(id:string){cardRefs.current.get(id)?.scrollIntoView({behavior:'smooth',block:'center'})}
  return <div className="explore-modern">
@@ -37,15 +62,18 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
     <button type="submit" className="filter-done reviewed-submit">بحث</button>
     {(query||category!=='الكل')&&<Link className="explore-filter-reset" href="/explore">إعادة الفلترة</Link>}
    </form>
+   <label className="map-move-toggle"><input type="checkbox" checked={openNow} onChange={e=>setOpenNow(e.target.checked)}/> مفتوح الآن فقط</label>
+   <label className="explore-sort">ترتيب النتائج <select value={sortMode} onChange={chooseNearest}><option value="default">الافتراضي</option><option value="nearest">الأقرب إليّ</option></select></label>
+   {locNote&&<p className="explore-filter-note" role="status">{locNote}</p>}
    <p className="explore-filter-note">الأماكن بتظهر هنا بعد ما أصحابها يبعتوها وتتوافق عليها المراجعة.</p>
   </aside>
   <section className="results-panel explore-results">
-   <div className="results-heading"><div><h2>الأماكن المنشورة</h2><p>صفحة {page} · عرض {places.length} مكان</p></div></div>
-   <div className="results-list">{places.map(place=><article className={`explore-card reviewed-card${highlightedId===place.id?' is-highlighted':''}`} key={place.id} ref={el=>{cardRefs.current.set(place.id,el)}} onMouseEnter={()=>setHighlightedId(place.id)} onMouseLeave={()=>setHighlightedId(null)} onFocus={()=>setHighlightedId(place.id)} onBlur={()=>setHighlightedId(null)}>
+   <div className="results-heading"><div><h2>الأماكن المنشورة</h2><p>صفحة {page} · عرض {visiblePlaces.length} مكان</p></div></div>
+   <div className="results-list">{visiblePlaces.map(place=><article className={`explore-card reviewed-card${highlightedId===place.id?' is-highlighted':''}`} key={place.id} ref={el=>{cardRefs.current.set(place.id,el)}} onMouseEnter={()=>setHighlightedId(place.id)} onMouseLeave={()=>setHighlightedId(null)} onFocus={()=>setHighlightedId(place.id)} onBlur={()=>setHighlightedId(null)}>
     <div className="reviewed-media">{(place.imageCount??0)>0?<img src={`/api/places/${place.id}/image?n=0&v=2`} alt={`صورة ${place.name}`} loading="lazy" width={800} height={450}/>:<div className={`reviewed-placeholder reviewed-placeholder-${place.category}`} role="img" aria-label="صورة توضيحية للمكان"><CategoryGlyph category={place.category}/></div>}<span className="explore-card-chip">{labels[place.category]}</span>{place.openingHours?(()=>{const s=computeOpenStatus(place.openingHours);return s.state==='unknown'?null:<span className={`explore-open-chip${s.state==='closed'?' is-closed':''}`}>{s.label}</span>})():null}<span className="explore-card-fav"><FavoriteButton id={place.id}/></span></div>
-    <div className="explore-card-body"><h3><Link href={`${detailBase}/${place.id}`}>{place.name}</Link></h3>{place.description&&<p>{place.description}</p>}{detectAmenities(place.description).length>0&&<div className="explore-amenities">{detectAmenities(place.description).slice(0,3).map(a=>{const Icon=AMENITY_ICONS[a.id]??Sparkles;return <span key={a.id} className="explore-amenity-chip"><Icon size={13}/>{a.label}</span>})}</div>}{place.address&&<div className="card-location"><MapPin size={15}/>{place.address}</div>}{place.hours&&<div className="card-meta-line"><Clock size={15}/>{place.hours}</div>}{place.phone&&<div className="card-meta-line"><Phone size={15}/><span dir="ltr">{place.phone}</span></div>}<Link className="explore-quick" href={`${detailBase}/${place.id}`}>تفاصيل المكان</Link></div>
+    <div className="explore-card-body"><h3><Link href={`${detailBase}/${place.id}`}>{place.name}</Link></h3>{place.description&&<p>{place.description}</p>}{detectAmenities(place.description).length>0&&<div className="explore-amenities">{detectAmenities(place.description).slice(0,3).map(a=>{const Icon=AMENITY_ICONS[a.id]??Sparkles;return <span key={a.id} className="explore-amenity-chip"><Icon size={13}/>{a.label}</span>})}</div>}{place.address&&<div className="card-location"><MapPin size={15}/>{place.address}</div>}{userLoc&&typeof place.latitude==='number'&&typeof place.longitude==='number'&&<div className="card-meta-line"><MapPin size={15}/> يبعد {haversineKm(userLoc.lat,userLoc.lng,place.latitude,place.longitude)<1?'أقل من كم':'حوالي '+haversineKm(userLoc.lat,userLoc.lng,place.latitude,place.longitude).toFixed(1)+' كم'}</div>}{place.hours&&<div className="card-meta-line"><Clock size={15}/>{place.hours}</div>}{place.phone&&<div className="card-meta-line"><Phone size={15}/><span dir="ltr">{place.phone}</span></div>}<Link className="explore-quick" href={`${detailBase}/${place.id}`}>تفاصيل المكان</Link></div>
    </article>)}</div>
-   {places.length===0&&<div className="explore-empty"><Search size={30}/><h3>{unavailable?'الدليل تحت التجهيز':query||category!=='الكل'?'مفيش أماكن مطابقة':'لا توجد أماكن منشورة في الصفحة دي'}</h3><p>{unavailable?'الأماكن تظهر هنا بعد تجهيز الخدمة ومراجعتها.':query||category!=='الكل'?'جرّب كلمة أو قسم تاني.':'الأماكن بتظهر بعد مراجعتها والموافقة على نشرها.'}</p></div>}
+   {visiblePlaces.length===0&&<div className="explore-empty"><Search size={30}/><h3>{unavailable?'الدليل تحت التجهيز':openNow&&places.length>0?'مفيش أماكن مفتوحة دلوقتي من النتايج دي':query||category!=='الكل'?'مفيش أماكن مطابقة':'لا توجد أماكن منشورة في الصفحة دي'}</h3><p>{unavailable?'الأماكن تظهر هنا بعد تجهيز الخدمة ومراجعتها.':openNow&&places.length>0?'جرّب تلغي فلتر «مفتوح الآن» أو شوف صفحة تانية.':query||category!=='الكل'?'جرّب كلمة أو قسم تاني.':'الأماكن بتظهر بعد مراجعتها والموافقة على نشرها.'}</p></div>}
    {(page>1||hasNext)&&<nav className="catalog-pagination" aria-label="صفحات الأماكن">{page>1&&<Link href={link(page-1)}>الصفحة السابقة</Link>}{hasNext&&<Link href={link(page+1)}>الصفحة التالية</Link>}</nav>}
   </section>
   {!unavailable&&<section className="results-panel explore-mapcol" aria-label="خريطة الأماكن">

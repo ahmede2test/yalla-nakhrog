@@ -1,5 +1,6 @@
 'use client';
 import {useCallback, useEffect, useState} from 'react';
+import AdminClaims from './AdminClaims';
 import {Flag, RefreshCw} from 'lucide-react';
 
 type Report = {id: string; place_id: string; place_name: string; reason: string; note: string; status: string; created_at: string};
@@ -34,8 +35,8 @@ export default function AdminReports() {
     } catch { setNotice('تعذّر تحديث البلاغ؛ حدّث القائمة وحاول تاني.'); }
   }
 
-  if (!reports) return null;
-  return <section className="review-panel" aria-label="بلاغات الزوار">
+  if (!reports) return <AdminClaims />;
+  return <><section className="review-panel" aria-label="بلاغات الزوار">
     <div className="review-panel-head">
       <div><span className="owner-kicker">بلاغات الزوار</span><h2>بلاغات على الأماكن</h2></div>
       <button onClick={() => void load()}><RefreshCw size={17}/> تحديث</button>
@@ -57,5 +58,5 @@ export default function AdminReports() {
             </div>}
           </article>
         ))}</div>}
-  </section>;
+  </section><AdminClaims /></>;
 }
