@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {ChevronLeft,ChevronRight,Coffee,Gamepad2,Search,UtensilsCrossed} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Coffee,Gamepad2,Search,Trash2,UtensilsCrossed} from 'lucide-react';
 import {FavoriteButton} from './CatalogFavorites';
 import {computeOpenStatus, type OpeningHours} from '../lib/opening-hours';
 
@@ -33,12 +33,21 @@ function fallbackBackground(category:SuggestedPlace['category'], id:string){
  return variants[h % variants.length];
 }
 
+type Props = {
+ places: SuggestedPlace[];
+ // 'carousel' (default): horizontal auto-scrolling track. 'grid': static
+ // responsive grid (favorites page). onRemove swaps the favorite toggle
+ // for a remove button that calls back with the place id.
+ layout?: 'carousel'|'grid';
+ onRemove?: (id:string)=>void;
+};
+
 // Reference-style place card built only from real published data: the place's
 // own first photo (or a per-place tinted fallback panel), its category, and
 // its phone when the owner provided one. No ratings/open-state are invented.
 // Cards sit in a horizontal track that auto-advances on its own when there
 // are more cards than fit (pauses on hover/focus, respects reduced motion).
-export default function SuggestedPlaces({places}:{places:SuggestedPlace[]}){
+export default function SuggestedPlaces({places, layout = 'carousel', onRemove}: Props){
  const trackRef = useRef<HTMLDivElement|null>(null);
  const [paused, setPaused] = useState(false);
  const [canScroll, setCanScroll] = useState(false);
@@ -65,42 +74,48 @@ export default function SuggestedPlaces({places}:{places:SuggestedPlace[]}){
  }
 
  useEffect(()=>{
-  if(!canScroll || paused || places.length < 2) return;
+  if(layout !== 'carousel' || !canScroll || paused || places.length < 2) return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const t = setInterval(()=>stepBy(1), 3600);
   return () => clearInterval(t);
- },[canScroll, paused, places.length]);
+ },[layout, canScroll, paused, places.length]);
 
  if(places.length === 0) return null;
 
+ const renderCard = (p:SuggestedPlace) => {
+  const hasPhoto = p.imageCount > 0;
+  const photo = `/api/places/${p.id}/image?n=0`;
+  const openStatus = computeOpenStatus(p.openingHours ?? undefined);
+  return <article key={p.id} className="sug-card">
+   <div className="sug-media">
+    <span className="sug-photo">{hasPhoto ? <img src={photo} alt={`صورة ${p.name}`} loading="lazy" width={800} height={450}/> : <span className={`reviewed-placeholder reviewed-placeholder-${p.category} sug-fallback`} style={{background: fallbackBackground(p.category, p.id)}} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={p.category} size={54}/></span>}</span>
+    <span className="sug-chips">
+     <span className="sug-chip">شبين الكوم</span>
+     {openStatus.state !== 'unknown' && <span className={`sug-chip sug-open-chip${openStatus.state === 'closed' ? ' is-closed' : ''}`}>{openStatus.label}</span>}
+    </span>
+    <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={photo} alt="" loading="lazy"/> : <CategoryIcon category={p.category} size={26}/>}</span>
+   </div>
+   <div className="sug-body">
+    <h3><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>
+    {p.description && <p className="sug-desc">{p.description}</p>}
+    <div className="sug-foot">
+     <span className="sug-cat"><span className="sug-cat-icon"><CategoryIcon category={p.category}/></span>{CATEGORY_LABELS[p.category]}</span>
+     <span className="sug-actions">
+      {onRemove
+       ? <button type="button" className="sug-remove" onClick={()=>onRemove(p.id)} aria-label={`إزالة ${p.name} من المحفوظات`}><Trash2 size={17}/></button>
+       : <FavoriteButton id={p.id}/>}
+      <Link className="sug-view" href={`/catalog/${p.id}`} aria-label={`عرض تفاصيل ${p.name}`}><Search size={17}/></Link>
+     </span>
+    </div>
+   </div>
+  </article>;
+ };
+
+ if(layout === 'grid') return <div className="sug-grid">{places.map(renderCard)}</div>;
+
  return <div className="sug-carousel" onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
   <div className="sug-track" ref={trackRef}>
-  {places.map(p => {
-   const hasPhoto = p.imageCount > 0;
-   const photo = `/api/places/${p.id}/image?n=0`;
-   const openStatus = computeOpenStatus(p.openingHours ?? undefined);
-   return <article key={p.id} className="sug-card">
-    <div className="sug-media">
-     <span className="sug-photo">{hasPhoto ? <img src={photo} alt={`صورة ${p.name}`} loading="lazy" width={800} height={450}/> : <span className={`reviewed-placeholder reviewed-placeholder-${p.category} sug-fallback`} style={{background: fallbackBackground(p.category, p.id)}} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={p.category} size={54}/></span>}</span>
-     <span className="sug-chips">
-      <span className="sug-chip">شبين الكوم</span>
-      {openStatus.state !== 'unknown' && <span className={`sug-chip sug-open-chip${openStatus.state === 'closed' ? ' is-closed' : ''}`}>{openStatus.label}</span>}
-     </span>
-     <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={photo} alt="" loading="lazy"/> : <CategoryIcon category={p.category} size={26}/>}</span>
-    </div>
-    <div className="sug-body">
-     <h3><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>
-     {p.description && <p className="sug-desc">{p.description}</p>}
-     <div className="sug-foot">
-      <span className="sug-cat"><span className="sug-cat-icon"><CategoryIcon category={p.category}/></span>{CATEGORY_LABELS[p.category]}</span>
-      <span className="sug-actions">
-       <FavoriteButton id={p.id}/>
-       <Link className="sug-view" href={`/catalog/${p.id}`} aria-label={`عرض تفاصيل ${p.name}`}><Search size={17}/></Link>
-      </span>
-     </div>
-    </div>
-   </article>;
-  })}
+   {places.map(renderCard)}
   </div>
   {canScroll && <>
    <button type="button" className="sug-arrow sug-arrow-start" onClick={()=>stepBy(-1)} aria-label="الأماكن المقترحة السابقة"><ChevronRight size={20}/></button>
