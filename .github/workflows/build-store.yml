@@ -306,3 +306,35 @@ jobs:
           name: YallaNakhrog-iOS-unsigned-${{ github.run_number }}
           path: ios/YallaNakhrog-unsigned.ipa
           if-no-files-found: error
+
+  publish:
+    # Direct-download GitHub Release for the owner: artifact links need a
+    # GitHub login (broken on his phone), release assets download upfront.
+    needs: android
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: YallaNakhrog-Android-${{ github.run_number }}
+      - name: Collect Android outputs
+        run: |
+          mkdir -p release-assets
+          find . -name '*.apk' -exec cp {} release-assets/app-debug.apk \;
+          find . -name '*.aab' -exec cp {} release-assets/app-release.aab \;
+          ls -la release-assets
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-build-${{ github.run_number }}
+          name: يلا نخرج — نسخة أندرويد ${{ github.run_number }}
+          prerelease: true
+          body: |
+            آخر نسخة أندرويد من البناء التلقائي (سباش بيضاء جديدة + إصلاحات وميض اللوجو وسهم الطلوع).
+            - `app-debug.apk` — ثبّته على موبايلك للتجربة (نفس توقيع المالك، بيتركب فوق النسخة القديمة).
+            - `app-release.aab` — الملف الموقّع اللي بيترفع على Google Play.
+            البناء: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          files: |
+            release-assets/*.apk
+            release-assets/*.aab
