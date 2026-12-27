@@ -59,6 +59,11 @@ assert.deepEqual(pngSize('public/pwa/icon-180.png'),[180,180]);
 assert.deepEqual(pngSize('public/pwa/icon-192.png'),[192,192]);
 assert.deepEqual(pngSize('public/pwa/icon-512.png'),[512,512]);
 assert.deepEqual(pngSize('public/pwa/maskable-512.png'),[512,512]);
+assert.ok(Array.isArray(manifest.shortcuts)&&manifest.shortcuts.length>=3,'manifest declares home-screen shortcuts');
+assert.ok(manifest.shortcuts.some(x=>x.url==='/explore')&&manifest.shortcuts.some(x=>x.url==='/favorites'),'shortcuts cover explore + favorites');
+assert.match(layout,/startupImage:/,'iOS startup images are declared');
+assert.deepEqual(pngSize('public/pwa/splash/splash-1290x2796.png'),[1290,2796]);
+assert.deepEqual(pngSize('public/pwa/splash/splash-750x1334.png'),[750,1334]);
 
 const sw=read('public/sw.js');
 assert.match(sw,/addEventListener\('fetch'/,'service worker handles navigations (installability/offline)');
@@ -66,4 +71,4 @@ assert.match(sw,/offline\.html/,'offline fallback page is cached');
 assert.ok(fs.existsSync(path.join(__dirname,'..','public/offline.html')),'offline.html exists');
 assert.match(read('src/components/ServiceWorkerRegistration.tsx'),/serviceWorker\.register\('\/sw\.js'\)/,'service worker is registered');
 
-console.log('mobile/PWA + vivid map guard checks passed (static/asset level; real-device install not claimed)');
+console.log('mobile/PWA + clean map guard checks passed (static/asset level; real-device install not claimed)');
