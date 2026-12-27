@@ -68,7 +68,7 @@ export function accountClient(req:NextRequest,config:NonNullable<ReturnType<type
  const all=req.cookies.getAll().filter(c=>isAccountCookie(c.name));
  const jar=new Map(all.map(c=>[c.name,c.value])),updates:CookieUpdate[]=[];
  const client=createServerClient(config.url,config.key,{
-  cookieOptions:{name:cookiePrefix,path:'/',secure:true,httpOnly:true,sameSite:'lax'},
+  cookieOptions:{name:cookiePrefix,path:'/',secure:true,httpOnly:true,sameSite:'lax',maxAge:34560000},
   cookies:{
    getAll:()=>Array.from(jar,([name,value])=>({name,value})),
    setAll:(items)=>{for(const item of items){if(!isAccountCookie(item.name))throw Error('unexpected auth cookie');jar.set(item.name,item.value);updates.push(item)}}
