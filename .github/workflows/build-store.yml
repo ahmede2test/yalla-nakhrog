@@ -70,6 +70,7 @@ jobs:
 
       - name: Generate Android splash screens (all densities)
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           cd android/app/src/main/res
           mkdir -p drawable
           convert "$GITHUB_WORKSPACE/play-store/splash-2732.jpg" -resize 480x320^ -gravity center -extent 480x320 drawable/splash.png
