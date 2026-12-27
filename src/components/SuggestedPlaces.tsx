@@ -51,6 +51,8 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
  const trackRef = useRef<HTMLDivElement|null>(null);
  const [paused, setPaused] = useState(false);
  const [canScroll, setCanScroll] = useState(false);
+ const [page, setPage] = useState(0);
+ const [pageCount, setPageCount] = useState(1);
 
  useEffect(()=>{
   const el = trackRef.current;
@@ -60,6 +62,33 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   window.addEventListener('resize', measure);
   return () => window.removeEventListener('resize', measure);
  },[places.length]);
+
+ useEffect(()=>{
+  const el = trackRef.current;
+  if(!el || layout !== 'carousel') return;
+  const update = () => {
+   const card = el.querySelector<HTMLElement>('.sug-card');
+   const step = (card?.offsetWidth ?? 300) + 20;
+   const max = Math.max(0, el.scrollWidth - el.clientWidth);
+   const pages = max > 8 ? Math.ceil(max / step) + 1 : 1;
+   setPageCount(pages);
+   setPage(Math.min(pages - 1, Math.round(Math.abs(el.scrollLeft) / step)));
+  };
+  update();
+  el.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+ },[layout, places.length]);
+
+ function goToPage(i:number){
+  const el = trackRef.current;
+  if(!el) return;
+  const card = el.querySelector<HTMLElement>('.sug-card');
+  const step = (card?.offsetWidth ?? 300) + 20;
+  const max = Math.max(0, el.scrollWidth - el.clientWidth);
+  const target = Math.min(max, i * step);
+  el.scrollTo({left: document.documentElement.dir === 'rtl' ? -target : target, behavior:'smooth'});
+ }
 
  function stepBy(sign:1|-1){
   const el = trackRef.current;
@@ -117,6 +146,9 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   <div className="sug-track" ref={trackRef}>
    {places.map(renderCard)}
   </div>
+  {canScroll && pageCount > 1 && <div className="sug-dots" role="group" aria-label="اختيار شريحة الأماكن">
+   {Array.from({length: pageCount}, (_, i) => <button key={i} type="button" className={i === page ? 'is-active' : ''} aria-label={`شريحة ${i + 1} من ${pageCount}`} aria-current={i === page ? 'true' : undefined} onClick={()=>goToPage(i)}/>)}
+  </div>}
   {canScroll && <>
    <button type="button" className="sug-arrow sug-arrow-start" onClick={()=>stepBy(-1)} aria-label="الأماكن المقترحة السابقة"><ChevronRight size={20}/></button>
    <button type="button" className="sug-arrow sug-arrow-end" onClick={()=>stepBy(1)} aria-label="الأماكن المقترحة التالية"><ChevronLeft size={20}/></button>

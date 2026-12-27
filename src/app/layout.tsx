@@ -8,6 +8,7 @@ import MobileNav from '@/components/MobileNav';
 import SiteFooter from '@/components/SiteFooter';
 import BackToTop from '@/components/BackToTop';
 import ScrollReveal from '@/components/ScrollReveal';
+import InstallHint from '@/components/InstallHint';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8b3034' };
 const SITE_URL = 'https://yalla-nakhrog.vercel.app';
@@ -65,5 +66,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       'query-input': 'required name=search_term_string',
     },
   };
-  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/><BackToTop/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema)}}/></body></html>;
+  return <html lang="ar" dir="rtl"><body>{children}<SiteFooter/><ServiceWorkerRegistration/><MobileNav/><InstallHint/><BackToTop/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema)}}/></body></html>;
 }

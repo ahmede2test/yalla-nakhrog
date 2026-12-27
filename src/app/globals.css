@@ -744,3 +744,35 @@ button.pd-pill{font:inherit;cursor:pointer}
 .saved-unavail-list h2{font-size:17px;margin:0 0 4px}
 .saved-unavail-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1.5px dashed #e0d2c4;border-radius:14px;padding:10px 14px;margin-top:8px;color:#6d5a4d}
 .saved-count{text-align:center;color:#7d6a5f;font-weight:700;margin:0 0 16px}
+/* ===== Home carousel polish + PWA install hint (PR #42) =====
+   Goal vs reference: intentional peek, soft arrows, dots, no clipped titles. */
+.owner-workspace-card.home-reviewed{padding:28px 28px 26px}
+.home-reviewed-sub{margin:4px 0 0;color:#8a7f78;font-size:13px;font-weight:600}
+.owner-workspace-card.home-reviewed .sug-carousel{margin-top:18px}
+.sug-name{text-align:center}
+.sug-empty-avatar .sug-name{text-align:center}
+
+/* Soft translucent arrows — visible affordance without heavy squares. */
+.sug-arrow{background:rgba(255,250,244,.92);border:1px solid #e8ddd4;color:#8b3034;box-shadow:0 4px 14px rgba(73,49,43,.14);backdrop-filter:blur(4px);width:40px;height:40px}
+.sug-arrow:hover{background:#8b3034;color:#fff;border-color:#8b3034}
+.sug-arrow-start{inset-inline-start:8px}
+.sug-arrow-end{inset-inline-end:8px}
+
+/* Dots under the track. */
+.sug-dots{display:flex;justify-content:center;gap:7px;margin-top:14px}
+.sug-dots button{width:8px;height:8px;min-height:0;padding:0;border-radius:99px;border:0;background:#e3d5cd;cursor:pointer;transition:width .25s ease,background .25s ease}
+.sug-dots button.is-active{width:22px;background:#8b3034}
+
+/* Install hint bar (Android beforeinstallprompt + iOS manual steps). */
+.install-hint{position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:12px;background:#2b2725;color:#fdf6ee;border-radius:16px;padding:12px 14px;box-shadow:0 14px 34px rgba(43,39,37,.32)}
+.install-hint-icon{width:40px;height:40px;flex:0 0 auto;border-radius:12px;background:#8b3034;display:grid;place-items:center;color:#fff}
+.install-hint-text{display:grid;gap:2px;min-width:0;flex:1}
+.install-hint-text strong{font-size:14px}
+.install-hint-text small{font-size:11.5px;color:#cbbcb2;line-height:1.5}
+.install-hint-btn{background:#e8590c;color:#fff;border:0;border-radius:99px;padding:9px 16px;font-weight:700;font-size:13px;min-height:40px;cursor:pointer;flex:0 0 auto}
+.install-hint-close{background:transparent;border:0;color:#cbbcb2;cursor:pointer;padding:6px}
+.install-modal{position:fixed;inset:0;z-index:80;background:rgba(43,39,37,.55);display:grid;place-items:end center;padding:16px}
+.install-modal-card{background:#fff;color:#292c29;border-radius:18px;padding:22px;max-width:420px;width:100%;display:grid;gap:12px}
+.install-modal-card h3{margin:0;font-size:17px}
+.install-modal-card ol{margin:0;padding-inline-start:20px;display:grid;gap:8px;font-size:14px;line-height:1.7}
+@media(min-width:721px){.install-hint{left:auto;right:22px;bottom:22px;width:400px}}
