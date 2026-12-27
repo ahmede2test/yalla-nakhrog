@@ -172,6 +172,21 @@ jobs:
           cp -R play-store/app-icons/ios/AppIcon.appiconset ios/App/App/Assets.xcassets/AppIcon.appiconset
           ls ios/App/App/Assets.xcassets/AppIcon.appiconset
 
+      - name: Install branded iOS launch splash (all sizes)
+        run: |
+          SET="ios/App/App/Assets.xcassets/Splash.imageset"
+          ls "$SET"
+          python3 -m pip install --quiet --target "$GITHUB_WORKSPACE/.splashlibs" pillow arabic_reshaper python-bidi numpy matplotlib
+          export PYTHONPATH="$GITHUB_WORKSPACE/.splashlibs"
+          for img in "$SET"/*.png; do
+            [ -f "$img" ] || continue
+            w=$(sips -g pixelWidth "$img" | awk '/pixelWidth/{print $2}')
+            h=$(sips -g pixelHeight "$img" | awk '/pixelHeight/{print $2}')
+            echo "branded splash $img ${w}x${h}"
+            python3 play-store/gen-splash.py "$img" "$w" "$h"
+          done
+          ls -la "$SET"
+
       - name: Build unsigned iOS app
         working-directory: ios
         run: |
