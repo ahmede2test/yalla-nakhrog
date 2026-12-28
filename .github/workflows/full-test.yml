@@ -2,6 +2,12 @@ name: full-project-test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - arena/025c1495-yalla-nakhrog
+    paths:
+      - 'e2e-test/run.mjs'
+      - '.github/workflows/full-test.yml'
 
 permissions:
   contents: write
