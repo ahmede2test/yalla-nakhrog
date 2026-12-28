@@ -1519,3 +1519,6 @@ html{-webkit-tap-highlight-color:transparent}
 .owner-new-place{background:#8b3034}
 .owner-new-place:hover{background:#73272b}
 .yn-kpis{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+
+/* Keep today hours range on one line (no orphaned am/pm marker) */
+.pd-status-today b{white-space:nowrap}
