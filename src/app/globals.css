@@ -1499,3 +1499,13 @@ html{-webkit-tap-highlight-color:transparent}
 .owner-side-item.is-active .owner-side-badge{background:#f2e5e6;color:#8b3034}
 @media(max-width:1150px){.owner-dash2{grid-template-columns:1fr}}
 @media(max-width:900px){.owner-workspace-card .owner-place-item{grid-template-columns:1fr}.owner-place-side{justify-items:start}}
+
+/* Place row: real photo thumbnail + overflow menu (dashboard mockup) */
+.owner-place-thumb{width:58px;height:48px;border-radius:10px;object-fit:cover;background:#efe6e6;flex:none}
+.owner-place-tile{width:58px;height:48px;border-radius:10px}
+.owner-menu-wrap{position:relative;display:inline-flex}
+.owner-dropdown{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:30;min-width:150px;background:#fff;border:1px solid #eadfe0;border-radius:12px;box-shadow:0 12px 28px rgba(60,30,30,.14);padding:6px;display:grid;gap:2px}
+.owner-dropdown button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:9px 10px;border-radius:8px;font:inherit;font-weight:700;color:#292c29;cursor:pointer;text-align:start}
+.owner-dropdown button:hover{background:#f7f2ea}
+.owner-dropdown button:disabled{opacity:.5;cursor:not-allowed}
+.owner-dropdown .owner-dropdown-danger{color:#b91c1c}
