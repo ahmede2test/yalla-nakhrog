@@ -1,8 +1,8 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {Armchair,AtSign,BadgePercent,Bike,BookOpenText,Car,ClipboardList,Clock3,Coffee,CreditCard,Facebook,Gamepad2,Globe,Images,Instagram,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Store,Sun,Tv,Users,UtensilsCrossed,Video,Wifi,type LucideIcon} from 'lucide-react';
-import {detectAmenities,fallbackBackground,whatsappLink} from '@/lib/amenities';
+import {Armchair,AtSign,CalendarCheck,Flame,BadgePercent,Bike,BookOpenText,Car,ClipboardList,Clock3,Coffee,CreditCard,Facebook,Gamepad2,Globe,Images,Instagram,Laptop,LayoutGrid,MapPin,MessageCircle,Navigation,Phone,ShieldCheck,Sparkles,Store,Sun,Tv,Users,UtensilsCrossed,Video,Wifi,type LucideIcon} from 'lucide-react';
+import {fallbackBackground,resolveAmenities,whatsappLink} from '@/lib/amenities';
 import {computeOpenStatus,type OpeningHours} from '@/lib/opening-hours';
 import {classifyVideoUrl,extractYouTubeId,vimeoEmbedUrl,youtubeEmbedUrl} from '@/lib/video';
 import PlaceChat from '@/components/PlaceChat';
@@ -33,7 +33,7 @@ export async function generateMetadata({params}:{params:Promise<{id:string}>}):P
  const img=`${SITE}/api/places/${place.id}/image?n=0&v=2`;
  return{title,description,alternates:{canonical:`/catalog/${place.id}`},openGraph:{type:'website',locale:'ar_EG',url:`/catalog/${place.id}`,siteName:'يلا نخرج',title,description,...(hasImg?{images:[{url:img,alt:`صورة ${place.name}` }]}:{})},twitter:{card:'summary_large_image',title,description,...(hasImg?{images:[img]}:{})}};
 }
-type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number;video_url?:string;facebook_url?:string;instagram_url?:string;website_url?:string;opening_hours?:OpeningHours;openingHours?:OpeningHours;menu_items?:{name:string;price:string;description?:string}[];menuItems?:{name:string;price:string;description?:string}[];branches?:{name:string;address:string}[];offers?:{title:string;description:string;starts_on:string;ends_on:string}[]};
+type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number;video_url?:string;facebook_url?:string;instagram_url?:string;website_url?:string;opening_hours?:OpeningHours;openingHours?:OpeningHours;menu_items?:{name:string;price:string;description?:string}[];menuItems?:{name:string;price:string;description?:string}[];branches?:{name:string;address:string}[];offers?:{title:string;description:string;starts_on:string;ends_on:string}[];amenities?:string[]|null};
 const AR_COUNT=['٠','١','٢','٣','٤'];
 function CategoryIcon({category,size=18}:{category:Place['category'];size?:number}){
  return category==='restaurant'?<UtensilsCrossed size={size}/>:category==='cafe'?<Coffee size={size}/>:<Gamepad2 size={size}/>;
@@ -41,7 +41,7 @@ function CategoryIcon({category,size=18}:{category:Place['category'];size?:numbe
 function CardTitle({icon:Icon,children}:{icon:React.ComponentType<{size?:number}>;children:React.ReactNode}){
  return <h2 className="pd-card-title"><span>{children}</span><span className="pd-title-icon"><Icon size={20}/></span></h2>;
 }
-const AMENITY_ICONS:Record<string,LucideIcon>={wifi:Wifi,outdoor:Sun,indoor:Armchair,work:Laptop,delivery:Bike,cards:CreditCard,open24:Clock3,family:Users,screens:Tv,parking:Car,specialty:Coffee};
+const AMENITY_ICONS:Record<string,LucideIcon>={wifi:Wifi,outdoor:Sun,indoor:Armchair,work:Laptop,delivery:Bike,cards:CreditCard,open24:Clock3,family:Users,screens:Tv,parking:Car,specialty:Coffee,shisha:Flame,reservations:CalendarCheck};
 
 export default async function CatalogDetail({params}:{params:Promise<{id:string}>}){
  const id=z.string().uuid().safeParse((await params).id);
@@ -56,7 +56,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const hasCoords=typeof place.latitude==='number'&&typeof place.longitude==='number';
  const telHref=place.phone?`tel:${place.phone.replace(/[^\d+]/g,'')}`:null;
  const waLink=whatsappLink(place.phone);
- const amenities=detectAmenities(place.description);
+ const amenities=resolveAmenities(place.amenities,place.description);
  const openingHours=place.openingHours??place.opening_hours??null;
  const openStatus=computeOpenStatus(openingHours);
  const DAY_NAMES_AR:Record<number,string>={1:'الاثنين',2:'الثلاثاء',3:'الأربعاء',4:'الخميس',5:'الجمعة',6:'السبت',7:'الأحد'};
@@ -156,7 +156,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
     {amenities.length>0&&<section className="pd-card" aria-label="مزايا المكان">
      <CardTitle icon={Sparkles}>مزايا إضافية</CardTitle>
      <div className="pd-amenities">{amenities.map(a=>{const Icon=AMENITY_ICONS[a.id]??Sparkles;return <span key={a.id} className="pd-amenity-chip"><Icon size={16}/>{a.label}</span>})}</div>
-     <p className="pd-muted pd-amenities-note">المزايا دي مذكورة في الوصف اللي كتبه صاحب المكان.</p>
+     <p className="pd-muted pd-amenities-note">المزايا دي اختارها صاحب المكان بنفسه من قائمة المزايا.</p>
     </section>}
 
     {activeOffers.length>0&&<section className="pd-card" aria-label="عروض المكان">
