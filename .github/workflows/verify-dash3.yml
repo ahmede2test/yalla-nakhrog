@@ -1,0 +1,16 @@
+name: verify-dash3 (temporary)
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe production owner page health
+        run: |
+          html=$(curl -s --max-time 30 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app/owner")
+          if printf %s "$html" | grep -qF 'حصلت مشكلة بسيطة'; then echo "::notice::STILL-BROKEN error boundary on /owner"; else echo "::notice::OK no error boundary on /owner"; fi
+          if printf %s "$html" | grep -qF 'مساحة صاحب المكان'; then echo "::notice::OK owner workspace shell renders"; else echo "::notice::MISSING owner shell"; fi
+          found=0
+          for c in $(printf %s "$html" | grep -oE '/_next/static/chunks/[^"]+\.js' | sort -u); do
+            if curl -s --max-time 20 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app$c" | grep -q 'owner-dropdown'; then found=1; fi
+          done
+          if [ "$found" = "1" ]; then echo "::notice::OK dropdown + dashboard v3 in prod chunks"; else echo "::notice::MISSING owner-dropdown in prod"; fi
