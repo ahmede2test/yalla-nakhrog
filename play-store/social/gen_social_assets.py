@@ -163,6 +163,39 @@ def lockup_side(img, cx, cy, r, title_px, latin_px, tag_px):
     shadow_text(draw, tx, y, 'med', TAGLINE, tag_px, CREAM + (255,))
 
 
+def panel_canvas(w, h, photo_frac, fy=0.55):
+    """Editorial split: photo on top fading into a burgundy panel below."""
+    photo_h = int(h * photo_frac)
+    top_c = np.array((143, 49, 53), float)     # #8F3135
+    bot_c = np.array((93, 33, 37), float)      # deep burgundy
+    grad = np.linspace(0, 1, h)[:, None, None] * np.ones((1, w, 1))
+    arr = top_c[None, None, :] + (bot_c - top_c)[None, None, :] * grad
+    canvas = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+    photo = crop_cover(w, photo_h, fy=fy)
+    canvas.alpha_composite(photo, (0, 0))
+    # fade the photo's bottom edge into the panel colour
+    pa = np.array(canvas, float)
+    fade = 190
+    for i in range(fade):
+        y = photo_h - fade + i
+        t = i / fade
+        a = t * t * (3 - 2 * t)
+        row_burg = top_c + (bot_c - top_c) * (y / h)
+        burg4 = np.concatenate([row_burg, [255.0]])[None, :]
+        pa[y] = burg4 * a + pa[y] * (1 - a)
+    return Image.fromarray(np.clip(pa, 0, 255).astype(np.uint8), 'RGBA'), photo_h
+
+
+def pill_text(draw, cx, cy, text, size, fill=CREAM + (255,)):
+    """Gold-outlined pill with centred text (fixed-width safe)."""
+    path = _gs._font_file('semi')
+    tw = _gs.shaped_width(path, text, size, 'rtl', 'Arab', 'ar')
+    pad_x, hh = 46, size * 1.95
+    draw.rounded_rectangle([cx - tw / 2 - pad_x, cy - hh / 2, cx + tw / 2 + pad_x, cy + hh / 2],
+                           radius=hh / 2, outline=GOLD + (255,), width=3)
+    draw_centered(draw, cx, cy + size * 0.36, 'semi', text, size, fill)
+
+
 def save(img, name):
     path = HERE / name
     img.convert('RGB').save(path)
@@ -188,25 +221,25 @@ def main():
     lockup_side(img, 840, 250, 104, 112, 38, 46)
     save(img, 'x-header.png')
 
-    # 5) Launch post 1080x1080 — photo square with centred badge lockup
-    img = wash(crop_cover(1080, 1080, fy=0.45), 'bottom')
+    # 5) Launch post 1080x1080 — editorial split (photo top, burgundy panel)
+    img, ph = panel_canvas(1080, 1080, 0.60, fy=0.55)
     draw = ImageDraw.Draw(img)
-    ring_badge(img, 540, 352, 138)
-    shadow_text(draw, 540, 692, 'bold', 'أهلاً بيكم في يلا نخرج', 86, CREAM + (255,))
-    shadow_text(draw, 540, 776, 'semi', 'خروجات شبين الكوم والمنوفية في مكان واحد', 50, GOLD + (255,))
-    divider(draw, 540, 824, half=125, width=6)
-    shadow_text(draw, 540, 948, 'med', 'ضيف مكانك مجانًا — اللينك في البايو', 46, CREAM + (255,))
+    ring_badge(img, 540, ph, 128)
+    shadow_text(draw, 540, ph + 196, 'bold', 'أهلاً بيكم في يلا نخرج', 84, CREAM + (255,))
+    divider(draw, 540, ph + 242, half=120, width=5)
+    shadow_text(draw, 540, ph + 298, 'med', 'خروجات شبين الكوم والمنوفية في مكان واحد', 46, CREAM + (255,))
+    pill_text(draw, 540, ph + 372, 'ضيف مكانك مجانًا — اللينك في البايو', 42)
     save(img, 'launch-post-1080.png')
 
-    # 6) Story / reel cover 1080x1920 — photo vertical with badge lockup
-    img = wash(crop_cover(1080, 1920, fy=0.40), 'bottom')
+    # 6) Story / reel cover 1080x1920 — editorial split, vertical rhythm
+    img, ph = panel_canvas(1080, 1920, 0.52, fy=0.42)
     draw = ImageDraw.Draw(img)
-    ring_badge(img, 540, 500, 165)
-    shadow_text(draw, 540, 862, 'bold', 'خروجة النهاردة؟', 112, CREAM + (255,))
-    shadow_text(draw, 540, 992, 'bold', TITLE_AR, 94, GOLD + (255,))
-    divider(draw, 540, 1048, half=135, width=6)
-    shadow_text(draw, 540, 1162, 'med', 'مطاعم · كافيهات · أماكن حلوة في شبين', 52, CREAM + (255,))
-    shadow_text(draw, 540, 1748, 'semi', 'تابعنا — اللينك في البايو', 50, GOLD + (255,))
+    ring_badge(img, 540, ph, 150)
+    shadow_text(draw, 540, ph + 255, 'bold', 'خروجة النهاردة؟', 112, CREAM + (255,))
+    shadow_text(draw, 540, ph + 375, 'bold', TITLE_AR, 92, GOLD + (255,))
+    divider(draw, 540, ph + 425, half=130, width=6)
+    shadow_text(draw, 540, ph + 528, 'med', 'مطاعم · كافيهات · أماكن حلوة في شبين', 52, CREAM + (255,))
+    pill_text(draw, 540, ph + 745, 'تابعنا — اللينك في البايو', 48)
     save(img, 'story-1080x1920.png')
 
 
