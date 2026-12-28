@@ -24,7 +24,7 @@ export default function CsvImport(){
    setMessage(`تم استيراد ${data.imported} مكان وإرسال ${data.submitted} للمراجعة.`);
   }catch(err){setMessage(err instanceof Error?err.message:'تعذّر استيراد الملف')}finally{setBusy(false)}
  }
- return <div className="catalog-page"><div className="catalog-wrap"><section className="owner-workspace-card" aria-label="استيراد أماكن من ملف">
+ return <div className="catalog-page"><div className="catalog-wrap"><section id="owner-csv" className="owner-workspace-card" aria-label="استيراد أماكن من ملف">
   <h2>استيراد أماكن من ملف CSV</h2>
   <p>الملف لازم يكون UTF-8 بأعمدة ستة بالترتيب ده في أول سطر: <span dir="ltr">name,category,address,phone,hours,description</span>. الأنواع المقبولة: <span dir="ltr">restaurant / cafe / entertainment</span>. الصفوف السليمة هتتحفظ وتتبعت للمراجعة، والصفوف غير السليمة هنبلغك بيها بسطرها.</p>
   <label><FileUp size={17}/> اختار ملف CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void choose(e.target.files?.[0])}/></label>
