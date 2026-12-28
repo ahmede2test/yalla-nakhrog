@@ -1462,3 +1462,40 @@ html{-webkit-tap-highlight-color:transparent}
 .owner-workspace-card a.owner-action{padding:10px 16px;border-radius:8px}
 #owner-csv{scroll-margin-top:96px}
 @media(max-width:900px){.owner-dash{grid-template-columns:1fr}.owner-side{position:static;display:flex;flex-wrap:wrap}.owner-side-item{flex:1 1 150px}.owner-spark{display:none}}
+
+/* Owner dashboard v2: mockup layout — KPI strip, side widgets, place cards */
+.owner-dash2{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px;align-items:start}
+.owner-col-main{display:grid;gap:22px;min-width:0}
+.owner-col-side{display:grid;gap:22px;min-width:0}
+.yn-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:22px}
+.yn-kpi{background:#fff;border:1px solid #eadfe0;border-radius:14px;padding:14px;text-decoration:none;display:block}
+.yn-kpi-top{display:flex;justify-content:space-between;align-items:center;color:#6e5e5f;font-size:13px;font-weight:700}
+.yn-kpi-bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;gap:8px}
+.yn-kpi strong{font-size:20px;display:block;color:#292c29}
+.yn-kpi small{color:#7b6c6d;font-size:12px}
+.yn-spark{width:72px;height:26px;stroke:#259b6e;flex:none}
+.owner-dash-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eadfe0;border-radius:12px;padding:9px 14px;flex:1;max-width:380px;min-width:200px;color:#8b3034}
+.owner-dash-search input{border:0;outline:0;width:100%;background:transparent;font:inherit;color:#292c29}
+.owner-user-pill{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eadfe0;border-radius:999px;padding:6px 14px 6px 8px;font-size:13px;font-weight:700;color:#8b3034;text-decoration:none}
+.owner-avatar{width:26px;height:26px;border-radius:50%;background:#8b3034;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.owner-rev-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #f0e6e6;border-radius:12px;background:#fcf9f8;text-decoration:none;color:#292c29;margin-bottom:10px}
+.owner-rev-dot{width:10px;height:10px;border-radius:50%;background:#d97706;flex:none}
+.owner-rev-text{display:grid;gap:2px;min-width:0}
+.owner-rev-text small{color:#7b6c6d}
+.owner-rev-row svg{margin-inline-start:auto;color:#b8a6a8;flex:none}
+.owner-rev-all{color:#8b3034;font-weight:800;font-size:13.5px;text-decoration:none}
+.owner-area-chart{width:100%;height:auto;display:block}
+.owner-csv-card{text-decoration:none;color:inherit;display:block}
+.owner-dropzone{display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px dashed #d8c7c8;border-radius:12px;padding:24px 12px;color:#6b5b5c;font-size:13px;background:#fcf9f8;text-align:center}
+.owner-dropzone small{color:#8f8584}
+.owner-workspace-card .owner-place-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;padding:16px;border:1px solid #f0e6e6;border-radius:14px;background:#fff;margin-top:12px}
+.owner-place-idrow{display:flex;align-items:center;gap:12px;min-width:0}
+.owner-place-idtext{min-width:0}
+.owner-place-views{display:inline-flex;align-items:center;gap:4px;color:#8f8584;font-size:12.5px}
+.owner-place-side{display:grid;justify-items:end;gap:8px;align-content:start}
+.owner-workspace-card .owner-place-item .owner-media-details{grid-column:1/-1}
+.owner-side-item.is-active{background:#f6ecec;color:#8b3034}
+.owner-side-badge{background:#f2e5e6;color:#8b3034}
+.owner-side-item.is-active .owner-side-badge{background:#f2e5e6;color:#8b3034}
+@media(max-width:1150px){.owner-dash2{grid-template-columns:1fr}}
+@media(max-width:900px){.owner-workspace-card .owner-place-item{grid-template-columns:1fr}.owner-place-side{justify-items:start}}
