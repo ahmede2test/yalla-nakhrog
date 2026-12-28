@@ -22,6 +22,41 @@ export function detectAmenities(text?: string | null): Amenity[] {
   return RULES.filter((r) => r.pattern.test(text)).map(({ id, label }) => ({ id, label }));
 }
 
+// Owner-selectable amenities: the checklist in the owner dashboard and the
+// single source of truth for the labels shown everywhere else. Ids are stored
+// as-is in app.places.amenities, so adding one here needs no migration.
+export const AMENITY_OPTIONS: Amenity[] = [
+  { id: 'wifi', label: 'واي فاي' },
+  { id: 'outdoor', label: 'قعدة خارجية' },
+  { id: 'indoor', label: 'قعدة داخلية' },
+  { id: 'work', label: 'مناسب للشغل والمذاكرة' },
+  { id: 'delivery', label: 'توصيل' },
+  { id: 'cards', label: 'دفع بالبطاقات' },
+  { id: 'open24', label: 'مفتوح على مدار الساعة' },
+  { id: 'family', label: 'مناسب للعائلات' },
+  { id: 'screens', label: 'شاشات رياضية' },
+  { id: 'parking', label: 'باركينج' },
+  { id: 'specialty', label: 'قهوة مختصة' },
+  { id: 'shisha', label: 'شيشة' },
+  { id: 'reservations', label: 'بياخد حجز مسبق' },
+];
+const AMENITY_LABELS = new Map(AMENITY_OPTIONS.map((a) => [a.id, a.label]));
+export function amenityLabel(id: string): string | null {
+  return AMENITY_LABELS.get(id) ?? null;
+}
+// Amenities the owner ticked win. Only places saved before the checklist
+// existed fall back to reading their own description — nothing is invented.
+export function resolveAmenities(ids?: string[] | null, description?: string | null): Amenity[] {
+  const picked: Amenity[] = [];
+  if (Array.isArray(ids)) {
+    for (const id of ids) {
+      const label = amenityLabel(id);
+      if (label && !picked.some((p) => p.id === id)) picked.push({ id, label });
+    }
+  }
+  return picked.length ? picked : detectAmenities(description);
+}
+
 // Egyptian mobile → https://wa.me/20xxxxxxxxxx (010/011/012/015 only).
 export function whatsappLink(phone?: string | null): string | null {
   if (!phone) return null;
