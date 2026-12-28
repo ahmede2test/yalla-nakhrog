@@ -33,3 +33,19 @@ export function whatsappLink(phone?: string | null): string | null {
   if (!/^1[0125]\d{8}$/.test(intl.slice(2))) return null;
   return `https://wa.me/${intl}`;
 }
+
+// Photo-less place covers: deterministic per-place gradient variants picked
+// from the place id, so a row of fallbacks reads as designed covers rather
+// than one repeated flat block. Shared by home, explore and detail cards.
+export type CoverCategory = 'restaurant' | 'cafe' | 'entertainment';
+const FALLBACK_VARIANTS: Record<CoverCategory, string[]> = {
+ restaurant: ['linear-gradient(135deg,#8b3034 0%,#c25e3a 100%)','linear-gradient(135deg,#7a2e22 0%,#b3541e 100%)','linear-gradient(135deg,#93402a 0%,#cf7a3d 100%)'],
+ cafe: ['linear-gradient(135deg,#8a5a33 0%,#c08a4e 100%)','linear-gradient(135deg,#6d4c2f 0%,#a87b4f 100%)','linear-gradient(135deg,#96684a 0%,#caa06a 100%)'],
+ entertainment: ['linear-gradient(135deg,#385b4d 0%,#5d8a76 100%)','linear-gradient(135deg,#2e4a3f 0%,#4d7a68 100%)','linear-gradient(135deg,#41665a 0%,#6f9682 100%)'],
+};
+export function fallbackBackground(category: CoverCategory, id: string): string {
+ let h = 0;
+ for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+ const variants = FALLBACK_VARIANTS[category] ?? FALLBACK_VARIANTS.cafe;
+ return variants[h % variants.length];
+}

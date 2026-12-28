@@ -1378,3 +1378,14 @@ html{-webkit-tap-highlight-color:transparent}
 .sug-act-btn.is-dir{color:#385b4d}
 .sug-act-btn:hover{background:#fdf3ee}
 .sug-view{min-width:44px;min-height:44px}
+
+/* Designed photo-less covers for explore cards + detail cover: per-place
+   gradient with watermark icon and category word (same language as home cards). */
+.explore-cover-fallback{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.95)}
+.explore-cover-mark{position:absolute;inset-inline-end:-20px;bottom:-26px;color:#fff;opacity:.16;transform:rotate(-8deg);pointer-events:none}
+.explore-cover-mark svg{width:150px;height:150px}
+.explore-cover-word{position:absolute;inset-inline-start:12px;bottom:10px;color:rgba(255,255,255,.92);font-size:13px;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.35);pointer-events:none}
+.reviewed-media{position:relative}
+.reviewed-media::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(to top,rgba(24,17,18,.30),rgba(24,17,18,0));pointer-events:none;z-index:1}
+.reviewed-media .explore-card-chip,.reviewed-media .explore-open-chip,.reviewed-media .explore-card-fav{z-index:2}
+.pd-cover-fallback{position:relative;overflow:hidden}
