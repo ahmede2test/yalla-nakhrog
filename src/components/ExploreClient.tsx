@@ -26,15 +26,16 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
  const [sortMode,setSortMode]=useState<'default'|'nearest'>('default');
  const [userLoc,setUserLoc]=useState<{lat:number;lng:number}|null>(null);
  const [locNote,setLocNote]=useState('');
+ const [q,setQ]=useState(query);
  const visiblePlaces=useMemo(()=>{
-  let list=places;
+  let list=places;const needle=q.trim().toLowerCase();if(needle)list=list.filter(p=>p.name.toLowerCase().includes(needle)||(p.address||'').toLowerCase().includes(needle)||(p.description||'').toLowerCase().includes(needle)||labels[p.category].includes(needle));
   if(openNow)list=list.filter(p=>{if(!p.openingHours)return false;const st=computeOpenStatus(p.openingHours).state;return st==='open'||st==='always';});
   if(sortMode==='nearest'&&userLoc){
    const dist=(p:ExplorePlace)=>typeof p.latitude==='number'&&typeof p.longitude==='number'?haversineKm(userLoc.lat,userLoc.lng,p.latitude,p.longitude):Number.POSITIVE_INFINITY;
    list=[...list].sort((x,y)=>dist(x)-dist(y));
   }
   return list;
- },[places,openNow,sortMode,userLoc]);
+ },[places,openNow,sortMode,userLoc,q]);
  function chooseNearest(e:ChangeEvent<HTMLSelectElement>){
   const v=e.target.value as 'default'|'nearest';
   if(v==='default'){setSortMode('default');return}
@@ -57,10 +58,10 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
   <aside className="results-panel explore-filters" aria-label="فلترة النتائج">
    <h2 className="explore-filter-title"><SlidersHorizontal size={18}/> فلترة</h2>
    <form action="/explore">
-    <label className="reviewed-search">بتدور على إيه؟ <input name="q" aria-label="ابحث عن مكان" defaultValue={query} maxLength={120} placeholder="اسم المكان أو عنوانه"/></label>
+    <label className="reviewed-search">بتدور على إيه؟ <input name="q" aria-label="ابحث عن مكان" value={q} onChange={e=>setQ(e.target.value)} maxLength={120} placeholder="اسم المكان أو عنوانه"/></label>
     <div className="explore-tabs" role="group" aria-label="الأقسام">{categories.map(c=><button key={c} type="submit" name="category" value={c} aria-pressed={category===c} className={category===c?'active':''}>{c}{counts&&<span className="pill-count">{counts[COUNT_KEYS[c]]??0}</span>}</button>)}</div>
     <button type="submit" className="filter-done reviewed-submit">بحث</button>
-    {(query||category!=='الكل')&&<Link className="explore-filter-reset" href="/explore">إعادة الفلترة</Link>}
+    {(query||q.trim()||category!=='الكل')&&<Link className="explore-filter-reset" href="/explore">إعادة الفلترة</Link>}
    </form>
    <label className="map-move-toggle"><input type="checkbox" checked={openNow} onChange={e=>setOpenNow(e.target.checked)}/> مفتوح الآن فقط</label>
    <label className="explore-sort">ترتيب النتائج <select value={sortMode} onChange={chooseNearest}><option value="default">الافتراضي</option><option value="nearest">الأقرب إليّ</option></select></label>
@@ -73,7 +74,7 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
     <div className="reviewed-media">{(place.imageCount??0)>0?<img src={`/api/places/${place.id}/image?n=0&v=2`} alt={`صورة ${place.name}`} loading="lazy" width={800} height={450}/>:<div className={`reviewed-placeholder reviewed-placeholder-${place.category} explore-cover-fallback`} style={{background:fallbackBackground(place.category,place.id)}} role="img" aria-label="صورة توضيحية للمكان"><CategoryGlyph category={place.category}/><span className="explore-cover-mark" aria-hidden="true"><CategoryGlyph category={place.category}/></span><span className="explore-cover-word" aria-hidden="true">{labels[place.category]}</span></div>}<span className="explore-card-chip">{labels[place.category]}</span>{place.openingHours?(()=>{const s=computeOpenStatus(place.openingHours);return s.state==='unknown'?null:<span className={`explore-open-chip${s.state==='closed'?' is-closed':''}`}>{s.label}</span>})():null}<span className="explore-card-fav"><FavoriteButton id={place.id}/></span></div>
     <div className="explore-card-body"><h3><Link href={`${detailBase}/${place.id}`}>{place.name}</Link></h3>{place.description&&<p>{place.description}</p>}{detectAmenities(place.description).length>0&&<div className="explore-amenities">{detectAmenities(place.description).slice(0,3).map(a=>{const Icon=AMENITY_ICONS[a.id]??Sparkles;return <span key={a.id} className="explore-amenity-chip"><Icon size={13}/>{a.label}</span>})}</div>}{place.address&&<div className="card-location"><MapPin size={15}/>{place.address}</div>}{userLoc&&typeof place.latitude==='number'&&typeof place.longitude==='number'&&<div className="card-meta-line"><MapPin size={15}/> يبعد {haversineKm(userLoc.lat,userLoc.lng,place.latitude,place.longitude)<1?'أقل من كم':'حوالي '+haversineKm(userLoc.lat,userLoc.lng,place.latitude,place.longitude).toFixed(1)+' كم'}</div>}{place.hours&&<div className="card-meta-line"><Clock size={15}/>{place.hours}</div>}{place.phone&&<div className="card-meta-line"><Phone size={15}/><span dir="ltr">{place.phone}</span></div>}<div className="explore-card-actions"><Link className="explore-quick" href={`${detailBase}/${place.id}`}>تفاصيل المكان</Link>{place.phone&&<a className="explore-call-btn" href={`tel:${place.phone.replace(/[^\d+]/g,'')}`} aria-label={`اتصال بـ ${place.name}`}><Phone size={17}/></a>}{((typeof place.latitude==='number'&&typeof place.longitude==='number')||place.address)?<a className="explore-dir-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(typeof place.latitude==='number'&&typeof place.longitude==='number'?`${place.latitude},${place.longitude}`:(place.address||''))}`} target="_blank" rel="noreferrer" aria-label={`الاتجاهات إلى ${place.name}`}><Navigation size={17}/></a>:null}</div></div>
    </article>)}</div>
-   {visiblePlaces.length===0&&<div className="explore-empty"><Search size={30}/><h3>{unavailable?'الدليل تحت التجهيز':openNow&&places.length>0?'مفيش أماكن مفتوحة دلوقتي من النتايج دي':query||category!=='الكل'?'مفيش أماكن مطابقة':'لا توجد أماكن منشورة في الصفحة دي'}</h3><p>{unavailable?'الأماكن تظهر هنا بعد تجهيز الخدمة ومراجعتها.':openNow&&places.length>0?'جرّب تلغي فلتر «مفتوح الآن» أو شوف صفحة تانية.':query||category!=='الكل'?'جرّب كلمة أو قسم تاني.':'الأماكن بتظهر بعد مراجعتها والموافقة على نشرها.'}</p></div>}
+   {visiblePlaces.length===0&&<div className="explore-empty"><Search size={30}/><h3>{unavailable?'الدليل تحت التجهيز':openNow&&places.length>0?'مفيش أماكن مفتوحة دلوقتي من النتايج دي':(query||q.trim()||category!=='الكل')?'مفيش أماكن مطابقة':'لا توجد أماكن منشورة في الصفحة دي'}</h3><p>{unavailable?'الأماكن تظهر هنا بعد تجهيز الخدمة ومراجعتها.':openNow&&places.length>0?'جرّب تلغي فلتر «مفتوح الآن» أو شوف صفحة تانية.':(query||q.trim()||category!=='الكل')?'جرّب كلمة أو قسم تاني.':'الأماكن بتظهر بعد مراجعتها والموافقة على نشرها.'}</p></div>}
    {(page>1||hasNext)&&<nav className="catalog-pagination" aria-label="صفحات الأماكن">{page>1&&<Link href={link(page-1)}>الصفحة السابقة</Link>}{hasNext&&<Link href={link(page+1)}>الصفحة التالية</Link>}</nav>}
   </section>
   {!unavailable&&<section className="results-panel explore-mapcol" aria-label="خريطة الأماكن">

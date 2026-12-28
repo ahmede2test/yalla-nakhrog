@@ -13,7 +13,7 @@ export default function AdminReports() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/reports', {cache: 'no-store'});
+      const sres = await fetch('/api/account/session', {cache: 'no-store'}); const sdata = sres.ok ? await sres.json().catch(() => null) : null; if (!sdata?.authenticated || sdata?.role !== 'admin') { setReports(null); return; } const res = await fetch('/api/admin/reports', {cache: 'no-store'});
       if (!res.ok) { setReports(null); return; }
       const data = await res.json();
       setReports(Array.isArray(data?.reports) ? data.reports : []);
