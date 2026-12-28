@@ -1509,3 +1509,13 @@ html{-webkit-tap-highlight-color:transparent}
 .owner-dropdown button:hover{background:#f7f2ea}
 .owner-dropdown button:disabled{opacity:.5;cursor:not-allowed}
 .owner-dropdown .owner-dropdown-danger{color:#b91c1c}
+
+/* Place rows: block layout so meta text never gets squeezed by the actions column */
+.owner-workspace-card .owner-place-item{display:block}
+.owner-place-tile{flex:none}
+.owner-place-side{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.owner-place-side .owner-status-chip{margin:0}
+.owner-place-actions{margin-top:0}
+.owner-new-place{background:#8b3034}
+.owner-new-place:hover{background:#73272b}
+.yn-kpis{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
