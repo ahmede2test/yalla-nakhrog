@@ -1,0 +1,33 @@
+name: e2e-shots (temporary)
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Take production screenshots with headless Chrome
+        run: |
+          CHROME=$(which google-chrome chromium chromium-browser google-chrome-stable 2>/dev/null | head -1)
+          echo "chrome=$CHROME"
+          mkdir -p shots
+          FLAGS="--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --virtual-time-budget=20000"
+          "$CHROME" $FLAGS --window-size=1440,1100 --screenshot=shots/home-desktop.png "https://yalla-nakhrog.vercel.app/" >/dev/null 2>&1 || true
+          "$CHROME" $FLAGS --window-size=390,844 --screenshot=shots/home-mobile.png "https://yalla-nakhrog.vercel.app/" >/dev/null 2>&1 || true
+          "$CHROME" $FLAGS --window-size=1440,1100 --screenshot=shots/explore-desktop.png "https://yalla-nakhrog.vercel.app/explore" >/dev/null 2>&1 || true
+          "$CHROME" $FLAGS --window-size=1440,1100 --screenshot=shots/detail-desktop.png "https://yalla-nakhrog.vercel.app/catalog/168d21c9-7050-482d-bb58-85b6ab1589b5" >/dev/null 2>&1 || true
+          "$CHROME" $FLAGS --window-size=390,844 --screenshot=shots/detail-mobile.png "https://yalla-nakhrog.vercel.app/catalog/168d21c9-7050-482d-bb58-85b6ab1589b5" >/dev/null 2>&1 || true
+          "$CHROME" $FLAGS --window-size=1440,1100 --screenshot=shots/owner-signedout.png "https://yalla-nakhrog.vercel.app/owner" >/dev/null 2>&1 || true
+          ls -la shots/
+      - name: Probe API auth behavior (unauthenticated expectations)
+        run: |
+          for u in "/api/drafts" "/api/owner/analytics" "/api/owner/threads" "/api/owner/notifications" "/api/submissions"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app$u")
+            echo "::notice::API $u -> $code"
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app/api/account/session")
+          echo "::notice::API /api/account/session -> $code"
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-screenshots
+          path: shots/
+          if-no-files-found: warn
