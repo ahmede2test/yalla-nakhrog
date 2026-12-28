@@ -1343,3 +1343,21 @@ html{-webkit-tap-highlight-color:transparent}
 .op-final p{max-width:640px;margin:0 auto;line-height:2;color:#f7e8e2}
 .op-final-links{justify-content:center}
 .op-final-links .info-secondary{background:transparent;color:#fff;border-color:#e8b9b4}
+
+/* P1 UI/UX: sticky mobile CTA bar on place detail + quick actions on explore cards.
+   Mobile-only bar (desktop keeps cover CTAs + sticky sidebar); respects safe areas,
+   44px+ touch targets, and the global :focus-visible outline. Taps are tagged
+   data-place-event so the existing beacon counts them for owner analytics. */
+.pd-sticky-bar{display:none}
+@media(max-width:700px){
+ .pd-sticky-bar{position:fixed;inset-inline:0;bottom:0;z-index:900;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #ead9d2;box-shadow:0 -6px 24px rgba(65,45,41,.16)}
+ .pd-sticky-btn{flex:1;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;font-size:14px;font-weight:800;text-decoration:none}
+ .pd-sticky-btn.is-call{background:#8b3034;color:#fff}
+ .pd-sticky-btn.is-whatsapp{background:#178a4c;color:#fff}
+ .pd-sticky-btn.is-dir{background:#385b4d;color:#fff}
+ body:has(.pd-sticky-bar){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+.explore-card-actions{display:flex;align-items:center;gap:8px}
+.explore-card-actions .explore-quick{margin-top:12px}
+.explore-call-btn,.explore-dir-btn{min-width:44px;min-height:44px;margin-top:12px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #ead9d2;background:#fff;color:#8b3034;text-decoration:none}
+.explore-dir-btn{color:#385b4d}
