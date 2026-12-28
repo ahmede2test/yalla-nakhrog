@@ -134,6 +134,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    hasCoords={hasCoords}
    reviewsCount={reviewsData.count}
    reviewsData={reviewsData}
+   hasMenu={menuItems.length>0||Boolean(publishedMedia.menuMime)}
    profileMain={<>
     <ClaimPlace placeId={place.id} placeName={place.name}/>
     <section className="pd-card" id="pd-profile">

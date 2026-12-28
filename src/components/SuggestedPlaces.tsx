@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {ChevronLeft,ChevronRight,Coffee,Gamepad2,Navigation,Phone,Search,Trash2,UtensilsCrossed} from 'lucide-react';
+import {Coffee,Gamepad2,Navigation,Phone,Search,Trash2,UtensilsCrossed} from 'lucide-react';
 import {FavoriteButton} from './CatalogFavorites';
 import {computeOpenStatus, type OpeningHours} from '../lib/opening-hours';
 import {fallbackBackground} from '../lib/amenities';
@@ -82,18 +82,9 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   el.scrollTo({left: document.documentElement.dir === 'rtl' ? -target : target, behavior:'smooth'});
  }
 
- function stepBy(sign:1|-1){
-  const el = trackRef.current;
-  if(!el) return;
-  const card = el.querySelector<HTMLElement>('.sug-card');
-  const step = (card?.offsetWidth ?? 300) + 20;
-  const max = Math.max(0, el.scrollWidth - el.clientWidth);
-  const cur = Math.abs(el.scrollLeft);
-  const next = Math.min(max, Math.max(0, cur + sign * step));
-  el.scrollTo({left: document.documentElement.dir === 'rtl' ? -next : next, behavior:'smooth'});
- }
+ 
 
- // Auto-advance (PR #67): every 30 seconds the track steps one card
+ // Auto-advance (PR #67): every 5 seconds the track steps one card
  // forward on its own — only when there are more cards than fit — wrapping
  // back to the first card at the end. Pauses on hover/focus/touch and for a
  // few seconds after any manual navigation; respects reduced motion.
@@ -110,7 +101,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
    const cur = rtl ? -el.scrollLeft : el.scrollLeft;
    const next = cur >= max - 8 ? 0 : Math.min(max, cur + step);
    el.scrollTo({left: rtl ? -next : next, behavior: 'smooth'});
-  }, 30000);
+  }, 5000);
   return ()=>{ window.clearInterval(id); window.clearTimeout(resumeTimerRef.current); };
  },[layout, canScroll, places.length]);
 
@@ -156,9 +147,6 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   {canScroll && pageCount > 1 && <div className="sug-dots" role="group" aria-label="اختيار شريحة الأماكن">
    {Array.from({length: pageCount}, (_, i) => <button key={i} type="button" className={i === page ? 'is-active' : ''} aria-label={`شريحة ${i + 1} من ${pageCount}`} aria-current={i === page ? 'true' : undefined} onClick={()=>goToPage(i)}/>)}
   </div>}
-  {canScroll && <>
-   <button type="button" className="sug-arrow sug-arrow-start" onClick={()=>{stepBy(-1); pokePause();}} aria-label="الأماكن المقترحة السابقة"><ChevronRight size={24} strokeWidth={2.4}/></button>
-   <button type="button" className="sug-arrow sug-arrow-end" onClick={()=>{stepBy(1); pokePause();}} aria-label="الأماكن المقترحة التالية"><ChevronLeft size={24} strokeWidth={2.4}/></button>
-  </>}
+  
  </div>;
 }
