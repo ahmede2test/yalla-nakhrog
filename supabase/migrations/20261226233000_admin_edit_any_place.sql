@@ -83,3 +83,59 @@ begin
  return v_count = 1;
 end $function$;
 
+-- Media files (menu/video) attach/get/remove: same admin widening.
+create or replace function public.yn_draft_media_attach(p_place uuid,p_kind text,p_path text,p_name text,p_mime text)
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null then raise exception 'unauthorized' using errcode='42501'; end if;
+  if p_kind not in ('menu','video') then raise exception 'bad kind' using errcode='22023'; end if;
+  if p_path is null or split_part(p_path,'/',1) <> v_uid::text or split_part(p_path,'/',2) <> p_kind then
+    raise exception 'bad path' using errcode='22023';
+  end if;
+  if not exists(select 1 from app.places p where p.id=p_place and (p.owner_id=v_uid or exists(select 1 from app.accounts a where a.user_id=v_uid and a.role='admin'))) then
+    raise exception 'not owner' using errcode='42501';
+  end if;
+  insert into app_private.place_media_files(place_id,kind,path,name,mime,updated_at)
+  values(p_place,p_kind,p_path,left(p_name,120),p_mime,now())
+  on conflict(place_id,kind) do update set path=excluded.path,name=excluded.name,mime=excluded.mime,updated_at=now();
+  return jsonb_build_object('kind',p_kind,'path',p_path,'name',left(p_name,120),'mime',p_mime);
+end $function$;
+
+create or replace function public.yn_draft_media_get(p_place uuid)
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_uid uuid := auth.uid(); r jsonb;
+begin
+  if v_uid is null then raise exception 'unauthorized' using errcode='42501'; end if;
+  if not exists(select 1 from app.places p where p.id=p_place and (p.owner_id=v_uid or exists(select 1 from app.accounts a where a.user_id=v_uid and a.role='admin'))) then
+    raise exception 'not owner' using errcode='42501';
+  end if;
+  select coalesce(jsonb_object_agg(kind,jsonb_build_object('path',path,'name',name,'mime',mime)),'{}'::jsonb)
+    into r from app_private.place_media_files where place_id=p_place;
+  return r;
+end $function$;
+
+create or replace function public.yn_draft_media_remove(p_place uuid,p_kind text)
+ returns text
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_uid uuid := auth.uid(); v_path text;
+begin
+  if v_uid is null then raise exception 'unauthorized' using errcode='42501'; end if;
+  if p_kind not in ('menu','video') then raise exception 'bad kind' using errcode='22023'; end if;
+  if not exists(select 1 from app.places p where p.id=p_place and (p.owner_id=v_uid or exists(select 1 from app.accounts a where a.user_id=v_uid and a.role='admin'))) then
+    raise exception 'not owner' using errcode='42501';
+  end if;
+  delete from app_private.place_media_files where place_id=p_place and kind=p_kind returning path into v_path;
+  return v_path;
+end $function$;
