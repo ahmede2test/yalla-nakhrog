@@ -15,6 +15,7 @@ type Props = {
   hasCoords: boolean;
   reviewsCount: number;
   reviewsData: PlaceReviewsData;
+  hasMenu: boolean;
   profileMain: React.ReactNode;
   profileSide: React.ReactNode;
   menu: React.ReactNode;
@@ -31,11 +32,11 @@ function tabFromHash(): Tab {
 // (about, location, amenities, category + the status/gallery/socials
 // sidebar), المنيو shows only the menu, التقييمات only the reviews. The
 // action pills stay visible above the panels and jump to the right tab.
-export default function PlaceDetailTabs({placeId, placeName, hasCoords, reviewsCount, reviewsData, profileMain, profileSide, menu}: Props) {
+export default function PlaceDetailTabs({placeId, placeName, hasCoords, reviewsCount, reviewsData, hasMenu, profileMain, profileSide, menu}: Props) {
   const [tab, setTab] = useState<Tab>('profile');
   const [pendingScroll, setPendingScroll] = useState<string | null>(null);
 
-  useEffect(() => { setTab(tabFromHash()); }, []);
+  useEffect(() => { const t = tabFromHash(); setTab(t === 'menu' && !hasMenu ? 'profile' : t); }, [hasMenu]);
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
     window.addEventListener('hashchange', onHash);
@@ -65,7 +66,7 @@ export default function PlaceDetailTabs({placeId, placeName, hasCoords, reviewsC
   return <>
     <nav className="pd-tabs" aria-label="أقسام صفحة المكان" role="tablist">
       {tabButton('profile', 'البروفايل')}
-      {tabButton('menu', 'المنيو')}
+      {hasMenu && tabButton('menu', 'المنيو')}
       {tabButton('reviews', <>التقييمات<span className="pd-tab-count">{reviewsCount}</span></>)}
     </nav>
     <div className="pd-actions">
