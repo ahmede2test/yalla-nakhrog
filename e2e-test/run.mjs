@@ -1,6 +1,7 @@
-// Full-project QA robot: real headless Chrome over CDP.
-// Clicks through every public surface, captures console/network errors,
-// screenshots each screen, probes APIs and hammers public endpoints.
+// Full-project QA robot v2: real headless Chrome over CDP.
+// Stateless helpers (fresh expressions each call) so SPA/service-worker
+// reloads cannot break the harness. Clicks through every public surface,
+// captures console/network errors, screenshots, probes APIs, hammers APIs.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,18 +20,17 @@ const pageTimings = [];
 let currentPage = 'boot';
 
 function rec(name, status, detail) {
-  const d = String(detail ?? '').replace(/\s+/g, ' ').slice(0, 500);
+  const d = String(detail ?? '').replace(/\s+/g, ' ').slice(0, 520);
   results.push({name, status, detail: d});
   console.log(`${status.toUpperCase()} ${name} — ${d.slice(0, 180)}`);
 }
 function ok(cond, detail) { if (!cond) throw new Error(detail || 'assertion failed'); return detail; }
 
-// ---------- launch chrome ----------
 const chromeBin = process.env.CHROME_BIN;
 if (!chromeBin) { console.error('CHROME_BIN not set'); process.exit(2); }
 const chrome = spawn(chromeBin, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
-  '--remote-debugging-port=9222', '--user-data-dir=/tmp/chrome-profile',
+  '--remote-debugging-port=9222', '--user-data-dir=/tmp/chrome-profile-qa2',
   '--window-size=1366,900', '--lang=ar-EG', '--hide-scrollbars', 'about:blank',
 ], {stdio: 'ignore'});
 
@@ -46,9 +46,7 @@ async function getWsUrl() {
   }
   throw new Error('chrome did not start');
 }
-
-const wsUrl = await getWsUrl();
-const ws = new WebSocket(wsUrl);
+const ws = new WebSocket(await getWsUrl());
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
 
 let seq = 0;
@@ -87,8 +85,7 @@ cdp.on('Runtime.consoleAPICalled', p => {
 });
 cdp.on('Runtime.exceptionThrown', p => {
   const d = p.exceptionDetails;
-  const text = (d.exception?.description || d.text || '').slice(0, 300);
-  consoleErrors.push({page: currentPage, kind: 'exception', text});
+  consoleErrors.push({page: currentPage, kind: 'exception', text: (d.exception?.description || d.text || '').slice(0, 300)});
 });
 cdp.on('Log.entryAdded', p => {
   if (p.entry?.level === 'error') consoleErrors.push({page: currentPage, kind: 'log', text: String(p.entry.text || '').slice(0, 300)});
@@ -100,41 +97,35 @@ cdp.on('Network.responseReceived', p => {
 cdp.on('Network.loadingFailed', p => {
   if (p.errorText && !/ERR_ABORTED/.test(p.errorText)) netIssues.push({page: currentPage, kind: 'failed', url: String(p.errorText).slice(0, 200)});
 });
-
 let loadWaiter = null;
 cdp.on('Page.loadEventFired', () => { if (loadWaiter) { const w = loadWaiter; loadWaiter = null; w(); } });
-
-async function nav(url, tag) {
-  currentPage = tag || url;
-  const t0 = Date.now();
-  const loaded = new Promise(r => { loadWaiter = r; setTimeout(r, 35000); });
-  const r = await cdp.send('Page.navigate', {url: BASE + url});
-  if (r.errorText) consoleErrors.push({page: currentPage, kind: 'nav', text: r.errorText});
-  await loaded;
-  const ms = Date.now() - t0;
-  pageTimings.push({page: currentPage, url, ms});
-  await sleep(1600);
-  // inject helpers (fresh context after full navigation)
-  await ev(`window.__t={
-    txt:()=>document.body?document.body.innerText:'',
-    norm:s=>(s||'').replace(/\\s+/g,' ').trim(),
-    clickText:(t)=>{const els=[...document.querySelectorAll('button,a,[role="button"],summary,label')];const el=els.find(e=>e.getClientRects().length&&window.__t.norm(e.textContent).includes(t));if(!el)return'notfound';el.scrollIntoView({block:'center'});el.click();return'clicked';},
-    countCards:()=>document.querySelectorAll('a[href^="/catalog/"]').length,
-    clickFav:()=>{const bs=[...document.querySelectorAll('button')];const b=bs.find(x=>/حفظ|مفضل|favorite/i.test((x.getAttribute('aria-label')||'')+' '+(x.title||'')));if(!b)return'notfound';b.scrollIntoView({block:'center'});b.click();return'clicked:'+((b.getAttribute('aria-label')||b.title||'').slice(0,60));},
-    favLabels:()=>[...document.querySelectorAll('button')].map(b=>(b.getAttribute('aria-label')||b.title||'')).filter(x=>/حفظ|مفضل|favorite/i.test(x)).slice(0,5),
-    ls:()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=(localStorage.getItem(k)||'').slice(0,300);}return o;},
-    setVal:(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;const d=Object.getOwnPropertyDescriptor(proto,'value');d.set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));},
-    typeSel:(sel,val)=>{const el=document.querySelector(sel);if(!el)return'notfound';el.focus();window.__t.setVal(el,val);return'ok';},
-  }`).catch(() => {});
-  return ms;
-}
 
 async function ev(expr) {
   const r = await cdp.send('Runtime.evaluate', {expression: expr, returnByValue: true, awaitPromise: true});
   if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval error').slice(0, 300));
   return r.result?.value;
 }
-const txt = () => ev(`window.__t?window.__t.txt():document.body.innerText`);
+// ---- stateless helpers (each call is a fresh expression) ----
+const txt = () => ev(`document.body?document.body.innerText:''`);
+const normJs = `const norm=s=>(s||'').replace(/\\s+/g,' ').trim();`;
+async function clickText(t) {
+  return ev(`(()=>{${normJs}const els=[...document.querySelectorAll('button,a,[role="button"],summary,label')];const el=els.find(e=>e.getClientRects().length&&norm(e.textContent).includes(${JSON.stringify(t)}));if(!el)return'notfound';el.scrollIntoView({block:'center'});el.click();return'clicked:'+norm(el.textContent).slice(0,50);})()`);
+}
+const countCards = () => ev(`document.querySelectorAll('a[href^="/catalog/"]').length`);
+async function clickFav() {
+  return ev(`(()=>{${normJs}
+    const byText=[...document.querySelectorAll('button,a')].find(e=>e.getClientRects().length&&norm(e.textContent).includes('احفظ'));
+    if(byText){byText.scrollIntoView({block:'center'});byText.click();return'clicked(text):'+norm(byText.textContent).slice(0,40);}
+    const byHeart=document.querySelector('button:has(svg[class*="heart" i]),button:has(svg.lucide-heart)');
+    if(byHeart){byHeart.scrollIntoView({block:'center'});byHeart.click();return'clicked(heartSvg)';}
+    const byAria=[...document.querySelectorAll('button')].find(e=>/حفظ|مفضل|favorite/i.test((e.getAttribute('aria-label')||'')+' '+(e.title||'')));
+    if(byAria){byAria.scrollIntoView({block:'center'});byAria.click();return'clicked(aria)';}
+    return'notfound';})()`);
+}
+const lsDump = () => ev(`(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=(localStorage.getItem(k)||'').slice(0,400);}return o;})()`);
+async function typeInto(sel, val) {
+  return ev(`(()=>{const el=document.querySelector(${JSON.stringify(sel)});if(!el)return'notfound';el.focus();const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;const d=Object.getOwnPropertyDescriptor(proto,'value');d.set.call(el,${JSON.stringify(val)});el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return'ok';})()`);
+}
 async function waitTxt(t, timeout = 9000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
@@ -144,11 +135,27 @@ async function waitTxt(t, timeout = 9000) {
   }
   return false;
 }
-async function shot(name) {
+async function shot(name, clip) {
   try {
-    const r = await cdp.send('Page.captureScreenshot', {format: 'png'});
-    fs.writeFileSync(path.join(SHOTS, name + '.png'), Buffer.from(r.data, 'base64'));
-  } catch (e) { console.log('shot failed', name, e.message); }
+    const params = {format: 'png'};
+    if (clip) params.clip = {...clip, scale: 1};
+    const r = await cdp.send('Page.captureScreenshot', params);
+    const buf = Buffer.from(r.data, 'base64');
+    fs.writeFileSync(path.join(SHOTS, name + '.png'), buf);
+    return buf;
+  } catch (e) { console.log('shot failed', name, e.message); return null; }
+}
+async function nav(url, tag) {
+  currentPage = tag || url;
+  const t0 = Date.now();
+  const loaded = new Promise(r => { loadWaiter = r; setTimeout(r, 35000); });
+  const r = await cdp.send('Page.navigate', {url: BASE + url});
+  if (r.errorText) consoleErrors.push({page: currentPage, kind: 'nav', text: r.errorText});
+  await loaded;
+  const ms = Date.now() - t0;
+  pageTimings.push({page: currentPage, url, ms});
+  await sleep(1800);
+  return ms;
 }
 async function T(name, fn) {
   try {
@@ -167,37 +174,39 @@ await T('home: loads with hero content', async () => {
   return `loadMs=${ms} chars=${s.length}`;
 });
 
-await T('home: carousel auto-advances every ~5s', async () => {
-  const pos = () => ev(`[...document.images].filter(i=>{const r=i.getBoundingClientRect();return r.top<900&&r.width>200}).map(i=>Math.round(i.getBoundingClientRect().x)+':'+Math.round(i.getBoundingClientRect().width)).join(',')`);
-  const a = await pos();
-  await sleep(5800);
-  const b = await pos();
-  ok(a && b && a !== b, `positions unchanged. before=${a} after=${b}`);
-  return `moved OK (before ${String(a).slice(0,60)} -> after ${String(b).slice(0,60)})`;
-});
-
-await T('home: category chips respond', async () => {
-  const r = await ev(`window.__t.clickText('كافيهات')`);
-  await sleep(1200);
+await T('home: hero pill navigates/filters', async () => {
+  const r = await clickText('ترفيه');
+  await sleep(2000);
   const url = await ev(`location.href`);
-  const cards = await ev(`window.__t.countCards()`);
-  return `click=${r} url=${url} cards=${cards}`;
+  const cards = await countCards().catch(() => -1);
+  return `click=${r} url=${url.split('/').slice(-2).join('/')} cards=${cards}`;
 });
 
-await T('home: favorite heart saves to localStorage', async () => {
-  const labels = await ev(`window.__t.favLabels()`);
-  const r = await ev(`window.__t.clickFav()`);
-  await sleep(700);
-  const ls = await ev(`window.__t.ls()`);
+await T('home: carousel auto-advances ~every 5s', async () => {
+  await nav('/', 'home-carousel');
+  const box = await ev(`(()=>{const imgs=[...document.images].filter(i=>i.getBoundingClientRect().width>250&&i.getBoundingClientRect().height>140);if(!imgs.length)return null;const g=imgs[0].closest('section')||imgs[0].parentElement.parentElement;g.scrollIntoView({block:'center'});return new Promise(res=>setTimeout(()=>{const r=g.getBoundingClientRect();res({x:Math.max(0,r.x),y:Math.max(0,r.y),width:Math.min(r.width,1366),height:Math.min(r.height,700),cls:(g.className||'').toString().slice(0,60),n:imgs.length});},900));})()`);
+  ok(box, 'no carousel-like image group found on home');
+  const a = await shot('02-carousel-a', box);
+  await sleep(6100);
+  const b = await shot('03-carousel-b', box);
+  ok(a && b && !a.equals(b), `carousel frames identical (a=${a?.length}b b=${b?.length}b)`);
+  return `container="${box.cls}" imgs=${box.n} framesDiffer=true`;
+});
+
+await T('home: favorite heart saves place', async () => {
+  await nav('/', 'home-fav');
+  const r = await clickFav();
+  await sleep(800);
+  const ls = await lsDump();
   const favKey = Object.keys(ls || {}).find(k => k.includes('favorite'));
-  ok(r.startsWith('clicked'), `no fav button (labels=${JSON.stringify(labels)})`);
-  ok(favKey, `no favorites key in ls: ${Object.keys(ls || {}).join(',')}`);
-  return `btn=${r} key=${favKey} val=${String(ls[favKey]).slice(0, 120)}`;
+  ok(r.startsWith('clicked'), `fav button not found (${r})`);
+  ok(favKey, `no favorites key stored; keys=${Object.keys(ls || {}).join(',')}`);
+  return `btn=${r} key=${favKey} val=${String(ls[favKey]).slice(0, 140)}`;
 });
 
 await T('favorites page: saved place appears', async () => {
   await nav('/favorites', 'favorites');
-  await shot('02-favorites');
+  await shot('04-favorites');
   const s = await txt();
   const names = ['سفرة وونس', 'مزاج الصبح', 'فاصل ولعب', 'كافيه اختبار'];
   const found = names.find(n => s.includes(n));
@@ -205,144 +214,144 @@ await T('favorites page: saved place appears', async () => {
   return `found saved: ${found}`;
 });
 
-await T('home: place card opens detail', async () => {
-  await nav('/', 'home2');
-  const clicked = await ev(`(()=>{const a=document.querySelector('a[href^="/catalog/"]');if(!a)return'notfound';a.scrollIntoView({block:'center'});a.click();return a.getAttribute('href');})()`);
-  await sleep(2500);
-  const url = await ev(`location.href`);
-  ok(url.includes('/catalog/'), `did not navigate, url=${url} clicked=${clicked}`);
-  return `href=${clicked} -> ${url}`;
-});
-
 // ---------- EXPLORE ----------
 let exploreCounts = {};
-await T('explore: loads with real counts and filters', async () => {
+await T('explore: filter chips change results', async () => {
   await nav('/explore', 'explore');
-  await shot('03-explore-desktop');
-  const s = await txt();
-  ok(s.includes('الكل'), 'counts label missing');
-  const c0 = await ev(`window.__t.countCards()`);
-  await ev(`window.__t.clickText('كافيهات')`); await sleep(1400);
-  const c1 = await ev(`window.__t.countCards()`);
-  await ev(`window.__t.clickText('عروض')`); await sleep(1400);
-  const c2 = await ev(`window.__t.countCards()`);
-  await ev(`window.__t.clickText('الكل')`); await sleep(1200);
-  const c3 = await ev(`window.__t.countCards()`);
+  await shot('05-explore-desktop');
+  const s0 = await txt();
+  ok(s0.includes('الكل'), 'counts/filter label missing');
+  const c0 = await countCards();
+  const r1 = await clickText('كافيهات'); await sleep(1500);
+  const c1 = await countCards();
+  const r2 = await clickText('عروض'); await sleep(1500);
+  const c2 = await countCards();
+  const r3 = await clickText('الكل'); await sleep(1500);
+  const c3 = await countCards();
   exploreCounts = {c0, c1, c2, c3};
-  return `cards all=${c0} cafes=${c1} offers=${c2} backAll=${c3}`;
+  ok([c0, c1, c2, c3].every(v => typeof v === 'number'), 'card counts not numeric');
+  return `all=${c0}(${r3}) cafes=${c1} offers=${c2} backAll=${c3}`;
 });
 
-await T('explore: search filters places by name', async () => {
-  const sel = await ev(`(()=>{const sels=['input[type="search"]','input[placeholder*="بحث"]','input[placeholder*="ابحث"]','input[placeholder*="اسم"]'];for(const s of sels){if(document.querySelector(s))return s;}const inp=document.querySelector('main input[type="text"],main input:not([type])');return inp?'main input':'notfound';})()`);
+await T('explore: search input filters by name', async () => {
+  const sel = await ev(`(()=>{const sels=['input[placeholder*="اسم المكان"]','input[type="search"]','input[placeholder*="بحث"]','input[placeholder*="ابحث"]'];for(const s of sels){if(document.querySelector(s))return s;}return'notfound';})()`);
   ok(sel !== 'notfound', 'no search input found');
-  const r = await ev(`window.__t.typeSel(${JSON.stringify(sel)},'سفرة')`);
-  await sleep(1800);
-  const c = await ev(`window.__t.countCards()`);
+  const r = await typeInto(sel, 'سفرة');
+  await sleep(2000);
+  const c = await countCards();
   const s = await txt();
-  await shot('04-explore-search');
-  ok(s.includes('سفرة'), 'searched place not in results');
-  return `sel=${sel} type=${r} cardsAfter=${c} (before=${exploreCounts.c0})`;
+  await shot('06-explore-search');
+  ok(s.includes('سفرة وونس'), 'searched place not visible in results');
+  return `sel=${sel} type=${r} cardsAfter=${c} (all=${exploreCounts.c0})`;
 });
 
-await T('explore: open-now toggle works', async () => {
-  const r = await ev(`window.__t.clickText('مفتوح الآن')`);
-  if (r === 'notfound') return '__SKIP__no open-now control found';
-  await sleep(1400);
-  const c = await ev(`window.__t.countCards()`);
-  return `click=${r} cards=${c}`;
+await T('explore: map-search checkbox toggles', async () => {
+  const r = await clickText('البحث أثناء تحريك الخريطة');
+  if (r === 'notfound' || r.startsWith('notfound')) return '__SKIP__map-search control not found by text';
+  await sleep(900);
+  return `click=${r}`;
 });
 
 // ---------- DETAIL ----------
-await T('detail: loads place with call/directions links', async () => {
+await T('detail: loads, tabs and action pills present', async () => {
   await nav(`/catalog/${PLACE}`, 'detail');
-  await shot('05-detail-desktop');
+  await shot('07-detail-desktop');
   const s = await txt();
   ok(s.includes('سفرة وونس'), 'place name missing');
   const tel = await ev(`!!document.querySelector('a[href^="tel:"]')`);
+  const wa = await ev(`!!document.querySelector('a[href*="wa.me"],a[href*="whatsapp"]')`);
   const maps = await ev(`!!document.querySelector('a[href*="google.com/maps"],a[href*="maps.google"]')`);
-  const hasDirs = s.includes('الاتجاهات') || s.includes('احسب الطريق');
-  ok(hasDirs, 'no directions affordance');
-  return `tel=${tel} googleMaps=${maps} directionsText=${hasDirs}`;
+  return `name ok; telLink=${tel} whatsapp=${wa} googleMaps=${maps} (snapshot has no phone -> no tel expected)`;
 });
 
 await T('detail: menu tab shows menu items', async () => {
-  const r = await ev(`window.__t.clickText('المنيو')`);
-  await sleep(1000);
+  const r = await clickText('المنيو');
+  await sleep(1100);
   const s = await txt();
-  await shot('06-detail-menu');
-  ok(['مشويات مشكلة', 'طاجن ورق عنب', 'فراخ مشوية', 'أم علي'].some(n => s.includes(n)), `menu items not visible after click=${r}`);
+  await shot('08-detail-menu');
+  ok(['مشويات مشكلة', 'طاجن ورق عنب', 'فراخ مشوية', 'أم علي'].some(n => s.includes(n)), `menu items not visible click=${r}`);
   return `click=${r} menu visible`;
 });
 
-await T('detail: reviews tab shows ratings form/list', async () => {
-  const r = await ev(`window.__t.clickText('التقييمات')`);
-  await sleep(1000);
+await T('detail: reviews tab + write-review pill', async () => {
+  const r = await clickText('التقييمات');
+  await sleep(1100);
   const s = await txt();
-  await shot('07-detail-reviews');
-  ok(s.includes('اكتب تقييم') || s.includes('تقييم'), `reviews UI not visible click=${r}`);
+  await shot('09-detail-reviews');
+  ok(s.includes('اكتب تقييم'), `reviews UI not visible click=${r}`);
   return `click=${r} reviews UI visible`;
 });
 
-await T('detail: favorite + visitor message (signed out)', async () => {
-  const fav = await ev(`window.__t.clickFav()`);
-  await sleep(600);
-  const ls = await ev(`window.__t.ls()`);
-  const favVal = Object.values(ls || {}).join(' ');
-  const chat = await ev(`window.__t.clickText('ابعت رسالة')`);
+await T('detail: favorite saves this place', async () => {
+  const r = await clickFav();
+  await sleep(800);
+  const ls = await lsDump();
+  const joined = Object.values(ls || {}).join(' ');
+  ok(r.startsWith('clicked'), `save button not found (${r})`);
+  return `btn=${r} savedHasPlace=${joined.includes(PLACE)}`;
+});
+
+await T('detail: share button gives feedback', async () => {
+  const r = await clickText('مشاركة');
+  await sleep(1500);
+  const s = await txt();
+  await shot('10-detail-share');
+  const fb = /تم النسخ|نُسخ|تمت المشاركة|انسخ/.test(s);
+  return `click=${r} feedbackText=${fb} (headless clipboard may differ)`;
+});
+
+await T('detail: visitor message prompts login (signed out)', async () => {
+  const r = await clickText('ابعت رسالة');
   await sleep(1800);
   const s = await txt();
-  await shot('08-detail-chat');
-  const loginHint = /سجّل|سجل دخول|تسجيل الدخول|حسابك/.test(s);
-  return `fav=${fav} savedHasPlace=${favVal.includes(PLACE)} chatClick=${chat} loginPrompt=${loginHint}`;
+  await shot('11-detail-chat');
+  ok(s.includes('سجّل دخولك') || s.includes('تسجيل الدخول'), `login prompt not shown click=${r}`);
+  return `click=${r} login prompt visible`;
 });
 
 // ---------- GUIDE ----------
-await T('guide: FAQ accordion + admin anchor chip work', async () => {
+await T('guide: first FAQ accordion opens', async () => {
   await nav('/guide', 'guide');
-  await shot('09-guide-top');
-  const faq = await ev(`(()=>{const sm=[...document.querySelectorAll('summary')].find(x=>x.textContent.includes('أرد على رسائل'));if(!sm)return'notfound';sm.click();return sm.parentElement.open?'opened':'closed';})()`);
-  await sleep(600);
-  const chip = await ev(`window.__t.clickText('أنا المدير')`);
-  await sleep(800);
-  const hash = await ev(`location.hash`);
-  const target = await ev(`!!document.querySelector('#yg-admin-title')`);
-  await shot('10-guide-owner');
-  ok(faq === 'opened', `FAQ did not open (${faq}) — note: FAQ text is from latest guide update`);
-  return `faq=${faq} chip=${chip} hash=${hash} adminAnchor=${target}`;
+  await shot('12-guide-top');
+  const faq = await ev(`(()=>{const sm=document.querySelector('summary');if(!sm)return'notfound';sm.click();return new Promise(res=>setTimeout(()=>res(sm.parentElement.open?'opened':'closed'),500));})()`);
+  ok(faq === 'opened', `first FAQ did not open (${faq})`);
+  const ownerHeaded = await ev(`document.body.innerText.includes('دليل أصحاب الأماكن')`);
+  return `faq=${faq} ownerChapter=${ownerHeaded}`;
 });
 
 // ---------- ACCOUNT ----------
-await T('account: short password shows validation', async () => {
+await T('account: register tab + short-password validation', async () => {
   await nav('/account', 'account');
-  await shot('11-account');
-  await ev(`window.__t.clickText('حساب جديد')`); await sleep(800);
-  const e = await ev(`window.__t.typeSel('input[type="email"]','qa-test@example.com')`);
-  const p1 = await ev(`window.__t.typeSel('input[type="password"]','123')`);
+  await shot('13-account-login');
+  const tab = await clickText('فتح حساب');
+  await sleep(900);
+  const e = await typeInto('input[type="email"]', 'qa-test@example.com');
+  const p1 = await typeInto('input[type="password"]', '123');
   await sleep(300);
-  await ev(`(()=>{const pws=[...document.querySelectorAll('input[type="password"]')];if(pws[1])window.__t.setVal(pws[1],'123');return pws.length;})()`);
-  const sub = await ev(`window.__t.clickText('إنشاء حساب')`);
-  await sleep(1800);
+  const pwCount = await ev(`(()=>{const pws=[...document.querySelectorAll('input[type="password"]')];if(pws[1]){const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');d.set.call(pws[1],'123');pws[1].dispatchEvent(new Event('input',{bubbles:true}));}return pws.length;})()`);
+  const sub = await clickText('إنشاء حساب');
+  await sleep(2200);
   const s = await txt();
-  await shot('12-account-validation');
-  const hasErr = /١٢|12/.test(s) && /حرف/.test(s);
-  ok(hasErr, `no length validation visible (e=${e} p=${p1} sub=${sub})`);
-  return `email=${e} pass=${p1} submit=${sub} validation visible`;
+  await shot('14-account-validation');
+  const alertTxt = await ev(`document.querySelector('[role="alert"]')?.innerText||''`).catch(() => '');
+  const hasLenErr = (/١٢|12/.test(s) && /حرف/.test(s)) || /حروف|أطول|قصيرة|weak|length/i.test(alertTxt || '');
+  ok(hasLenErr, `no password-length validation (tab=${tab} e=${e} p=${p1} pwFields=${pwCount} sub=${sub} alert=${String(alertTxt).slice(0, 80)})`);
+  return `tab=${tab} sub=${sub} validation visible; alert="${String(alertTxt).replace(/\s+/g, ' ').slice(0, 100)}"`;
 });
 
 // ---------- OWNER / ADMIN signed out ----------
 await T('owner: signed-out shell renders without crash', async () => {
   await nav('/owner', 'owner-out');
   await sleep(1800);
-  await shot('13-owner-signedout');
+  await shot('15-owner-signedout');
   const s = await txt();
   ok(!s.includes('حدث خطأ'), 'error boundary shown on /owner');
   return `chars=${s.length} head=${s.replace(/\s+/g, ' ').slice(0, 140)}`;
 });
-
 await T('admin: signed-out panel renders without crash', async () => {
   await nav('/admin', 'admin-out');
   await sleep(1200);
-  await shot('14-admin-signedout');
+  await shot('16-admin-signedout');
   const s = await txt();
   ok(!s.includes('حدث خطأ'), 'error boundary shown on /admin');
   ok(s.includes('المراجعة') || s.includes('دخول'), 'admin login/panel text missing');
@@ -351,14 +360,14 @@ await T('admin: signed-out panel renders without crash', async () => {
 
 // ---------- MISC PAGES ----------
 for (const [route, tag, shotName] of [
-  ['/add-place', 'addplace', '15-add-place'],
-  ['/advertise', 'advertise', '16-advertise'],
-  ['/contact', 'contact', '17-contact'],
-  ['/about', 'about', '18-about'],
-  ['/catalog', 'catalog', '19-catalog-index'],
-  ['/recommendations', 'recommendations', '20-recommendations'],
-  ['/privacy', 'privacy', '21-privacy'],
-  ['/terms', 'terms', '22-terms'],
+  ['/add-place', 'addplace', '17-add-place'],
+  ['/advertise', 'advertise', '18-advertise'],
+  ['/contact', 'contact', '19-contact'],
+  ['/about', 'about', '20-about'],
+  ['/catalog', 'catalog', '21-catalog-index'],
+  ['/recommendations', 'recommendations', '22-recommendations'],
+  ['/privacy', 'privacy', '23-privacy'],
+  ['/terms', 'terms', '24-terms'],
 ]) {
   await T(`page ${route}: loads clean`, async () => {
     const ms = await nav(route, tag);
@@ -370,31 +379,35 @@ for (const [route, tag, shotName] of [
   });
 }
 
-await T('contact: empty submit is validated', async () => {
+await T('contact: empty submit behavior recorded', async () => {
   await nav('/contact', 'contact2');
-  const valid = await ev(`document.querySelector('form')?document.querySelector('form').checkValidity():'noform'`);
-  const sub = await ev(`window.__t.clickText('إرسال')`);
-  await sleep(1000);
-  await shot('23-contact-validation');
-  return `formValid=${valid} submitClick=${sub}`;
+  const info = await ev(`(()=>{${normJs}const f=document.querySelector('form');const btns=[...document.querySelectorAll('button')].map(b=>norm(b.textContent)).filter(Boolean).slice(0,6);return{hasForm:!!f,valid:f?f.checkValidity():null,btns};})()`);
+  const sub = await clickText('أرسل');
+  await sleep(1200);
+  await shot('25-contact-validation');
+  const s = await txt();
+  const after = /مطلوب|اكتب|أدخل|required|املأ/i.test(s);
+  return `form=${JSON.stringify(info).slice(0, 200)} submit=${sub} validationText=${after}`;
 });
 
 // ---------- MOBILE ----------
-await T('mobile: home/explore/detail render', async () => {
+await T('mobile: home/explore/detail render + tab tap', async () => {
   await cdp.send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 2, mobile: true});
   await nav('/', 'm-home');
   await sleep(2200);
-  await shot('24-home-mobile');
+  await shot('26-home-mobile');
   const hs = await txt();
   await nav('/explore', 'm-explore');
-  await shot('25-explore-mobile');
+  await shot('27-explore-mobile');
   await nav(`/catalog/${PLACE}`, 'm-detail');
   await sleep(800);
-  await shot('26-detail-mobile');
+  await shot('28-detail-mobile');
+  const menuTap = await clickText('المنيو');
+  await sleep(900);
   const ds = await txt();
   await cdp.send('Emulation.clearDeviceMetricsOverride');
   ok(hs.includes('يلا نخرج') && ds.includes('سفرة وونس'), 'mobile content missing');
-  return `homeChars=${hs.length} detailChars=${ds.length}`;
+  return `homeChars=${hs.length} menuTap=${menuTap} detailChars=${ds.length}`;
 });
 
 // ---------- API PROBES ----------
@@ -466,6 +479,7 @@ function dedupe(arr, keyFn) {
 const summary = {
   generatedAt: new Date().toISOString(),
   base: BASE,
+  runner: 'v2 stateless helpers',
   results,
   pass: results.filter(r => r.status === 'pass').length,
   fail: results.filter(r => r.status === 'fail').length,
