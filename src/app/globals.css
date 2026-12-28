@@ -1399,3 +1399,26 @@ html{-webkit-tap-highlight-color:transparent}
 .explore-cover-word{z-index:3}
 .pd-cover-fallback{color:#fff}
 .pd-cover-fallback>svg{position:relative;z-index:2;color:#fff;filter:drop-shadow(0 4px 16px rgba(0,0,0,.35))}
+
+/* Owner dashboard simplification: summary stats, status chips, collapsed media */
+.owner-stats{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:14px;margin:0 0 24px}
+.owner-stat{background:#fff;border:1px solid #e9e2db;border-radius:16px;padding:18px;text-decoration:none;display:grid;gap:2px}
+.owner-stat strong{font-size:30px;color:#8b3034;line-height:1.1}
+.owner-stat span{color:#595f5b;font-size:14px;font-weight:700}
+.owner-new-place{align-self:stretch;background:#385b4d;color:#fff;border:0;border-radius:16px;padding:18px 26px;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.owner-new-place:hover{background:#2e4a3f}
+@media(max-width:768px){.owner-stats{grid-template-columns:1fr 1fr}.owner-new-place{grid-column:span 2}}
+.owner-status-chip{display:inline-flex;align-items:center;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;margin:6px 0 2px}
+.owner-status-chip.is-published{background:#e3efe6;color:#385b4d}
+.owner-status-chip.is-pending{background:#fdf1dd;color:#8a5a12}
+.owner-status-chip.is-approved{background:#e8eef7;color:#33526e}
+.owner-status-chip.is-rejected{background:#fbe7e7;color:#8b3034}
+.owner-status-chip.is-draft{background:#f1efe9;color:#6b6459}
+.owner-place-meta{color:#8f8584;font-size:13.5px;margin:2px 0 8px}
+.owner-workspace-card .owner-action{background:#fff;color:#292c29;border:1px solid #d8d2c9;margin:2px}
+.owner-workspace-card .owner-action-primary{background:#8b3034;color:#fff;border-color:#8b3034}
+.owner-workspace-card .owner-action-danger{background:#fff;color:#8b3034;border-color:#e3c8c8}
+.owner-media-details{margin-top:12px;border:1px dashed #ddd6cc;border-radius:12px;padding:10px 14px}
+.owner-media-details>summary{cursor:pointer;font-weight:800;color:#385b4d;padding:4px 0}
+#owner-published,#owner-drafts,#owner-submissions,#owner-form-card{scroll-margin-top:96px}
+.review-count-badge{display:inline-flex;background:#fdf1dd;color:#8a5a12;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:800;margin-top:6px}
