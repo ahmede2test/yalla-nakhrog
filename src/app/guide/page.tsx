@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {Signal,Wifi,BatteryFull,Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store,Megaphone,Crown} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
+import {faqLd,ldJson} from '@/lib/seo';
 
 function Faq({q,open=false,children}:{q:string;open?:boolean;children:React.ReactNode}){
  return <details className="faq-item" open={open}><summary>{q}<ChevronDown size={19}/></summary><p>{children}</p></details>;
@@ -355,4 +356,12 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
   <Faq q="إيه اللي ناقص مكاني؟">اللوحة بتعرض تنبيه «كمّل بياناتك» تحت كل مكان ناقصه: رقم الهاتف، مواعيد الفتح والإغلاق، المنيو، العنوان، الموقع على الخريطة، أو النبذة. كمّل النواقص من زرار «تعديل» قبل الإرسال — ده بيقلل فرصة الرفض وبيخلي صفحتك أغنى للزوار.</Faq>
   </div>
  </section>
-</div></main></>}
+</div></main><script type="application/ld+json" dangerouslySetInnerHTML={{__html:ldJson(faqLd([
+  {question:'لازم أعمل حساب عشان أتفرج على الدليل والخريطة؟',answer:'لا. التفرج والبحث وحفظ الأماكن على جهازك شغالين من غير حساب. الحساب لازم بس لو عايز تضيف مكانك أو تبعته للمراجعة.'},
+  {question:'إزاي أضيف مكاني؟',answer:'سجّل من صفحة الحساب، وأي إيميل بيسجل بيبقى صاحب مكان فورًا. من مساحة صاحب المكان املأ بيانات مكانك وارفع حتى ٤ صور، وبعدين دوس إرسال للمراجعة.'},
+  {question:'إمتى يظهر مكاني في الدليل وعلى الخريطة؟',answer:'بعد ما المدير يراجع طلبك ويوافق عليه. الموافقة بتنشر النسخة المرسلة كاملة — البيانات والصور والإحداثيات — في الدليل وعلى الخريطة، والرفض بيوصلك بسبب مكتوب.'},
+  {question:'إزاي أثبّت يلا نخرج على موبايلي كتطبيق؟',answer:'على أندرويد: افتح الموقع في كروم واختار تثبيت التطبيق. على آيفون: افتح الموقع في سفاري ودوس زرار المشاركة واختار إضافة إلى الشاشة الرئيسية.'},
+  {question:'إزاي أحسب الطريق لمكان؟',answer:'من الدليل أو الخريطة افتح نافذة المكان ودوس احسب الطريق من موقعي — بيطلب إذن موقعك مرة واحدة وهيرسم خط مشي بالدقايق والمسافة مع مسار بديل.'},
+  {question:'إزاي أرد على رسائل الزوار؟',answer:'من لوحة صاحب المكان افتح قسم رسائل الزوار من السايدبار، وهتلاقي كل محادثة بالزائر واسم مكانه — رد عليه من نفس المكان.'},
+  {question:'إزاي أفعّل الخدمة الإعلانية لمكاني؟',answer:'انشر مكانك مجانًا بعد موافقة المراجعة، وبعدها كلّمنا من صفحة اتصل بنا واختار الباقة، وهنفعّلها لك.'}
+]))}}/></>}
