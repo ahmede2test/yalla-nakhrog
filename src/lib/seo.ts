@@ -27,7 +27,7 @@ export function typeLabel(primary: string, categories?: string[] | null) {
   const picked = Array.isArray(categories) && categories.length ? categories.filter((c) => TYPE_LABELS[c]) : [];
   const ordered = ['restaurant', 'cafe', 'entertainment'].filter((c) => picked.includes(c));
   const list = ordered.length ? ordered : [primary];
-  return list.map((c) => TYPE_LABELS[c] ?? TYPE_LABELS.restaurant).join(' و ');
+  return list.map((c) => TYPE_LABELS[c] ?? TYPE_LABELS.restaurant).join(' و');
 }
 
 export function businessType(category: string) {
