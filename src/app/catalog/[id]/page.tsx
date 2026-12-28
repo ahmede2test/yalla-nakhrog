@@ -96,7 +96,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
     const p=row as Record<string,unknown>;
     const cat=String(p.category??'');
     if(typeof p.id!=='string'||!p.id||p.id===place.id||!(cat in CATEGORY_LABELS))continue;
-    out.push({id:p.id,name:String(p.name??''),category:cat as SuggestedPlace['category'],address:String(p.address??''),description:String(p.description??''),phone:typeof p.phone==='string'&&p.phone.trim()?p.phone:undefined,imageCount:Number(p.imageCount??p.image_count??0)||0,openingHours:(p.openingHours??p.opening_hours??null) as SuggestedPlace['openingHours']});
+    out.push({id:p.id,name:String(p.name??''),category:cat as SuggestedPlace['category'],address:String(p.address??''),description:String(p.description??''),phone:typeof p.phone==='string'&&p.phone.trim()?p.phone:undefined,imageCount:Number(p.imageCount??p.image_count??0)||0,openingHours:(p.openingHours??p.opening_hours??null) as SuggestedPlace['openingHours'],latitude:(typeof p.latitude==='number'?p.latitude:null),longitude:(typeof p.longitude==='number'?p.longitude:null)});
    }
    return out;
   };

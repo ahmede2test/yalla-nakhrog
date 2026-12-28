@@ -1,13 +1,13 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {ChevronLeft,ChevronRight,Coffee,Gamepad2,Search,Trash2,UtensilsCrossed} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Coffee,Gamepad2,Navigation,Phone,Search,Trash2,UtensilsCrossed} from 'lucide-react';
 import {FavoriteButton} from './CatalogFavorites';
 import {computeOpenStatus, type OpeningHours} from '../lib/opening-hours';
 
 export type SuggestedPlace = {
  id:string; name:string; category:'restaurant'|'cafe'|'entertainment';
- address:string; description:string; phone?:string; imageCount:number; openingHours?:OpeningHours|null;
+ address:string; description:string; phone?:string; imageCount:number; openingHours?:OpeningHours|null; latitude?:number|null; longitude?:number|null;
 };
 
 export const CATEGORY_LABELS: Record<SuggestedPlace['category'], string> = {
@@ -134,7 +134,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   const openStatus = computeOpenStatus(p.openingHours ?? undefined);
   return <article key={p.id} className="sug-card">
    <div className="sug-media">
-    <span className="sug-photo">{hasPhoto ? <img src={photo} alt={`صورة ${p.name}`} loading="lazy" width={800} height={450}/> : <span className={`reviewed-placeholder reviewed-placeholder-${p.category} sug-fallback`} style={{background: fallbackBackground(p.category, p.id)}} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={p.category} size={54}/></span>}</span>
+    <span className="sug-photo">{hasPhoto ? <img src={photo} alt={`صورة ${p.name}`} loading="lazy" width={800} height={450}/> : <span className={`reviewed-placeholder reviewed-placeholder-${p.category} sug-fallback`} style={{background: fallbackBackground(p.category, p.id)}} role="img" aria-label="صورة توضيحية للمكان"><CategoryIcon category={p.category} size={54}/><span className="sug-fallback-mark" aria-hidden="true"><CategoryIcon category={p.category} size={120}/></span><span className="sug-fallback-word" aria-hidden="true">{CATEGORY_LABELS[p.category]}</span></span>}</span>
     <span className="sug-chips">
      <span className="sug-chip">شبين الكوم</span>
      {openStatus.state !== 'unknown' && <span className={`sug-chip sug-open-chip${openStatus.state === 'closed' ? ' is-closed' : ''}`}>{openStatus.label}</span>}
@@ -147,6 +147,8 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
     <div className="sug-foot">
      <span className="sug-cat"><span className="sug-cat-icon"><CategoryIcon category={p.category}/></span>{CATEGORY_LABELS[p.category]}</span>
      <span className="sug-actions">
+      {p.phone&&<a className="sug-act-btn" href={`tel:${p.phone.replace(/[^\d+]/g,'')}`} aria-label={`اتصال بـ ${p.name}`}><Phone size={17}/></a>}
+      {((typeof p.latitude==='number'&&typeof p.longitude==='number')||p.address)&&<a className="sug-act-btn is-dir" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(typeof p.latitude==='number'&&typeof p.longitude==='number'?`${p.latitude},${p.longitude}`:(p.address||''))}`} target="_blank" rel="noreferrer" aria-label={`الاتجاهات إلى ${p.name}`}><Navigation size={17}/></a>}
       {onRemove
        ? <button type="button" className="sug-remove" onClick={()=>onRemove(p.id)} aria-label={`إزالة ${p.name} من المحفوظات`}><Trash2 size={17}/></button>
        : <FavoriteButton id={p.id}/>}

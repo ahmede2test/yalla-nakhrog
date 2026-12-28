@@ -24,6 +24,8 @@ async function loadPlaces(): Promise<SuggestedPlace[]>{
    phone: typeof p.phone === 'string' && p.phone.trim() ? p.phone : undefined,
    imageCount: Number(p.imageCount ?? p.image_count ?? 0) || 0,
    openingHours: (p.openingHours ?? p.opening_hours ?? null) as SuggestedPlace['openingHours'],
+   latitude: typeof p.latitude === 'number' ? p.latitude : null,
+   longitude: typeof p.longitude === 'number' ? p.longitude : null,
   })).filter(p => p.id && p.name);
  }catch{
   return [];

@@ -1361,3 +1361,20 @@ html{-webkit-tap-highlight-color:transparent}
 .explore-card-actions .explore-quick{margin-top:12px}
 .explore-call-btn,.explore-dir-btn{min-width:44px;min-height:44px;margin-top:12px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #ead9d2;background:#fff;color:#8b3034;text-decoration:none}
 .explore-dir-btn{color:#385b4d}
+
+/* Luxury card pass for suggested/real place cards (home, recommendations,
+   favorites, detail suggestions): richer media, designed photo-less covers,
+   and quick call/directions actions matching the explore cards. */
+.sug-card{border-radius:18px;box-shadow:0 10px 28px rgba(65,45,41,.09)}
+.sug-card:hover{box-shadow:0 16px 38px rgba(65,45,41,.16)}
+.sug-media{border-radius:18px 18px 0 0}
+.sug-photo{border-radius:18px 18px 0 0}
+.sug-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.sug-media::after{content:"";position:absolute;inset:auto 0 0 0;height:44%;background:linear-gradient(to top,rgba(24,17,18,.38),rgba(24,17,18,0));pointer-events:none;z-index:1;border-radius:0 0 18px 18px}
+.sug-fallback{position:relative;overflow:hidden}
+.sug-fallback-mark{position:absolute;inset-inline-end:-22px;bottom:-30px;color:#fff;opacity:.16;transform:rotate(-8deg);pointer-events:none}
+.sug-fallback-word{position:absolute;inset-inline-start:14px;bottom:12px;color:rgba(255,255,255,.92);font-size:13px;font-weight:800;letter-spacing:.02em;text-shadow:0 1px 8px rgba(0,0,0,.35);pointer-events:none}
+.sug-act-btn{min-width:44px;min-height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid #ead9d2;background:#fff;color:#8b3034;text-decoration:none}
+.sug-act-btn.is-dir{color:#385b4d}
+.sug-act-btn:hover{background:#fdf3ee}
+.sug-view{min-width:44px;min-height:44px}
