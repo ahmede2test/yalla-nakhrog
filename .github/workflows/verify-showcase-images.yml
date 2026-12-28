@@ -7,8 +7,10 @@ jobs:
       - name: Probe production image endpoints
         run: |
           for id in 168d21c9-7050-482d-bb58-85b6ab1589b5 8a0abd91-874e-4446-bd7b-2a908ab69ba9 9631285e-196e-4a2d-a059-8ffe6aeb8de5 23f8b07f-be6d-422c-8f00-2fc9ef0f63f5 c8732ed6-b6d9-4c5d-8860-a54d15881af3; do
-            curl -s --max-time 30 -o /dev/null -w "place $id -> %{http_code} %{size_download}B %{content_type}\n" "https://yalla-nakhrog.vercel.app/api/places/$id/image?n=0"
+            line=$(curl -s --max-time 30 -o /dev/null -w "place $id -> %{http_code} %{size_download}B %{content_type}" "https://yalla-nakhrog.vercel.app/api/places/$id/image?n=0")
+            echo "::notice::$line"
           done
           for f in cafe.webp cafe-2.webp cafe-3.webp restaurant.webp restaurant-2.webp restaurant-3.webp fun.webp fun-2.webp fun-3.webp; do
-            curl -s --max-time 30 -o /dev/null -w "static $f -> %{http_code} %{size_download}B %{content_type}\n" "https://yalla-nakhrog.vercel.app/images/$f"
+            line=$(curl -s --max-time 30 -o /dev/null -w "static $f -> %{http_code} %{size_download}B %{content_type}" "https://yalla-nakhrog.vercel.app/images/$f")
+            echo "::notice::$line"
           done
