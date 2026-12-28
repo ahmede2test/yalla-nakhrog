@@ -1,0 +1,16 @@
+name: verify-live-structure (temporary)
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe production HTML structure
+        run: |
+          probe(){ local url="$1"; shift; local html; html=$(curl -s --max-time 30 -A 'Mozilla/5.0' "$url"); for kw in "$@"; do if printf %s "$html" | grep -qF "$kw"; then echo "::notice::OK $kw"; else echo "::notice::MISSING $kw"; fi; done; echo "::notice::PAGE $url"; }
+          probe "https://yalla-nakhrog.vercel.app/catalog/168d21c9-7050-482d-bb58-85b6ab1589b5" 'مزايا إضافية' 'الفروع' 'العروض الحالية' 'المنيو' 'واي فاي' 'خصم 20% على المشويات' 'مشويات مشكلة' 'باركينج'
+          probe "https://yalla-nakhrog.vercel.app/catalog/8a0abd91-874e-4446-bd7b-2a908ab69ba9" 'قهوة مختصة' 'الكوب التالي بنص السعر' 'تشيز كيك بالتوت'
+          probe "https://yalla-nakhrog.vercel.app/catalog/23f8b07f-be6d-422c-8f00-2fc9ef0f63f5" 'أول ساعة بلياردو مجانًا' 'شاشات رياضية'
+          probe "https://yalla-nakhrog.vercel.app/explore" 'pill-count' 'عروض'
+          probe "https://yalla-nakhrog.vercel.app/" 'pill-count'
+          html=$(curl -s --max-time 30 -A 'Mozilla/5.0' -G --data-urlencode 'category=عروض' "https://yalla-nakhrog.vercel.app/explore")
+          for kw in 'سفرة وونس' 'ركن القهوة' 'فاصل ولعب' 'مزاج الصبح'; do if printf %s "$html" | grep -qF "$kw"; then echo "::notice::OFFERS-OK $kw"; else echo "::notice::OFFERS-MISSING $kw"; fi; done
