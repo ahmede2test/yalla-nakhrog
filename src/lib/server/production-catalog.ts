@@ -2,6 +2,7 @@ import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {z} from 'zod';
 import {providerFetch} from './provider-fetch';
+import {isShowcasePlace} from '../amenities';
 import {productionRuntime} from './environment-gate';
 
 // Default off. Never set the flag until the database function, ownership and
@@ -25,5 +26,5 @@ export async function readProductionCatalog(query:string,category:string,offset:
 const rows:Array<z.infer<typeof place>>=[];
 for(const row of Array.isArray(data)?data:[]){const parsed=place.safeParse(row);if(parsed.success)rows.push(parsed.data);else console.error('Production catalog row skipped')}
 if(id&&rows.length===0)throw new Error('Production catalog unavailable');
-return rows.slice(0,21).map(p=>({...p,imageCount:p.image_count??0,openingHours:p.opening_hours??null,menuItems:p.menu_items??[],branches:p.branches??[],offers:p.offers??[]}));
+return rows.slice(0,21).map(p=>({...p,imageCount:isShowcasePlace(p.id)?Math.max(1,p.image_count??0):(p.image_count??0),openingHours:p.opening_hours??null,menuItems:p.menu_items??[],branches:p.branches??[],offers:p.offers??[]}));
 }

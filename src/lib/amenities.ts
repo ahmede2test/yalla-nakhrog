@@ -43,6 +43,17 @@ const FALLBACK_VARIANTS: Record<CoverCategory, string[]> = {
  cafe: ['linear-gradient(135deg,#8a5a33 0%,#c08a4e 100%)','linear-gradient(135deg,#6d4c2f 0%,#a87b4f 100%)','linear-gradient(135deg,#96684a 0%,#caa06a 100%)'],
  entertainment: ['linear-gradient(135deg,#385b4d 0%,#5d8a76 100%)','linear-gradient(135deg,#2e4a3f 0%,#4d7a68 100%)','linear-gradient(135deg,#41665a 0%,#6f9682 100%)'],
 };
+// Owner-approved temporary showcase place ids (seeded front-page content,
+// deleted by the owner once real submissions arrive). Surfaced as having a
+// photo so cards render the bundled display image via the image endpoint
+// fallback in server/live-images. Real places are never listed here.
+export const SHOWCASE_PLACE_IDS = new Set([
+ '168d21c9-7050-482d-bb58-85b6ab1589b5',
+ '8a0abd91-874e-4446-bd7b-2a908ab69ba9',
+ '9631285e-196e-4a2d-a059-8ffe6aeb8de5',
+ '23f8b07f-be6d-422c-8f00-2fc9ef0f63f5',
+]);
+export function isShowcasePlace(id: string): boolean { return SHOWCASE_PLACE_IDS.has(id); }
 export function fallbackBackground(category: CoverCategory, id: string): string {
  let h = 0;
  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

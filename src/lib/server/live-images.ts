@@ -6,6 +6,7 @@ import {liveClient,liveSession} from './live';
 import {accountResponse} from './account-session-client';
 import {draftId} from './drafts';
 import {readPlaceImage} from './place-images';
+import {isShowcasePlace} from '../amenities';
 import {providerFetch} from './provider-fetch';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -139,7 +140,7 @@ async function showcaseImageResponse(client: ReturnType<typeof publicClient>, pl
   const { data, error } = await client.rpc('yn_public_catalog', { p_query: '', p_category: '', p_offset: 0, p_id: placeId });
   if (error || !Array.isArray(data) || !data[0]) return null;
   const row = data[0] as Record<string, unknown>;
-  if (row.showcase !== true || !(typeof row.image_count === 'number' && row.image_count > 0)) return null;
+  if (!isShowcasePlace(placeId)) return null;
   const files = SHOWCASE_FILES[String(row.category ?? '')];
   if (!files) return null;
   let h = 0;
