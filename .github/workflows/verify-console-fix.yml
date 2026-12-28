@@ -1,0 +1,12 @@
+name: verify-console-fix (temporary)
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe CSP header and prod pages
+        run: |
+          hdr=$(curl -sI --max-time 30 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app/" | grep -i content-security-policy)
+          if printf %s "$hdr" | grep -q 'vercel.live'; then echo "::notice::OK CSP allows vercel.live"; else echo "::notice::MISSING vercel.live in CSP"; fi
+          home=$(curl -s --max-time 30 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app/")
+          if printf %s "$home" | grep -qF 'سفرة وونس'; then echo "::notice::OK home renders showcase place"; else echo "::notice::MISSING showcase on home"; fi
