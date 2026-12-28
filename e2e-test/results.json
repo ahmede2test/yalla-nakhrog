@@ -1,0 +1,432 @@
+{
+  "generatedAt": "2026-12-28T14:50:38.996Z",
+  "base": "https://yalla-nakhrog.vercel.app",
+  "results": [
+    {
+      "name": "home: loads with hero content",
+      "status": "pass",
+      "detail": "loadMs=1590 chars=2720"
+    },
+    {
+      "name": "home: carousel auto-advances every ~5s",
+      "status": "fail",
+      "detail": "positions unchanged. before= after="
+    },
+    {
+      "name": "home: category chips respond",
+      "status": "fail",
+      "detail": "TypeError: Cannot read properties of undefined (reading 'countCards') at <anonymous>:1:12"
+    },
+    {
+      "name": "home: favorite heart saves to localStorage",
+      "status": "fail",
+      "detail": "TypeError: Cannot read properties of undefined (reading 'favLabels') at <anonymous>:1:12"
+    },
+    {
+      "name": "favorites page: saved place appears",
+      "status": "fail",
+      "detail": "no saved place name visible on /favorites"
+    },
+    {
+      "name": "home: place card opens detail",
+      "status": "pass",
+      "detail": "href=/catalog/c8732ed6-b6d9-4c5d-8860-a54d15881af3 -> https://yalla-nakhrog.vercel.app/catalog/c8732ed6-b6d9-4c5d-8860-a54d15881af3"
+    },
+    {
+      "name": "explore: loads with real counts and filters",
+      "status": "fail",
+      "detail": "TypeError: Cannot read properties of undefined (reading 'countCards') at <anonymous>:1:12"
+    },
+    {
+      "name": "explore: search filters places by name",
+      "status": "fail",
+      "detail": "TypeError: Cannot read properties of undefined (reading 'typeSel') at <anonymous>:1:12"
+    },
+    {
+      "name": "explore: open-now toggle works",
+      "status": "fail",
+      "detail": "TypeError: Cannot read properties of undefined (reading 'clickText') at <anonymous>:1:12"
+    },
+    {
+      "name": "detail: loads place with call/directions links",
+      "status": "pass",
+      "detail": "tel=false googleMaps=true directionsText=true"
+    },
+    {
+      "name": "detail: menu tab shows menu items",
+      "status": "pass",
+      "detail": "click=clicked menu visible"
+    },
+    {
+      "name": "detail: reviews tab shows ratings form/list",
+      "status": "pass",
+      "detail": "click=clicked reviews UI visible"
+    },
+    {
+      "name": "detail: favorite + visitor message (signed out)",
+      "status": "pass",
+      "detail": "fav=notfound savedHasPlace=false chatClick=clicked loginPrompt=true"
+    },
+    {
+      "name": "guide: FAQ accordion + admin anchor chip work",
+      "status": "fail",
+      "detail": "FAQ did not open (notfound) — note: FAQ text is from latest guide update"
+    },
+    {
+      "name": "account: short password shows validation",
+      "status": "fail",
+      "detail": "no length validation visible (e=ok p=ok sub=notfound)"
+    },
+    {
+      "name": "owner: signed-out shell renders without crash",
+      "status": "pass",
+      "detail": "chars=1015 head=يلا نخرج YALLA NAKHROG الرئيسية استكشف الأماكن المحفوظات المناطق المزيد تسجيل الدخول ضيف مكان مساحة صاحب المكان ابدأ بإضافة مكانك. احفظ بيان"
+    },
+    {
+      "name": "admin: signed-out panel renders without crash",
+      "status": "pass",
+      "detail": "chars=1144"
+    },
+    {
+      "name": "page /add-place: loads clean",
+      "status": "pass",
+      "detail": "loadMs=320 h1=مكانك يستاهل يتعرف عليه الناس. chars=1139"
+    },
+    {
+      "name": "page /advertise: loads clean",
+      "status": "pass",
+      "detail": "loadMs=372 h1=خلي مكانك يتشاف chars=3003"
+    },
+    {
+      "name": "page /contact: loads clean",
+      "status": "pass",
+      "detail": "loadMs=356 h1=اتصل بينا chars=1129"
+    },
+    {
+      "name": "page /about: loads clean",
+      "status": "pass",
+      "detail": "loadMs=1073 h1=يلا نخرج من شبين الكوم، ولكل حبايبها. chars=2414"
+    },
+    {
+      "name": "page /catalog: loads clean",
+      "status": "pass",
+      "detail": "loadMs=296 h1=أماكن تستاهل تتعرف عليها. chars=1790"
+    },
+    {
+      "name": "page /recommendations: loads clean",
+      "status": "pass",
+      "detail": "loadMs=737 h1=توصيات يلا نخرج chars=1635"
+    },
+    {
+      "name": "page /privacy: loads clean",
+      "status": "pass",
+      "detail": "loadMs=239 h1=الخصوصية chars=1233"
+    },
+    {
+      "name": "page /terms: loads clean",
+      "status": "pass",
+      "detail": "loadMs=392 h1=شروط الاستخدام chars=1202"
+    },
+    {
+      "name": "contact: empty submit is validated",
+      "status": "pass",
+      "detail": "formValid=true submitClick=notfound"
+    },
+    {
+      "name": "mobile: home/explore/detail render",
+      "status": "pass",
+      "detail": "homeChars=2697 detailChars=1796"
+    },
+    {
+      "name": "api: permission + public probes",
+      "status": "pass",
+      "detail": "/ 200 (863ms) | /explore 200 (1054ms) | /guide 200 (39ms) | /catalog/168d21c9-7050-482d-bb58-85b6ab1589b5 200 (1490ms) | /api/places/168d21c9-7050-482d-bb58-85b6ab1589b5/reviews 200 (600ms) | /api/places/00000000-0000-0000-0000-000000000000/reviews 200 (553ms) | /api/account/session 200 (108ms) | /api/drafts 401 (117ms) | /api/submissions 401 (176ms) | /api/owner/analytics 401 (112ms) | /api/owner/threads 401 (147ms) | /api/owner/notifications 401 (120ms)"
+    },
+    {
+      "name": "api: hammer 120 concurrent public requests",
+      "status": "pass",
+      "detail": "p50=515ms p95=1771ms max=2335ms statuses={\"200\":120}"
+    }
+  ],
+  "pass": 20,
+  "fail": 9,
+  "skip": 0,
+  "consoleErrorSummary": [
+    {
+      "issue": "detail | log | Failed to load resource: the server responded with a status of 401 ()",
+      "count": 1
+    },
+    {
+      "issue": "owner-out | log | Failed to load resource: the server responded with a status of 401 ()",
+      "count": 3
+    },
+    {
+      "issue": "admin-out | log | Failed to load resource: the server responded with a status of 403 ()",
+      "count": 1
+    },
+    {
+      "issue": "admin-out | log | Failed to load resource: the server responded with a status of 401 ()",
+      "count": 2
+    }
+  ],
+  "consoleErrorsRaw": [
+    {
+      "page": "detail",
+      "kind": "log",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "page": "owner-out",
+      "kind": "log",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "page": "owner-out",
+      "kind": "log",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "page": "owner-out",
+      "kind": "log",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "page": "admin-out",
+      "kind": "log",
+      "text": "Failed to load resource: the server responded with a status of 403 ()"
+    },
+    {
+      "page": "admin-out",
+      "kind": "log",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "page": "admin-out",
+      "kind": "log",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    }
+  ],
+  "netIssueSummary": [
+    {
+      "issue": "detail | http401 | https://yalla-nakhrog.vercel.app/api/places/168d21c9-7050-482d-bb58-85b6ab1589b5/thread",
+      "count": 1
+    },
+    {
+      "issue": "owner-out | http401 | https://yalla-nakhrog.vercel.app/api/submissions",
+      "count": 1
+    },
+    {
+      "issue": "owner-out | http401 | https://yalla-nakhrog.vercel.app/api/drafts",
+      "count": 1
+    },
+    {
+      "issue": "owner-out | http401 | https://yalla-nakhrog.vercel.app/api/owner-publications",
+      "count": 1
+    },
+    {
+      "issue": "admin-out | http403 | https://yalla-nakhrog.vercel.app/api/admin/claims",
+      "count": 1
+    },
+    {
+      "issue": "admin-out | http401 | https://yalla-nakhrog.vercel.app/api/review",
+      "count": 1
+    },
+    {
+      "issue": "admin-out | http401 | https://yalla-nakhrog.vercel.app/api/admin/reports",
+      "count": 1
+    }
+  ],
+  "pageTimings": [
+    {
+      "page": "home",
+      "url": "/",
+      "ms": 1590
+    },
+    {
+      "page": "favorites",
+      "url": "/favorites",
+      "ms": 182
+    },
+    {
+      "page": "home2",
+      "url": "/",
+      "ms": 797
+    },
+    {
+      "page": "explore",
+      "url": "/explore",
+      "ms": 1104
+    },
+    {
+      "page": "detail",
+      "url": "/catalog/168d21c9-7050-482d-bb58-85b6ab1589b5",
+      "ms": 2061
+    },
+    {
+      "page": "guide",
+      "url": "/guide",
+      "ms": 255
+    },
+    {
+      "page": "account",
+      "url": "/account",
+      "ms": 293
+    },
+    {
+      "page": "owner-out",
+      "url": "/owner",
+      "ms": 492
+    },
+    {
+      "page": "admin-out",
+      "url": "/admin",
+      "ms": 293
+    },
+    {
+      "page": "addplace",
+      "url": "/add-place",
+      "ms": 320
+    },
+    {
+      "page": "advertise",
+      "url": "/advertise",
+      "ms": 372
+    },
+    {
+      "page": "contact",
+      "url": "/contact",
+      "ms": 356
+    },
+    {
+      "page": "about",
+      "url": "/about",
+      "ms": 1073
+    },
+    {
+      "page": "catalog",
+      "url": "/catalog",
+      "ms": 296
+    },
+    {
+      "page": "recommendations",
+      "url": "/recommendations",
+      "ms": 737
+    },
+    {
+      "page": "privacy",
+      "url": "/privacy",
+      "ms": 239
+    },
+    {
+      "page": "terms",
+      "url": "/terms",
+      "ms": 392
+    },
+    {
+      "page": "contact2",
+      "url": "/contact",
+      "ms": 71
+    },
+    {
+      "page": "m-home",
+      "url": "/",
+      "ms": 881
+    },
+    {
+      "page": "m-explore",
+      "url": "/explore",
+      "ms": 1128
+    },
+    {
+      "page": "m-detail",
+      "url": "/catalog/168d21c9-7050-482d-bb58-85b6ab1589b5",
+      "ms": 2163
+    }
+  ],
+  "probes": [
+    {
+      "url": "/",
+      "status": 200,
+      "ms": 863,
+      "ok": true
+    },
+    {
+      "url": "/explore",
+      "status": 200,
+      "ms": 1054,
+      "ok": true
+    },
+    {
+      "url": "/guide",
+      "status": 200,
+      "ms": 39,
+      "ok": true
+    },
+    {
+      "url": "/catalog/168d21c9-7050-482d-bb58-85b6ab1589b5",
+      "status": 200,
+      "ms": 1490,
+      "ok": true
+    },
+    {
+      "url": "/api/places/168d21c9-7050-482d-bb58-85b6ab1589b5/reviews",
+      "status": 200,
+      "ms": 600,
+      "ok": true
+    },
+    {
+      "url": "/api/places/00000000-0000-0000-0000-000000000000/reviews",
+      "status": 200,
+      "ms": 553,
+      "ok": true
+    },
+    {
+      "url": "/api/account/session",
+      "status": 200,
+      "ms": 108,
+      "ok": true
+    },
+    {
+      "url": "/api/drafts",
+      "status": 401,
+      "ms": 117,
+      "ok": true
+    },
+    {
+      "url": "/api/submissions",
+      "status": 401,
+      "ms": 176,
+      "ok": true
+    },
+    {
+      "url": "/api/owner/analytics",
+      "status": 401,
+      "ms": 112,
+      "ok": true
+    },
+    {
+      "url": "/api/owner/threads",
+      "status": 401,
+      "ms": 147,
+      "ok": true
+    },
+    {
+      "url": "/api/owner/notifications",
+      "status": 401,
+      "ms": 120,
+      "ok": true
+    }
+  ],
+  "hammer": {
+    "total": 120,
+    "errors": 0,
+    "fivexx": 0,
+    "statuses": {
+      "200": 120
+    },
+    "min": 27,
+    "p50": 515,
+    "p95": 1771,
+    "max": 2335
+  }
+}
