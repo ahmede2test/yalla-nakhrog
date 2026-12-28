@@ -31,6 +31,22 @@ const payload = z.object({
   })).max(50),
 });
 
+// Aggregate ratings for every published place in one call (cards need
+// "★ 4.7 · 3 تقييمات" without an RPC per card). Aggregates only.
+const ratingsPayload=z.record(z.string(),z.object({average:z.number().nullable(),count:z.number().int().min(0)}));
+export type PlaceRatings=Record<string,{average:number|null;count:number}>;
+export async function readPlaceRatings():Promise<PlaceRatings>{
+ if(!productionRuntime()||!process.env.SUPABASE_PUBLISHABLE_KEY)return {};
+ try{
+  const url=new URL(process.env.SUPABASE_URL||'');
+  if(url.protocol!=='https:'||!/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname))return {};
+  const {data,error}=await publicClient().rpc('yn_place_ratings');
+  if(error)return {};
+  const parsed=ratingsPayload.safeParse(data);
+  return parsed.success?parsed.data:{};
+ }catch{return {}}
+}
+
 export async function readPlaceReviews(placeId: string): Promise<PlaceReviewsData> {
   if (!productionRuntime() || !process.env.SUPABASE_PUBLISHABLE_KEY) return EMPTY;
   try {
