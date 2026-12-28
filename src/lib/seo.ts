@@ -19,6 +19,17 @@ export function categoryAr(category: string) {
   return category === 'cafe' ? 'كافيه' : category === 'entertainment' ? 'ترفيه' : 'مطعم';
 }
 
+const TYPE_LABELS: Record<string, string> = {restaurant: 'مطعم', cafe: 'كافيه', entertainment: 'ترفيه'};
+
+// A place can be a café and a restaurant at once; this renders the full set the
+// owner ticked ("مطعم وكافيه") while the primary type stays first for sorting.
+export function typeLabel(primary: string, categories?: string[] | null) {
+  const picked = Array.isArray(categories) && categories.length ? categories.filter((c) => TYPE_LABELS[c]) : [];
+  const ordered = ['restaurant', 'cafe', 'entertainment'].filter((c) => picked.includes(c));
+  const list = ordered.length ? ordered : [primary];
+  return list.map((c) => TYPE_LABELS[c] ?? TYPE_LABELS.restaurant).join(' و ');
+}
+
 export function businessType(category: string) {
   return category === 'restaurant' ? 'Restaurant' : category === 'cafe' ? 'CafeOrCoffeeShop' : 'EntertainmentBusiness';
 }

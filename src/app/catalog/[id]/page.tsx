@@ -16,7 +16,7 @@ import PlaceGallery from '@/components/PlaceGallery';
 import SuggestedPlaces,{CATEGORY_LABELS} from '@/components/SuggestedPlaces';
 import type {SuggestedPlace} from '@/components/SuggestedPlaces';
 import {catalogDetail,catalogEnabled,searchCatalog} from '@/lib/server/catalog';
-import {breadcrumbLd,ldJson} from '@/lib/seo';
+import {breadcrumbLd,businessType,ldJson,typeLabel} from '@/lib/seo';
 import {getPublishedMedia} from '@/lib/server/place-media';
 import {z} from 'zod';
 
@@ -26,7 +26,7 @@ export async function generateMetadata({params}:{params:Promise<{id:string}>}):P
  const SITE='https://yalla-nakhrog.vercel.app';let place:Place|null=null;
  try{const pid=z.string().uuid().safeParse((await params).id);if(pid.success&&catalogEnabled())place=await catalogDetail(pid.data) as Place|null}catch{place=null}
  if(!place||!place.name)return{title:'تفاصيل المكان | يلا نخرج',robots:{index:false,follow:false}};
- const catAr=place.category==='restaurant'?'مطعم في شبين الكوم':place.category==='cafe'?'كافيه في شبين الكوم':'مكان ترفيه في شبين الكوم';
+ const catAr=`${typeLabel(place.category,place.categories)} في شبين الكوم`;
  const title=`${place.name} — ${catAr} | يلا نخرج`;
  const rawDesc=(place.description||'').trim().replace(/\s+/g,' ');
  const description=(`${place.name} — ${catAr}${place.address?`، ${place.address}`:''}. ${rawDesc||'شوف الصور والمواعيد ورقم التواصل على يلا نخرج.'}`).replace(/\s+/g,' ').slice(0,160);
@@ -34,7 +34,7 @@ export async function generateMetadata({params}:{params:Promise<{id:string}>}):P
  const img=`${SITE}/api/places/${place.id}/image?n=0&v=2`;
  return{title,description,alternates:{canonical:`/catalog/${place.id}`},openGraph:{type:'website',locale:'ar_EG',url:`/catalog/${place.id}`,siteName:'يلا نخرج',title,description,...(hasImg?{images:[{url:img,alt:`صورة ${place.name}` }]}:{})},twitter:{card:'summary_large_image',title,description,...(hasImg?{images:[img]}:{})}};
 }
-type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number;video_url?:string;facebook_url?:string;instagram_url?:string;website_url?:string;opening_hours?:OpeningHours;openingHours?:OpeningHours;menu_items?:{name:string;price:string;description?:string}[];menuItems?:{name:string;price:string;description?:string}[];branches?:{name:string;address:string}[];offers?:{title:string;description:string;starts_on:string;ends_on:string}[];amenities?:string[]|null};
+type Place={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string;hours?:string;latitude?:number|null;longitude?:number|null;image_count?:number;imageCount?:number;video_url?:string;facebook_url?:string;instagram_url?:string;website_url?:string;opening_hours?:OpeningHours;openingHours?:OpeningHours;menu_items?:{name:string;price:string;description?:string}[];menuItems?:{name:string;price:string;description?:string}[];branches?:{name:string;address:string}[];offers?:{title:string;description:string;starts_on:string;ends_on:string}[];amenities?:string[]|null;categories?:('restaurant'|'cafe'|'entertainment')[]|null};
 const AR_COUNT=['٠','١','٢','٣','٤'];
 function CategoryIcon({category,size=18}:{category:Place['category'];size?:number}){
  return category==='restaurant'?<UtensilsCrossed size={size}/>:category==='cafe'?<Coffee size={size}/>:<Gamepad2 size={size}/>;
@@ -79,7 +79,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    const list=days.length?days:[1,2,3,4,5,6,7];
    return list.map(d=>({'@type':'OpeningHoursSpecification',dayOfWeek:ldDayNames[d],opens:from,closes:to}));
  })():undefined;
- const placeLd={'@context':'https://schema.org','@type':place.category==='restaurant'?'Restaurant':place.category==='cafe'?'CafeOrCoffeeShop':'EntertainmentBusiness',name:place.name,description:place.description||undefined,image:imageCount>0?Array.from({length:Math.min(4,imageCount)},(_,i)=>`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=${i}&v=2`):undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{}),...(ldHours?{openingHoursSpecification:ldHours}:{}),...(place.facebook_url||place.instagram_url||place.website_url?{sameAs:[place.facebook_url,place.instagram_url,place.website_url].filter(Boolean) as string[]}:{}),...(hasCoords?{hasMap:`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}:{})};
+ const placeLd={'@context':'https://schema.org','@type':(place.categories?.length?place.categories:[place.category]).map(businessType),name:place.name,description:place.description||undefined,image:imageCount>0?Array.from({length:Math.min(4,imageCount)},(_,i)=>`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=${i}&v=2`):undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{}),...(ldHours?{openingHoursSpecification:ldHours}:{}),...(place.facebook_url||place.instagram_url||place.website_url?{sameAs:[place.facebook_url,place.instagram_url,place.website_url].filter(Boolean) as string[]}:{}),...(hasCoords?{hasMap:`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}:{})};
  const menuItems=place.menuItems??place.menu_items??[];
  const branches=place.branches??[];
  const todayCairo=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
@@ -114,7 +114,9 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  try{reviewsData=await readPlaceReviews(place.id)}catch{console.error('Place reviews unavailable')}
  // Star ratings in search results only ever reflect real submitted reviews.
  const ratingLd=reviewsData.count>0&&typeof reviewsData.average==='number'?{'@type':'AggregateRating',ratingValue:Number(reviewsData.average.toFixed(2)),reviewCount:reviewsData.count,bestRating:5,worstRating:1}:null;
- const placeLdFinal={...placeLd,...(ratingLd?{aggregateRating:ratingLd}:{})};
+ // Individual reviews go in too: Google can quote them under the result.
+ const reviewLd=reviewsData.reviews.slice(0,5).map(r=>({'@type':'Review',author:{'@type':'Person',name:r.author_name},reviewRating:{'@type':'Rating',ratingValue:r.rating,bestRating:5,worstRating:1},...(r.comment?{reviewBody:r.comment}:{}),...(r.created_at?{datePublished:r.created_at.slice(0,10)}:{})}));
+ const placeLdFinal={...placeLd,...(ratingLd?{aggregateRating:ratingLd}:{}),...(reviewLd.length?{review:reviewLd}:{})};
  const trailLd=breadcrumbLd([{name:'الرئيسية',path:'/'},{name:'دليل الأماكن',path:'/catalog'},{name:place.name,path:`/catalog/${place.id}`}]);
 
  return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap">
@@ -125,7 +127,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0&v=2`} alt="" loading="lazy"/>:<CategoryIcon category={place.category} size={38}/>}</span>
    <div className="pd-cover-text">
     <h1>{place.name}</h1>
-    <p><CategoryIcon category={place.category} size={17}/>{CATEGORY_LABELS[place.category]} · شبين الكوم</p>
+    <p><CategoryIcon category={place.category} size={17}/>{typeLabel(place.category,place.categories)} · شبين الكوم</p>
    </div>
    <div className="pd-cover-ctas">
     {telHref&&<a className="pd-cover-cta" href={telHref} data-place-event="call"><Phone size={18}/> اتصل الآن</a>}
@@ -177,7 +179,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
 
     <section className="pd-card" aria-label="تصنيف المكان">
      <CardTitle icon={LayoutGrid}>التصنيف</CardTitle>
-     <div className="pd-category-row"><span className="pd-category-badge" aria-hidden="true"><CategoryIcon category={place.category} size={22}/></span><span>{CATEGORY_LABELS[place.category]}</span></div>
+     <div className="pd-category-row"><span className="pd-category-badge" aria-hidden="true"><CategoryIcon category={place.category} size={22}/></span><span>{typeLabel(place.category,place.categories)}</span></div>
     </section>
 
     {branches.length>0&&<section className="pd-card" aria-label="فروع المكان">
