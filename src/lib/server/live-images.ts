@@ -145,7 +145,12 @@ async function showcaseImageResponse(client: ReturnType<typeof publicClient>, pl
   if (!files) return null;
   let h = 0;
   for (const ch of placeId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const bytes = await readFile(path.join(process.cwd(), 'public', 'images', files[h % files.length]));
+  const file = files[h % files.length];
+  let bytes: Buffer | null = null;
+  for (const base of [path.join(process.cwd(), 'public', 'images'), path.join(process.cwd(), '.next', 'server', 'public', 'images'), path.join('public', 'images')]) {
+   try { bytes = await readFile(path.join(base, file)); break; } catch { /* try next candidate path */ }
+  }
+  if (!bytes) return null;
   return new NextResponse(new Uint8Array(bytes), { headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=300, stale-while-revalidate=3600', 'x-content-type-options': 'nosniff' } });
  } catch { return null; }
 }

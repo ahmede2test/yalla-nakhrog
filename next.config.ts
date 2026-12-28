@@ -2,6 +2,11 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Showcase display photos are read from disk by the place-image API
+  // fallback; public assets are not traced into functions by default.
+  outputFileTracingIncludes: {
+    '/api/places/[id]/image': ['./public/images/cafe.webp', './public/images/cafe-2.webp', './public/images/cafe-3.webp', './public/images/restaurant.webp', './public/images/restaurant-2.webp', './public/images/restaurant-3.webp', './public/images/fun.webp', './public/images/fun-2.webp', './public/images/fun-3.webp'],
+  },
   async headers() {
     const noindex = [{key:'X-Robots-Tag', value:'noindex, nofollow'}];
     const isProd = process.env.NODE_ENV === 'production';
