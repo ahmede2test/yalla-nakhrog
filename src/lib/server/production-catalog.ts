@@ -26,9 +26,22 @@ export async function readProductionCatalog(query:string,category:string,offset:
 const rows:Array<z.infer<typeof place>>=[];
 for(const row of Array.isArray(data)?data:[]){const parsed=place.safeParse(row);if(parsed.success)rows.push(parsed.data);else console.error('Production catalog row skipped')}
 if(id&&rows.length===0)throw new Error('Production catalog unavailable');
-return rows.slice(0,21).map(p=>({...p,imageCount:isShowcasePlace(p.id)?Math.max(1,p.image_count??0):(p.image_count??0),openingHours:p.opening_hours??null,menuItems:p.menu_items??[],branches:p.branches??[],offers:p.offers??[],amenities:p.amenities??[],categories:p.categories??[p.category]}));
+const ratings=await readRatings(client);
+return rows.slice(0,21).map(p=>({...p,rating:ratings[p.id]?.average??null,reviewCount:ratings[p.id]?.count??0,imageCount:isShowcasePlace(p.id)?Math.max(1,p.image_count??0):(p.image_count??0),openingHours:p.opening_hours??null,menuItems:p.menu_items??[],branches:p.branches??[],offers:p.offers??[],amenities:p.amenities??[],categories:p.categories??[p.category]}));
 }
 
+// Aggregate public ratings (yn_place_ratings). Best effort on purpose: a
+// ratings hiccup must never hide the catalog itself.
+const ratingMap=z.record(z.string(),z.object({average:z.number().nullable(),count:z.number().int().min(0)}));
+type Ratings=Record<string,{average:number|null;count:number}>;
+type RpcCapable={rpc:(name:string,args?:Record<string,unknown>)=>{then:(ok:(v:{data:unknown;error:unknown})=>unknown)=>unknown}};
+async function readRatings(client:RpcCapable):Promise<Ratings>{
+ try{
+  const {data,error}=await (client.rpc('yn_place_ratings',{}) as unknown as Promise<{data:unknown;error:unknown}>);
+  if(error)return {};
+  const parsed=ratingMap.safeParse(data);return parsed.success?parsed.data:{};
+ }catch{return {}}
+}
 const counts=z.object({all:z.number().int().min(0),food:z.number().int().min(0),restaurant:z.number().int().min(0),cafe:z.number().int().min(0),entertainment:z.number().int().min(0),offers:z.number().int().min(0)});
 export type PublicCounts=z.infer<typeof counts>;
 export async function readProductionCounts(){
