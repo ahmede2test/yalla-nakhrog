@@ -10,7 +10,7 @@ import {FavoriteButton} from './CatalogFavorites';
 
 export type ExplorePlace={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';address:string;description:string;phone?:string|null;hours?:string|null;latitude?:number|null;longitude?:number|null;imageCount?:number;openingHours?:OpeningHours|null};
 
-const categories=['الكل','مطاعم وكافيهات','مطاعم','كافيهات','ترفيه'];
+const categories=['الكل','مطاعم وكافيهات','مطاعم','كافيهات','ترفيه','عروض']; const COUNT_KEYS:Record<string,string>={'الكل':'all','مطاعم وكافيهات':'food','مطاعم':'restaurant','كافيهات':'cafe','ترفيه':'entertainment','عروض':'offers'};
 const labels:Record<ExplorePlace['category'],string>={restaurant:'مطعم',cafe:'كافيه',entertainment:'ترفيه'};
 const AMENITY_ICONS:Record<string,LucideIcon>={wifi:Wifi,outdoor:Sun,indoor:Armchair,work:Laptop,delivery:Bike,cards:CreditCard,open24:Clock3,family:Users,screens:Tv,parking:Car,specialty:Coffee};
 function CategoryGlyph({category}:{category:ExplorePlace['category']}){
@@ -18,7 +18,7 @@ function CategoryGlyph({category}:{category:ExplorePlace['category']}){
  return <Icon size={68} strokeWidth={1.1}/>;
 }
 
-export default function ExploreClient({places,query,category,page,hasNext,unavailable=false,detailBase}:{places:ExplorePlace[];query:string;category:string;page:number;hasNext:boolean;unavailable?:boolean;detailBase:"/owner-place"|"/catalog"}){
+export default function ExploreClient({places,query,category,page,hasNext,unavailable=false,detailBase,counts}:{places:ExplorePlace[];query:string;category:string;page:number;hasNext:boolean;unavailable?:boolean;detailBase:"/owner-place"|"/catalog";counts?:Partial<Record<string,number>>}){
  const [highlightedId,setHighlightedId]=useState<string|null>(null);
  const [searchAsYouMove,setSearchAsYouMove]=useState(false);
  const [viewport,setViewport]=useState<MapBounds|null>(null);
@@ -58,7 +58,7 @@ export default function ExploreClient({places,query,category,page,hasNext,unavai
    <h2 className="explore-filter-title"><SlidersHorizontal size={18}/> فلترة</h2>
    <form action="/explore">
     <label className="reviewed-search">بتدور على إيه؟ <input name="q" aria-label="ابحث عن مكان" defaultValue={query} maxLength={120} placeholder="اسم المكان أو عنوانه"/></label>
-    <div className="explore-tabs" role="group" aria-label="الأقسام">{categories.map(c=><button key={c} type="submit" name="category" value={c} aria-pressed={category===c} className={category===c?'active':''}>{c}</button>)}</div>
+    <div className="explore-tabs" role="group" aria-label="الأقسام">{categories.map(c=><button key={c} type="submit" name="category" value={c} aria-pressed={category===c} className={category===c?'active':''}>{c}{counts&&<span className="pill-count">{counts[COUNT_KEYS[c]]??0}</span>}</button>)}</div>
     <button type="submit" className="filter-done reviewed-submit">بحث</button>
     {(query||category!=='الكل')&&<Link className="explore-filter-reset" href="/explore">إعادة الفلترة</Link>}
    </form>
