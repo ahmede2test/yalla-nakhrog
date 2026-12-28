@@ -1,4 +1,5 @@
 'use client';
+import {copyText} from '@/lib/clipboard';
 import SiteHeader from './SiteHeader';
 import {useFavorites} from './useFavorites';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -16,7 +17,7 @@ export default function PlaceDetail({place:p}:{place:DemoPlace}) {
  const [activeImage,setActiveImage]=useState<number|null>(null);const galleryRef=useRef<HTMLDivElement>(null);const closeGallery=useCallback(()=>setActiveImage(null),[]);useLayer(activeImage!==null,galleryRef,closeGallery);
  useEffect(()=>{if(activeImage===null)return;const handle=(e:KeyboardEvent)=>{if(e.key==='ArrowLeft')setActiveImage(i=>i===null?null:(i+1)%p.gallery.length);if(e.key==='ArrowRight')setActiveImage(i=>i===null?null:(i+p.gallery.length-1)%p.gallery.length)};document.addEventListener('keydown',handle);return()=>document.removeEventListener('keydown',handle)},[activeImage,p.gallery.length]);
  const {ids,toggle}=useFavorites();const saved=ids.includes(p.id);const [notice,setNotice]=useState('');
- async function share(){try{if(navigator.share)await navigator.share({title:p.name,url:window.location.href});else {await navigator.clipboard.writeText(window.location.href);setNotice('اتنسخ رابط المثال.')}}catch{setNotice('مشاركة الرابط غير متاحة حالياً من المتصفح ده.')}}
+ async function share(){try{if(navigator.share)await navigator.share({title:p.name,url:window.location.href});else if(await copyText(window.location.href)){setNotice('اتنسخ رابط المكان.')}else{setNotice('مشاركة الرابط غير متاحة حالياً من المتصفح ده.')}}catch{setNotice('مشاركة الرابط غير متاحة حالياً من المتصفح ده.')}}
  return <main className="place-page"><SiteHeader/>
  <div className="place-wrap"><div className="place-breadcrumb"><Link href="/">الرئيسية</Link> / <Link href="/explore">استكشف</Link> / {p.name}</div><div className="explore-banner">صفحة تجريبية للتصميم فقط: المكان والصور والعنوان والبيانات أمثلة، وليست لمكان حقيقي.</div>
  <div className="detail-hero">{p.gallery.map((src,i)=><div key={src} className={`detail-hero-image ${i ? "alt" : ""}`}><img src={src} srcSet={imageSrcSet(src)} sizes="(max-width:700px) 100vw, 40vw" alt={`صورة مولّدة توضيحية ${i+1}`} loading={i===0?"eager":"lazy"} /><span className="demo-image-badge">مثال توضيحي</span></div>)}<div className="detail-cover-shade"/><div className="detail-title"><span className="detail-example">مثال توضيحي</span><div className="detail-title-row"><span className="detail-logo"><img src={categoryIcon(p.category)} alt="" width="30" height="30"/></span><div><h1>{p.name}</h1><span dir="ltr">{p.english}</span><p>{p.description}</p></div></div></div><div className="detail-cover-actions"><button onClick={()=>setNotice('ده مثال تجريبي، مفيش رقم اتصال حقيقي.')}>اتصل الآن</button><button onClick={()=>setNotice('المراسلة غير متاحة في النسخة التجريبية.')}>ابعت رسالة</button></div></div>

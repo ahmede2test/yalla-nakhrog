@@ -1422,3 +1422,13 @@ html{-webkit-tap-highlight-color:transparent}
 .owner-media-details>summary{cursor:pointer;font-weight:800;color:#385b4d;padding:4px 0}
 #owner-published,#owner-drafts,#owner-submissions,#owner-form-card{scroll-margin-top:96px}
 .review-count-badge{display:inline-flex;background:#fdf1dd;color:#8a5a12;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:800;margin-top:6px}
+
+/* Dashboard stat cards: gradient icon bubbles instead of bare numbers */
+.owner-stat{display:flex;align-items:center;gap:14px}
+.owner-stat-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}
+.owner-stat-icon.is-published{background:linear-gradient(135deg,#385b4d,#5f8d74)}
+.owner-stat-icon.is-pending{background:linear-gradient(135deg,#c98a2d,#e2ac50)}
+.owner-stat-icon.is-total{background:linear-gradient(135deg,#8b3034,#b8545a)}
+.owner-stat-text{display:grid;gap:2px;text-align:start}
+.owner-new-place{display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.review-count-badge{align-items:center;gap:6px}
