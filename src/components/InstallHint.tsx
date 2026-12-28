@@ -15,15 +15,17 @@ export default function InstallHint(){
  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
  const [ios, setIos] = useState(false);
  const [steps, setSteps] = useState(false);
+ const [ready, setReady] = useState(false);
 
  useEffect(() => {
+  const readyTimer = setTimeout(() => setReady(true), 5000);
   const nav = navigator as Navigator & {standalone?: boolean};
   if(window.matchMedia('(display-mode: standalone)').matches || nav.standalone === true) return;
   try { if(sessionStorage.getItem('yn-install-dismissed')) return; } catch { /* storage unavailable */ }
   const onBip = (e: Event) => { e.preventDefault(); setDeferred(e as BeforeInstallPromptEvent); };
   window.addEventListener('beforeinstallprompt', onBip);
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)) setIos(true);
-  return () => window.removeEventListener('beforeinstallprompt', onBip);
+  return () => { clearTimeout(readyTimer); window.removeEventListener('beforeinstallprompt', onBip); };
  },[]);
 
  function dismiss(){
@@ -42,7 +44,7 @@ export default function InstallHint(){
   setSteps(true);
  }
 
- if(!deferred && !ios) return null;
+ if(!ready || (!deferred && !ios)) return null;
 
  return <>
   <div className="install-hint" role="region" aria-label="تثبيت تطبيق يلا نخرج">

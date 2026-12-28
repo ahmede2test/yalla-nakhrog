@@ -22,7 +22,7 @@ export default function AdminClaims() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/claims', {cache: 'no-store'});
+      const sres = await fetch('/api/account/session', {cache: 'no-store'}); const sdata = sres.ok ? await sres.json().catch(() => null) : null; if (!sdata?.authenticated || sdata?.role !== 'admin') { setClaims(null); return; } const res = await fetch('/api/admin/claims', {cache: 'no-store'});
       if (!res.ok) { setClaims(null); return; }
       const data = await res.json().catch(() => null);
       setClaims(Array.isArray(data?.claims) ? data.claims : []);
