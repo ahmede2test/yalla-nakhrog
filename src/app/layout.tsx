@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   // scoped X-Robots-Tag headers in next.config.ts.
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
   manifest: '/manifest.webmanifest',
+  // Set GOOGLE_SITE_VERIFICATION in the hosting env with the token Search
+  // Console shows for the URL-prefix property, then redeploy.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   appleWebApp: { capable: true, title: 'يلا نخرج', statusBarStyle: 'default', startupImage: [
       { url: '/pwa/splash/splash-1290x2796.png', media: '(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)' },
       { url: '/pwa/splash/splash-1179x2556.png', media: '(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)' },

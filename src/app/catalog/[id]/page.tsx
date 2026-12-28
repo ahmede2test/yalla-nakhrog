@@ -16,6 +16,7 @@ import PlaceGallery from '@/components/PlaceGallery';
 import SuggestedPlaces,{CATEGORY_LABELS} from '@/components/SuggestedPlaces';
 import type {SuggestedPlace} from '@/components/SuggestedPlaces';
 import {catalogDetail,catalogEnabled,searchCatalog} from '@/lib/server/catalog';
+import {breadcrumbLd,ldJson} from '@/lib/seo';
 import {getPublishedMedia} from '@/lib/server/place-media';
 import {z} from 'zod';
 
@@ -26,9 +27,9 @@ export async function generateMetadata({params}:{params:Promise<{id:string}>}):P
  try{const pid=z.string().uuid().safeParse((await params).id);if(pid.success&&catalogEnabled())place=await catalogDetail(pid.data) as Place|null}catch{place=null}
  if(!place||!place.name)return{title:'تفاصيل المكان | يلا نخرج',robots:{index:false,follow:false}};
  const catAr=place.category==='restaurant'?'مطعم في شبين الكوم':place.category==='cafe'?'كافيه في شبين الكوم':'مكان ترفيه في شبين الكوم';
- const title=`${place.name} | يلا نخرج`;
+ const title=`${place.name} — ${catAr} | يلا نخرج`;
  const rawDesc=(place.description||'').trim().replace(/\s+/g,' ');
- const description=(rawDesc||`${place.name} — ${catAr} في المنوفية. شوف العنوان والصور والمواعيد على يلا نخرج.`).slice(0,160);
+ const description=(`${place.name} — ${catAr}${place.address?`، ${place.address}`:''}. ${rawDesc||'شوف الصور والمواعيد ورقم التواصل على يلا نخرج.'}`).replace(/\s+/g,' ').slice(0,160);
  const hasImg=(place.imageCount??place.image_count??0)>0;
  const img=`${SITE}/api/places/${place.id}/image?n=0&v=2`;
  return{title,description,alternates:{canonical:`/catalog/${place.id}`},openGraph:{type:'website',locale:'ar_EG',url:`/catalog/${place.id}`,siteName:'يلا نخرج',title,description,...(hasImg?{images:[{url:img,alt:`صورة ${place.name}` }]}:{})},twitter:{card:'summary_large_image',title,description,...(hasImg?{images:[img]}:{})}};
@@ -78,7 +79,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    const list=days.length?days:[1,2,3,4,5,6,7];
    return list.map(d=>({'@type':'OpeningHoursSpecification',dayOfWeek:ldDayNames[d],opens:from,closes:to}));
  })():undefined;
- const placeLd={'@context':'https://schema.org','@type':place.category==='restaurant'?'Restaurant':place.category==='cafe'?'CafeOrCoffeeShop':'EntertainmentBusiness',name:place.name,description:place.description||undefined,image:imageCount>0?`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=0&v=2`:undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{}),...(ldHours?{openingHoursSpecification:ldHours}:{})};
+ const placeLd={'@context':'https://schema.org','@type':place.category==='restaurant'?'Restaurant':place.category==='cafe'?'CafeOrCoffeeShop':'EntertainmentBusiness',name:place.name,description:place.description||undefined,image:imageCount>0?Array.from({length:Math.min(4,imageCount)},(_,i)=>`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=${i}&v=2`):undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{}),...(ldHours?{openingHoursSpecification:ldHours}:{}),...(place.facebook_url||place.instagram_url||place.website_url?{sameAs:[place.facebook_url,place.instagram_url,place.website_url].filter(Boolean) as string[]}:{}),...(hasCoords?{hasMap:`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}:{})};
  const menuItems=place.menuItems??place.menu_items??[];
  const branches=place.branches??[];
  const todayCairo=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
@@ -111,6 +112,10 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  // empty state and never breaks the place itself.
  let reviewsData:Awaited<ReturnType<typeof readPlaceReviews>>={average:null,count:0,reviews:[]};
  try{reviewsData=await readPlaceReviews(place.id)}catch{console.error('Place reviews unavailable')}
+ // Star ratings in search results only ever reflect real submitted reviews.
+ const ratingLd=reviewsData.count>0&&typeof reviewsData.average==='number'?{'@type':'AggregateRating',ratingValue:Number(reviewsData.average.toFixed(2)),reviewCount:reviewsData.count,bestRating:5,worstRating:1}:null;
+ const placeLdFinal={...placeLd,...(ratingLd?{aggregateRating:ratingLd}:{})};
+ const trailLd=breadcrumbLd([{name:'الرئيسية',path:'/'},{name:'دليل الأماكن',path:'/catalog'},{name:place.name,path:`/catalog/${place.id}`}]);
 
  return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap">
   <div className="pd-cover-bleed"><div className="pd-cover-wrap">
@@ -262,5 +267,5 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
   {waLink&&<a className="pd-sticky-btn is-whatsapp" href={waLink} data-place-event="message" target="_blank" rel="noreferrer"><MessageCircle size={19}/><span>واتساب</span></a>}
   {(hasCoords||place.address)&&<a className="pd-sticky-btn is-dir" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hasCoords?`${place.latitude},${place.longitude}`:(place.address||''))}`} data-place-event="directions" target="_blank" rel="noreferrer"><Navigation size={19}/><span>الاتجاهات</span></a>}
  </nav>}
- </div><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(placeLd).replace(/</g,'\u003c')}}/></main></>;
+ </div><script type="application/ld+json" dangerouslySetInnerHTML={{__html:ldJson(placeLdFinal)}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:ldJson(trailLd)}}/></main></>;
 }
