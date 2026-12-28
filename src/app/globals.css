@@ -667,6 +667,11 @@ button.pd-pill{font:inherit;cursor:pointer}
 .owner-extras label.owner-extras-check{flex-direction:row;align-items:center;gap:8px}
 .owner-extras input[type="text"],.owner-extras input[type="url"],.owner-extras input[type="time"]{padding:10px 12px;border:1.5px solid #d8c4b8;border-radius:10px;background:#fff;font:inherit}
 .owner-days{display:flex;flex-wrap:wrap;gap:8px 14px}
+.owner-side-badge.owner-side-alert{background:#a43d3f;color:#fff}
+.owner-live-alert{display:flex;align-items:center;gap:10px;background:#fdf3ef;border:1.5px solid #e6c7b8;color:#8b3034;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:700;font-size:14px;flex-wrap:wrap}
+.owner-live-alert span{flex:1;min-width:180px}
+.owner-live-alert button{border:1.5px solid #d8b0a0;background:#fff;color:#8b3034;border-radius:9px;padding:7px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.owner-live-alert-close{border:0;background:transparent;font-size:18px;line-height:1;padding:2px 6px;color:#a0705f}
 .owner-amenities{border:1.5px solid #e8d7cb;border-radius:14px;padding:14px;margin:4px 0;display:flex;flex-direction:column;gap:10px;background:#fffdfb}
 .owner-amenities legend{font-weight:800;padding:0 8px}
 .owner-amenities p{margin:0;font-size:13px;color:#7d6a5f;line-height:1.8}
