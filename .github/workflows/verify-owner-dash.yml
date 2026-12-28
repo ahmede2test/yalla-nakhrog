@@ -1,0 +1,16 @@
+name: verify-owner-dash (temporary)
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe production owner dashboard
+        run: |
+          html=$(curl -s --max-time 30 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app/owner")
+          found=0
+          for c in $(printf %s "$html" | grep -oE '/_next/static/chunks/[^"]+\.js' | sort -u); do
+            if curl -s --max-time 20 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app$c" | grep -q 'owner-stats'; then found=1; fi
+          done
+          if [ "$found" = "1" ]; then echo "::notice::OK owner dashboard stats in prod chunks"; else echo "::notice::MISSING owner-stats in prod"; fi
+          home=$(curl -s --max-time 30 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app/")
+          if printf %s "$home" | grep -qF 'سفرة وونس'; then echo "::notice::OK home renders showcase place"; else echo "::notice::MISSING showcase on home"; fi
