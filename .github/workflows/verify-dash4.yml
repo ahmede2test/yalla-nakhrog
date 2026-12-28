@@ -1,0 +1,16 @@
+name: verify-dash4 (temporary)
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe production owner page after layout fix
+        run: |
+          html=$(curl -s --max-time 30 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app/owner")
+          if printf %s "$html" | grep -qF 'حصلت مشكلة بسيطة'; then echo "::notice::STILL-BROKEN error boundary on /owner"; else echo "::notice::OK no error boundary on /owner"; fi
+          css=$(printf %s "$html" | grep -oE '/_next/static/css/[^"]+\.css' | sort -u)
+          found=0
+          for c in $css; do
+            if curl -s --max-time 20 -A 'Mozilla/5.0' "https://yalla-nakhrog.vercel.app$c" | grep -q 'owner-place-item'; then found=1; fi
+          done
+          if [ "$found" = "1" ]; then echo "::notice::OK fixed place-row CSS in prod"; else echo "::notice::MISSING place-row CSS in prod"; fi
