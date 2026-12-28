@@ -1543,3 +1543,18 @@ html{-webkit-tap-highlight-color:transparent}
 
 /* Owner completeness hint under each place */
 .owner-missing{display:inline-flex;align-items:center;background:#fdf1dd;color:#8a5a12;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;margin:6px 0 0}
+
+/* Real aggregate ratings on place cards (home carousel, favorites, explore).
+   Shown only when the place actually has reviews — never invented. */
+.sug-rating{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 9px;font-size:13px;color:#6f736d}
+.sug-stars{display:inline-flex;gap:1px;font-size:12.5px;letter-spacing:.5px;color:#e0a12a}
+.sug-stars i{color:#e6e1d8;font-style:normal}
+.sug-rating b{color:#292c29;font-size:14px}
+.sug-rating-n{color:#8a8d88}
+.explore-rating{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;font-size:12.5px;font-weight:800;color:#8b6b1f;background:#fdf6e7;border:1px solid #f0e3c4;border-radius:999px;padding:4px 10px}
+.explore-rating b{color:#4a3a12}
+.explore-rating span{color:#8a7c50;font-weight:600}
+.owner-perks{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:14px 0 2px}
+.owner-perks li{display:flex;align-items:center;gap:7px;background:#ffffffb8;border:1px solid #e4dfd6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#385b4d}
+.owner-perks li::before{content:"";width:6px;height:6px;border-radius:50%;background:#385b4d;flex:none}
+@media(max-width:680px){.owner-perks li{font-size:12px;padding:6px 10px}}

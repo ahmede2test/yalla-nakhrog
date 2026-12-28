@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {Coffee,Gamepad2,Navigation,Phone,Search,Trash2,UtensilsCrossed} from 'lucide-react';
+import {Coffee,Gamepad2,Navigation,Phone,Search,Star,Trash2,UtensilsCrossed} from 'lucide-react';
 import {FavoriteButton} from './CatalogFavorites';
 import {computeOpenStatus, type OpeningHours} from '../lib/opening-hours';
 import {fallbackBackground} from '../lib/amenities';
@@ -9,12 +9,15 @@ import {fallbackBackground} from '../lib/amenities';
 export type SuggestedPlace = {
  id:string; name:string; category:'restaurant'|'cafe'|'entertainment';
  address:string; description:string; phone?:string; imageCount:number; openingHours?:OpeningHours|null; latitude?:number|null; longitude?:number|null;
+ // Aggregate of real reviews (null/0 until visitors actually review the place).
+ rating?:number|null; reviewCount?:number;
 };
 
 export const CATEGORY_LABELS: Record<SuggestedPlace['category'], string> = {
  restaurant: 'مطعم', cafe: 'كافيه', entertainment: 'ترفيه',
 };
 
+export function reviewsLabel(n:number){return n===1?'تقييم واحد':n===2?'تقييمين':n<=10?`${n} تقييمات`:`${n} تقييم`;}
 function CategoryIcon({category, size = 17}:{category:SuggestedPlace['category']; size?:number}){
  return category === 'restaurant' ? <UtensilsCrossed size={size}/> : category === 'cafe' ? <Coffee size={size}/> : <Gamepad2 size={size}/>;
 }
@@ -122,6 +125,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
    </div>
    <div className="sug-body">
     <h3 className="sug-name"><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>
+    {(p.reviewCount??0)>0&&p.rating!=null&&<div className="sug-rating" aria-label={`تقييم ${p.rating} من 5 من ${p.reviewCount}`}><span className="sug-stars" aria-hidden="true">{'★'.repeat(Math.round(p.rating))}<i>{'★'.repeat(5-Math.round(p.rating))}</i></span><b>{p.rating.toFixed(1)}</b><span className="sug-rating-n">{reviewsLabel(p.reviewCount!)}</span></div>}
     {p.description && <p className="sug-desc">{p.description}</p>}
     <div className="sug-foot">
      <span className="sug-cat"><span className="sug-cat-icon"><CategoryIcon category={p.category}/></span>{CATEGORY_LABELS[p.category]}</span>
