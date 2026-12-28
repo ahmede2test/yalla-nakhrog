@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SuggestedPlaces, { type SuggestedPlace } from '@/components/SuggestedPlaces';
 import { publicCatalog } from '@/lib/server/catalog';
+import { readPlaceRatings } from '@/lib/server/place-reviews';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 async function loadPlaces(): Promise<SuggestedPlace[]>{
  try{
-  const rows = await publicCatalog() as unknown as Array<Record<string, unknown>>;
+  const [rows, ratings] = await Promise.all([publicCatalog() as unknown as Promise<Array<Record<string, unknown>>>, readPlaceRatings()]);
   return rows.map(p => ({
    id: String(p.id ?? ''),
    name: String(p.name ?? ''),
@@ -26,6 +27,8 @@ async function loadPlaces(): Promise<SuggestedPlace[]>{
    openingHours: (p.openingHours ?? p.opening_hours ?? null) as SuggestedPlace['openingHours'],
    latitude: typeof p.latitude === 'number' ? p.latitude : null,
    longitude: typeof p.longitude === 'number' ? p.longitude : null,
+   rating: ratings[String(p.id ?? '')]?.average ?? null,
+   reviewCount: ratings[String(p.id ?? '')]?.count ?? 0,
   })).filter(p => p.id && p.name);
  }catch{
   return [];
