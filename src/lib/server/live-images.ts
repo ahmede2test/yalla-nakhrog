@@ -7,6 +7,8 @@ import {accountResponse} from './account-session-client';
 import {draftId} from './drafts';
 import {readPlaceImage} from './place-images';
 import {providerFetch} from './provider-fetch';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
 
 // Live-journey place photos. Uploads land in app_private.draft_images via
 // SECURITY DEFINER RPCs, are snapshotted into submission_images on submit and
@@ -118,6 +120,35 @@ function publicClient() {
  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch: providerFetch } });
 }
 
+
+// Owner-approved showcase places (temporary front-page content seeded by the
+// site owner, deleted once real owner submissions arrive) carry
+// "showcase": true in their published snapshot and have no uploaded bytes.
+// For those ONLY, serve the matching bundled display photo per category so
+// the front page shows real photos instead of empty covers. Real published
+// places always have DB bytes and never reach this fallback because the
+// showcase flag is absent from their snapshots.
+const SHOWCASE_FILES: Record<string, string[]> = {
+ restaurant: ['restaurant.webp', 'restaurant-2.webp', 'restaurant-3.webp'],
+ cafe: ['cafe.webp', 'cafe-2.webp', 'cafe-3.webp'],
+ entertainment: ['fun.webp', 'fun-2.webp', 'fun-3.webp'],
+};
+async function showcaseImageResponse(client: ReturnType<typeof publicClient>, placeId: string, position: number) {
+ if (!client || position !== 0) return null;
+ try {
+  const { data, error } = await client.rpc('yn_public_catalog', { p_query: '', p_category: '', p_offset: 0, p_id: placeId });
+  if (error || !Array.isArray(data) || !data[0]) return null;
+  const row = data[0] as Record<string, unknown>;
+  if (row.showcase !== true || !(typeof row.image_count === 'number' && row.image_count > 0)) return null;
+  const files = SHOWCASE_FILES[String(row.category ?? '')];
+  if (!files) return null;
+  let h = 0;
+  for (const ch of placeId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const bytes = await readFile(path.join(process.cwd(), 'public', 'images', files[h % files.length]));
+  return new NextResponse(new Uint8Array(bytes), { headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=300, stale-while-revalidate=3600', 'x-content-type-options': 'nosniff' } });
+ } catch { return null; }
+}
+
 export async function placeImageResponse(rawPlace: string, rawPosition: string | null) {
  const parsed = draftId.safeParse(rawPlace);
  const notFound = () => accountResponse({ error: 'الصورة غير متاحة' }, 404);
@@ -128,7 +159,7 @@ export async function placeImageResponse(rawPlace: string, rawPosition: string |
   const { data, error } = await client.rpc('yn_place_image_data', { p_place: parsed.data, p_position: positionFrom(rawPosition) });
   if (error) return notFound();
   const buf = decodeImagePayload(data);
-  if (!buf) return notFound();
+  if (!buf) return (await showcaseImageResponse(client, parsed.data, positionFrom(rawPosition))) ?? notFound();
   return imageBytesResponse(buf, 'public, max-age=300, stale-while-revalidate=3600');
  } catch { return notFound(); }
 }
