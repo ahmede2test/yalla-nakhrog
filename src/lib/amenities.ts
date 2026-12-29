@@ -58,7 +58,7 @@ export function resolveAmenities(ids?: string[] | null, description?: string | n
 }
 
 // Egyptian mobile → https://wa.me/20xxxxxxxxxx (010/011/012/015 only).
-export function whatsappLink(phone?: string | null): string | null {
+export function whatsappLink(phone?: string | null, prefilled?: string): string | null {
   if (!phone) return null;
   const digits = phone.replace(/\D/g, '');
   let intl: string | null = null;
@@ -66,7 +66,8 @@ export function whatsappLink(phone?: string | null): string | null {
   else if (/^0\d{10}$/.test(digits)) intl = `20${digits.slice(1)}`;
   if (!intl) return null;
   if (!/^1[0125]\d{8}$/.test(intl.slice(2))) return null;
-  return `https://wa.me/${intl}`;
+  const text = prefilled ? `?text=${encodeURIComponent(prefilled)}` : '';
+  return `https://wa.me/${intl}${text}`;
 }
 
 // Photo-less place covers: deterministic per-place gradient variants picked

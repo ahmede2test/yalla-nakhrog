@@ -1558,3 +1558,30 @@ html{-webkit-tap-highlight-color:transparent}
 .owner-perks li{display:flex;align-items:center;gap:7px;background:#ffffffb8;border:1px solid #e4dfd6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#385b4d}
 .owner-perks li::before{content:"";width:6px;height:6px;border-radius:50%;background:#385b4d;flex:none}
 @media(max-width:680px){.owner-perks li{font-size:12px;padding:6px 10px}}
+
+/* بطاقة المكان: ورقة A5 قابلة للطباعة فيها QR لصفحة المكان.
+   الشكل على الشاشة نفس الورقة اللي هتطلع من الطابعة. */
+.qr-page{min-height:100vh;background:#efece6;display:grid;place-items:center;padding:28px 18px}
+.qr-sheet{width:min(480px,100%);background:#fff;border:1px solid #e3ded5;border-radius:18px;padding:26px 26px 20px;box-shadow:0 18px 40px #292c2914;text-align:center}
+.qr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.qr-brand{display:flex;align-items:center;gap:9px;text-align:right}
+.qr-brand b{display:block;font-size:16px;color:#292c29;line-height:1.2}
+.qr-brand small{display:block;font-size:9px;letter-spacing:.14em;color:#9a958c}
+.qr-print{border:1px solid #d8d2c7;background:#fffaf4;color:#8b3034;font:inherit;font-weight:800;font-size:12.5px;border-radius:999px;padding:9px 14px;cursor:pointer}
+.qr-print:hover{background:#f6ece4}
+.qr-sheet h1{font-size:clamp(22px,5vw,30px);line-height:1.35;margin:6px 0 6px;color:#292c29}
+.qr-cat{display:inline-block;margin:0 0 8px;background:#f8edeb;color:#8b3034;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:800}
+.qr-addr{margin:0 0 16px;color:#6b6a66;font-size:13px;line-height:1.7}
+.qr-box{display:grid;place-items:center;margin:4px auto 10px;width:236px;height:236px;border:1px solid #ece7de;border-radius:16px;padding:10px;background:#fff}
+.qr-box svg{width:100%;height:100%;display:block}
+.qr-cta{margin:0 0 14px;color:#4c5d53;font-size:13px;font-weight:800;line-height:1.6}
+.qr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
+.qr-act{background:#f2f6f2;border:1px solid #dfe9e0;color:#365c4c;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700}
+.qr-act.is-wa{background:#eaf7ef;border-color:#cfe9d9;color:#1f7a4d}
+.qr-foot{border-top:1px dashed #e6e1d8;padding-top:10px;color:#a29d94;font-size:11px;letter-spacing:.02em}
+@media print{
+  .qr-page{background:#fff;padding:0;min-height:0}
+  .qr-sheet{box-shadow:none;border:0;border-radius:0;width:100%;padding:10mm 8mm}
+  .qr-print{display:none}
+  @page{size:A5;margin:8mm}
+}
