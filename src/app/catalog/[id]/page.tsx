@@ -56,7 +56,8 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  const publishedMedia=await getPublishedMedia(place.id);
  const hasCoords=typeof place.latitude==='number'&&typeof place.longitude==='number';
  const telHref=place.phone?`tel:${place.phone.replace(/[^\d+]/g,'')}`:null;
- const waLink=whatsappLink(place.phone);
+ // The prefilled message is the owner's only proof that the customer came from us.
+ const waLink=whatsappLink(place.phone,`أهلاً، وصلت لمكانكم من يلا نخرج: ${place.name}`);
  const amenities=resolveAmenities(place.amenities,place.description);
  const openingHours=place.openingHours??place.opening_hours??null;
  const openStatus=computeOpenStatus(openingHours);
