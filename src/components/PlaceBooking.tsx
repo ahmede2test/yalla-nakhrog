@@ -22,7 +22,7 @@ const PEOPLE=['2','3','4','5','6','7','8','10+'];
 const OCCASIONS=['عيد ميلاد','خطوبة / كتب كتاب','لمة أصحاب','مناسبة عمل','أخرى'];
 const STORE='yn-book-v1';
 
-export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;placeName:string;phone?:string|null}){
+export default function PlaceBooking({placeId,placeName,phone,variant='cover'}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar'}){
  const [open,setOpen]=useState(false);
  const [kind,setKind]=useState<Kind>('table');
  const [people,setPeople]=useState('4');
@@ -55,29 +55,29 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
 
  function close(){setOpen(false);setErr('');setSentLink(null)}
 
- // رسالة واتساب بشكل «إيصال» منظّم: عنوان عريض، سطور «العنوان: القيمة»، وبصمة المصدر.
+ // رسالة واتساب بهيكل ثابت: عنوان + بنود «العنوان: القيمة» + كود + لينك التفاصيل في الآخر
+ // (اللينك في آخر سطر عشان واتساب يبني كارت المعاينة بصورة المكان).
  function message(code:string){
-  const head=kind==='table'?'حجز ترابيزة':kind==='order'?'طلب أوردر':'حجز مناسبة';
+  const head=kind==='table'?'طلب حجز ترابيزة':kind==='order'?'طلب أوردر':'طلب حجز مناسبة';
   const icon=kind==='table'?'🪑':kind==='order'?'🛍️':'🎉';
-  const rows:string[]=[];
-  if(kind==='order'){
-   rows.push(`📦 ${orderMode}`,`📝 الطلب: ${orderText.trim()}`);
-  }else if(kind==='event'){
-   rows.push(`🎈 المناسبة: ${occasion}`,`👥 الأفراد: ${people}`,`🕘 الميعاد: ${day} · ${time}`);
-  }else{
-   rows.push(`👥 الأفراد: ${people}`,`🕘 الميعاد: ${day} · ${time}`);
-  }
+  const rows:string[]=[
+   `👤 *الاسم:* ${name.trim()}`,
+   `📱 *الموبايل:* ${mobile.trim()}`,
+   `👥 *العدد:* ${people} أفراد`,
+   `⏱ *الميعاد:* ${day} · ${time}`,
+  ];
+  if(kind==='order')rows.push(`📦 *الاستلام:* ${orderMode}`,`📝 *الطلب:* ${orderText.trim()}`);
+  if(kind==='event')rows.push(`🎈 *المناسبة:* ${occasion}`);
   return [
-   `${icon} *${head}*`,
-   `*${placeName}*`,
+   `${icon} *${head}* — ${placeName}`,
+   'من تطبيق *يلا نخرج*',
    '',
    ...rows,
+   `🧾 *كود الطلب:* ${code}`,
+   '⏳ برجاء تأكيد الطلب والتوفر',
    '',
-   `🙋 الاسم: ${name.trim()}`,
-   `📱 الموبايل: ${mobile.trim()}`,
-   '',
-   `🧾 كود الطلب: ${code}`,
-   'من *يلا نخرج* · yalla-nakhrog.vercel.app',
+   '🔗 تفاصيل المكان:',
+   `https://yalla-nakhrog.vercel.app/catalog/${placeId}`,
   ].join('\n');
  }
 
@@ -98,7 +98,7 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
  const ready=Boolean(phone&&whatsappLink(phone));
 
  return <>
-  <button type="button" className="pd-cover-cta is-book" onClick={()=>{if(!ready){window.location.href='/contact';return}setOpen(true);setErr('');setSentLink(null)}}>
+  <button type="button" className={variant==='bar'?'pd-sticky-btn is-book':'pd-cover-cta is-book'} onClick={()=>{if(!ready){window.location.href='/contact';return}setOpen(true);setErr('');setSentLink(null)}}>
    <Armchair size={18}/> {ready?'احجز · اطلب':'اطلب حجز — كلّمنا'}
   </button>
   {mounted&&open&&ready&&createPortal(<div className="pb-sheet" role="dialog" aria-modal="true" aria-label="حجز أو طلب" onClick={e=>{if(e.target===e.currentTarget)close()}}>
