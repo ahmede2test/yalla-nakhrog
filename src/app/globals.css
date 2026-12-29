@@ -1690,6 +1690,21 @@ html{-webkit-tap-highlight-color:transparent}
 .pd-cover-cta.is-quiet{background:#3c2f2b}
 @media(max-width:700px){.pb-triggers{width:100%}.pb-triggers .pd-cover-cta{flex:1 1 auto;justify-content:center}}
 
+/* ===== تظبيط شكل أزرار الحجز على غلاف المكان =====
+   كان فيه ٥ أزرار في صف واحد بتزحم العنوان؛ بقى زرار أساسي واحد (احجز·اطلب)
+   + اتصال + رسالة، والأزرار بتلتف بنضافة على الموبايل. */
+.pd-cover-ctas{gap:8px;align-items:center;max-width:min(100%,620px)}
+.pd-cover-cta.is-book{background:#128c4a;box-shadow:0 10px 24px rgba(8,64,32,.35)}
+.pd-cover-cta.is-book:hover{background:#0f7a40}
+@media(max-width:700px){
+  .pd-cover-ctas{max-width:calc(100% - 28px);gap:7px}
+  .pd-cover-cta{padding:9px 12px;font-size:13px}
+}
+/* شاشة «طلبك جاهز» */
+.pb-done-main{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#128c4a;color:#fff;border-radius:14px;padding:13px 22px;font-weight:900;min-height:50px;box-shadow:0 10px 24px rgba(8,64,32,.25)}
+.pb-again{display:flex;align-items:center;gap:6px;margin:14px auto 0;border:0;background:none;color:#8a7f78;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:8px}
+.pb-done p strong{color:#292c29}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
