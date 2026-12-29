@@ -1620,6 +1620,36 @@ html{-webkit-tap-highlight-color:transparent}
 
 @media(prefers-reduced-motion:reduce){.site-header.home-header{transition:none}}
 
+/* ===== تظبيط الهيدر والهيرو (نسخة نهائية) =====
+   ١) صندوق البحث في الهيدر: قاعدة عامة على input كانت بتخليه ارتفاعه ٤٤px،
+      فالصندوق كله كان ٦٠px+ وبيطلع بره شريط الهيدر (٧٤px) ويبان مكسور.
+      بقى ٤٠px نضيف جوه الشريط.
+   ٢) الهيرو: كان ارتفاعه ثابت 92svh والمحتوى أطول منه، وبـjustify-content:center
+      كان بيفيض من فوق (الـeyebrow «دليل شبين الكوم الموثّق» كان بيبان جوه
+      النافبار = الهيدر باظ) ومن تحت (كلمة «اكتشف المزيد» كانت تغرق في التدرّج
+      الأبيض فتختفي). دلوقتي الارتفاع بيتمدد مع المحتوى، والكلام على خلفية غامقة.
+   ٣) نفس التظبيط بيخلي أول قسم بعد الهيرو يبان فوق الشاشة — يعني الزائر يشوف
+      إن الموقع فيه محتوى وبيانات، مش صفحة فاضية. */
+.header-search{height:40px;min-height:40px;padding:0 12px;border-radius:10px;flex:none}
+.header-search input{height:100%!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important}
+.header-search svg{flex:none;width:15px;height:15px}
+@media(min-width:821px){
+  .home-hero{height:auto;min-height:min(78svh,700px);padding:118px 24px 44px;justify-content:center}
+  .home-hero h1{font-size:clamp(36px,3.8vw,56px);margin:14px 0 10px}
+  .home-hero .hero-tabs{margin-top:18px}
+  .home-hero .search-wrap{margin-top:20px}
+  .home-hero .search-box{min-height:78px}
+  .home-hero .hero-trust{margin-top:16px}
+  .home-hero .hero-scroll{margin:18px auto 0;padding:8px 18px;border-radius:999px;background:rgba(24,17,18,.42);border:1px solid #ffffff59;flex-direction:row;gap:8px;box-shadow:0 10px 24px rgba(24,17,18,.28)}
+  .home-hero .hero-scroll .hs-track{display:none}
+  .home-hero .hero-scroll .hs-label{font-size:12.5px;line-height:1.4}
+  .home-hero::after{height:64px}
+}
+@media(max-width:820px){
+  .home-hero{height:auto}
+  .header-search{display:none}
+}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
