@@ -44,7 +44,8 @@ export async function generateMetadata({params}: {params: Promise<{id: string}>}
   const rawDesc = (place.description || '').trim().replace(/\s+/g, ' ');
   const description = (`${place.name} — ${catAr}${place.address ? `، ${place.address}` : ''}. ${rawDesc || 'شوف الصور والمواعيد ورقم التواصل على يلا نخرج.'}`).replace(/\s+/g, ' ').slice(0, 160);
   const hasImg = (place.imageCount ?? place.image_count ?? 0) > 0;
-  const img = `${SITE}/api/places/${place.id}/image?n=0&v=2&w=600`;
+  // بدون w: السيرفر بيرجّع الصورة الأصلية (JPEG/PNG) — واتساب مش بيعرض WebP في كارت المعاينة.
+  const img = `${SITE}/api/places/${place.id}/image?n=0&v=2`;
   return {
     title,
     description,
@@ -56,7 +57,7 @@ export async function generateMetadata({params}: {params: Promise<{id: string}>}
       siteName: 'يلا نخرج',
       title,
       description,
-      ...(hasImg ? {images: [{url: img, width: 600, height: 400, alt: `صورة ${place.name}`}]} : {}),
+      ...(hasImg ? {images: [{url: img, alt: `صورة ${place.name}`}]} : {}),
     },
     twitter: {card: 'summary_large_image', title, description, ...(hasImg ? {images: [img]} : {})},
   };

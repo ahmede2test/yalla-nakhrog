@@ -1747,6 +1747,16 @@ html{-webkit-tap-highlight-color:transparent}
 .chat-quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 .chat-quick button{border:1px solid #eadfd7;background:#fff;color:#5c4a42;border-radius:999px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .chat-quick button:hover{border-color:#8b3034;color:#8b3034}
+/* قائمة المينيو جوّه نافذة الحجز */
+.pb-menu{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;border:1px solid #ece3dc;border-radius:12px;background:#fff;padding:6px}
+.pb-menu-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 9px;border-radius:9px}
+.pb-menu-row.is-on{background:#fdf3ef}
+.pb-menu-name{font-size:13px;font-weight:800;color:#3f3934;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pb-menu-name small{font-size:11px;color:#8a7f78;font-weight:700}
+.pb-menu-qty{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.pb-menu-qty button{width:30px;height:30px;border-radius:50%;border:1px solid #eadfd7;background:#fff;color:#8b3034;font-size:16px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pb-menu-qty button:hover{background:#8b3034;color:#fff;border-color:#8b3034}
+.pb-menu-qty b{font-size:13px;min-width:14px;text-align:center;color:#8b3034}
 
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا

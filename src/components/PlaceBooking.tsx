@@ -22,7 +22,7 @@ const PEOPLE=['2','3','4','5','6','7','8','10+'];
 const OCCASIONS=['عيد ميلاد','خطوبة / كتب كتاب','لمة أصحاب','مناسبة عمل','أخرى'];
 const STORE='yn-book-v1';
 
-export default function PlaceBooking({placeId,placeName,phone,variant='cover'}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar'}){
+export default function PlaceBooking({placeId,placeName,phone,variant='cover',menu=[]}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar';menu?:{name:string;price?:string}[]}){
  const [open,setOpen]=useState(false);
  const [kind,setKind]=useState<Kind>('table');
  const [people,setPeople]=useState('4');
@@ -31,6 +31,9 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover'}:{
  const [name,setName]=useState('');
  const [mobile,setMobile]=useState('');
  const [orderText,setOrderText]=useState('');
+ const [picked,setPicked]=useState<Record<string,number>>({});
+ const pickedList=Object.entries(picked).filter(([,n])=>n>0);
+ const bump=(key:string,delta:number)=>setPicked(prev=>{const next={...prev};const v=(next[key]||0)+delta;if(v<=0)delete next[key];else next[key]=Math.min(20,v);return next});
  const [orderMode,setOrderMode]=useState<'استلام'|'توصيل'>('استلام');
  const [occasion,setOccasion]=useState(OCCASIONS[0]);
  const [err,setErr]=useState('');
@@ -66,7 +69,12 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover'}:{
    `👥 *العدد:* ${people} أفراد`,
    `⏱ *الميعاد:* ${day} · ${time}`,
   ];
-  if(kind==='order')rows.push(`📦 *الاستلام:* ${orderMode}`,`📝 *الطلب:* ${orderText.trim()}`);
+  if(kind==='order'){
+   const items=pickedList.map(([k,n])=>`${n}× ${k}`).join('، ');
+   rows.push(`📦 *الاستلام:* ${orderMode}`);
+   rows.push(`📝 *الطلب:* ${items || orderText.trim()}`);
+   if(items && orderText.trim()) rows.push(`✍️ *ملاحظة:* ${orderText.trim()}`);
+  }
   if(kind==='event')rows.push(`🎈 *المناسبة:* ${occasion}`);
   return [
    `${icon} *${head}* — ${placeName}`,
@@ -85,7 +93,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover'}:{
   const n=name.trim(),m=mobile.replace(/\D/g,'');
   if(n.length<2){setErr('اكتب اسمك عشان المكان يعرف مين بيسأل.');return}
   if(!/^01[0125]\d{8}$/.test(m)){setErr('رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.');return}
-  if(kind==='order'&&orderText.trim().length<3){setErr('اكتب طلبك في الخانة الأول.');return}
+  if(kind==='order'&&pickedList.length===0&&orderText.trim().length<3){setErr(menu.length>0?'اختار حاجة من المينيو الأول.':'اكتب طلبك في الخانة الأول.');return}
   const newCode='YN-'+Date.now().toString(36).slice(-4).toUpperCase();
   const link=whatsappLink(phone,message(newCode));
   if(!link){setErr('المكان لسه مفعّلش استقبال الطلبات على واتساب.');return}
@@ -125,7 +133,18 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover'}:{
       {kind!=='order'&&<div className="pb-field full"><span>عدد الأفراد</span><div className="pb-chips">{PEOPLE.map(v=>(
        <button key={v} type="button" className={'pb-chip'+(people===v?' active':'')} onClick={()=>setPeople(v)}>{v}</button>
       ))}</div></div>}
-      {kind==='order'&&<div className="pb-field full"><span>إيه اللي تحبه؟</span><textarea value={orderText} onChange={e=>setOrderText(e.target.value)} placeholder="مثال: ٢ قهوة تركي + طبق فطار — من غير سكر" maxLength={300}/></div>}
+      {kind==='order'&&menu.length>0&&<div className="pb-field full"><span>اختار من المينيو</span>
+       <div className="pb-menu">{menu.map(item=>{const n=picked[item.name]||0;return (
+        <div key={item.name} className={'pb-menu-row'+(n>0?' is-on':'')}>
+         <span className="pb-menu-name">{item.name}{item.price?<small>{item.price}</small>:null}</span>
+         <span className="pb-menu-qty">
+          <button type="button" aria-label={`زيادة ${item.name}`} onClick={()=>bump(item.name,1)}>+</button>
+          {n>0&&<b>{n}</b>}
+          {n>0&&<button type="button" aria-label={`تقليل ${item.name}`} onClick={()=>bump(item.name,-1)}>−</button>}
+         </span>
+        </div>)})}</div>
+      </div>}
+      {kind==='order'&&<div className="pb-field full"><span>{menu.length>0?'ملاحظة على الطلب (اختياري)':'إيه اللي تحبه؟'}</span><textarea value={orderText} onChange={e=>setOrderText(e.target.value)} placeholder="مثال: من غير سكر / سخنها كويس" maxLength={300}/></div>}
       {kind==='order'&&<div className="pb-field full"><span>استلام ولا توصيل؟</span><div className="pb-chips">{(['استلام','توصيل'] as const).map(v=>(
        <button key={v} type="button" className={'pb-chip'+(orderMode===v?' active':'')} onClick={()=>setOrderMode(v)}>{v}</button>
       ))}</div></div>}
