@@ -43,7 +43,7 @@ export default function OwnerWorkspace({enabled,imagesEnabled=false,extrasEnable
   setSigned(true);if(typeof session.role==='string')setRole(session.role);
   let dataOk=false;
   for(let attempt=0;attempt<3&&active&&!dataOk;attempt++){
-   if(attempt>0){toast(`بنحاول نحمّل مساحتك تاني… (${attempt+1}/3)`,'info');await new Promise(res=>setTimeout(res,900*attempt))}
+   if(attempt>0)await new Promise(res=>setTimeout(res,900*attempt))
    if(!active)return;
    dataOk=await refresh().then(()=>true).catch(()=>false);
   }

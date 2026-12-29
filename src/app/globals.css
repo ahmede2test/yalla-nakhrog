@@ -1650,6 +1650,14 @@ html{-webkit-tap-highlight-color:transparent}
   .header-search{display:none}
 }
 
+/* ===== الهيدر: الشكل الثابت (fixed) للصفحة الرئيسية بس =====
+   قبل كده كان positioned:fixed على كل الصفحات، فمحتوى الصفحات التانية
+   (/add-place، /favorites، /explore، /owner) كان بيعدّي تحته — حرفيًا عناوين
+   وأول سطر مقطوعين. دلوقتي: الرئيسية fixed وشفاف فوق الهيرو، والباقي sticky
+   عادي زي الأصل. والكلام ده واحد على أندرويد وآيفون والويب. */
+@media(max-width:700px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+.mobile-nav{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
