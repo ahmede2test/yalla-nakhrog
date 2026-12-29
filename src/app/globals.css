@@ -1804,6 +1804,11 @@ html{-webkit-tap-highlight-color:transparent}
 .pb-basket-note{margin:6px 0 0;font-size:11px;color:#9a8f88}
 .pb-menu-basket{display:block}
 
+/* منيو المكان: عرض بأقسام */
+.pd-menu-section{margin:16px 0 6px;font-size:13px;font-weight:900;color:#8b3034}
+.pd-menu-section:first-child{margin-top:0}
+.pd-menu-plain{list-style:none;margin:0;padding:0}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */

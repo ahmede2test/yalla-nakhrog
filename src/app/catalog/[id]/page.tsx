@@ -249,12 +249,11 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    </>}
    menu={(menuItems.length>0||publishedMedia.menuMime)?<section className="pd-card" id="pd-menu" aria-label="منيو المكان">
      <CardTitle icon={ClipboardList}>المنيو</CardTitle>{publishedMedia.menuMime&&<div className="pd-menu-file">{publishedMedia.menuMime==='application/pdf'?<iframe className="pd-menu-frame" title="ملف منيو المكان" src={`/api/places/${place.id}/menu-file`}/>:<img className="pd-menu-img" src={`/api/places/${place.id}/menu-file`} alt="منيو المكان"/>}<a className="pd-menu-file-link" href={`/api/places/${place.id}/menu-file`} target="_blank" rel="noreferrer">فتح ملف المنيو</a></div>}
-     {menuItems.length>0&&<ul className="pd-menu-list">{menuItems.map((item,i)=>(
+     {menuItems.length>0&&(()=>{const groups:Record<string,typeof menuItems>={};menuItems.forEach(m=>{const sec=(((m as {section?:string}).section)||'').trim()||'المنيو';(groups[sec]=groups[sec]||[]).push(m)});const keys=Object.keys(groups);return <div className="pd-menu-list">{keys.map(sec=><div key={sec}>{keys.length>1&&<h4 className="pd-menu-section">{sec}</h4>}<ul className="pd-menu-plain">{groups[sec].map((item,i)=>(
       <li key={i} className="pd-menu-item">
        <span className="pd-menu-text"><strong>{item.name}</strong>{item.description&&<small>{item.description}</small>}</span>
        <span className="pd-menu-price">{item.price}</span>
-      </li>))}
-     </ul>}
+      </li>))}</ul></div>)}</div>})()}
      <p className="pd-muted pd-amenities-note">الأسعار والأصناف كما أرسلها صاحب المكان.</p>
     </section>:<section className="pd-card" id="pd-menu" aria-label="منيو المكان">
      <CardTitle icon={ClipboardList}>المنيو</CardTitle>
