@@ -21,7 +21,18 @@ export async function GET(req: NextRequest) {
   if (!liveEnabled()) return accountResponse({error: 'الخدمة غير متاحة حاليًا'}, 503);
   const session = await liveSession(req);
   if (!session) return accountResponse({error: 'يلزم تسجيل الدخول'}, 401);
-  const place = z.string().uuid().safeParse(req.nextUrl.searchParams.get('place'));
+  const raw = req.nextUrl.searchParams.get('place');
+  // من غير «place»: بنرجّع الأماكن اللي للمستخدم صلاحية عليها (صاحب المكان أو المدير)
+  if (!raw) {
+    try {
+      const {data, error} = await liveClient(session.token).rpc('yn_manageable_places');
+      if (error) return accountResponse({error: 'تعذّر تحميل الأماكن'}, 403, session.updates);
+      return accountResponse({places: Array.isArray(data) ? data : []}, 200, session.updates);
+    } catch {
+      return accountResponse({error: 'تعذّر تحميل الأماكن'}, 503, session.updates);
+    }
+  }
+  const place = z.string().uuid().safeParse(raw);
   if (!place.success) return accountResponse({error: 'اختار المكان الأول'}, 400);
   try {
     const {data, error} = await liveClient(session.token).rpc('yn_owner_menu', {p_place: place.data});
