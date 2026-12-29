@@ -103,32 +103,40 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
  // (اللينك في آخر سطر عشان واتساب يبني كارت المعاينة بصورة المكان).
  function message(code:string){
   const head=kind==='table'?'طلب حجز ترابيزة':kind==='order'?'طلب أوردر':'طلب حجز مناسبة';
-  const icon=kind==='table'?'🪑':kind==='order'?'🛍️':'🎉';
+  const icon=kind==='table'?'🪑':kind==='order'?'🍽️':'🎉';
+  const line=(label:string,value:string)=>`*${label}:* ${value}`;
+  const bullets=(list:[string,number][])=>list.map(([k,n])=>`• ${n}× ${k}${priceOf(menu.find(m=>m.name===k)?.price)>0?` · ${(priceOf(menu.find(m=>m.name===k)?.price)*n).toLocaleString('ar-EG')} ج.م`:''}`);
   const rows:string[]=[
-   `👤 *الاسم:* ${name.trim()}`,
-   `📱 *الموبايل:* ${mobile.trim()}`,
-   `👥 *العدد:* ${people} أفراد`,
-   `⏱ *الميعاد:* ${day} · ${time}`,
+   `👤 ${line('الاسم',name.trim())}`,
+   `📱 ${line('الموبايل',mobile.trim())}`,
   ];
   if(kind==='order'){
-   const items=pickedList.map(([k,n])=>`${n}× ${k}`).join('، ');
-   rows.push(`📦 *الاستلام:* ${orderMode}`);
+   rows.push(`📦 ${line('الاستلام',orderMode)}`);
+   if(day||time) rows.push(`⏱ ${line('الميعاد',[day,time].filter(Boolean).join(' · '))}`);
+  }else{
+   rows.push(`👥 ${line('العدد',`${people} أفراد`)}`);
+   rows.push(`⏱ ${line('الميعاد',`${day} · ${time}`)}`);
+  }
+  if(kind==='event') rows.push(`🎈 ${line('المناسبة',occasion)}`);
+  const extra:string[]=[];
+  if(kind==='order'){
    const foodLine=foodItems.map(([k,n])=>`${n}× ${k}`).join('، ');
    const drinkLine=drinkItems.map(([k,n])=>`${n}× ${k}`).join('، ');
-   if(foodLine) rows.push(`🍽️ *الأكل:* ${foodLine}${foodTotal>0?` — ${foodTotal} ج.م`:''}`);
-   if(drinkLine) rows.push(`🥤 *المشروب:* ${drinkLine}${drinkTotal>0?` — ${drinkTotal} ج.م`:''}`);
-   if(!foodLine&&!drinkLine) rows.push(`📝 *الطلب:* ${orderText.trim()}`);
-   if(items && orderText.trim()) rows.push(`✍️ *ملاحظة:* ${orderText.trim()}`);
-   if(menuTotal>0) rows.push(`💵 *الإجمالي التقديري:* ${menuTotal} ج.م (يتأكد مع المكان)`);
+   if(foodLine) extra.push('','*الأكل*',...bullets(foodItems));
+   if(drinkLine) extra.push('','*المشروب*',...bullets(drinkItems));
+   if(!foodLine&&!drinkLine&&orderText.trim()) extra.push('',`📝 ${line('الطلب',orderText.trim())}`);
+   if((foodLine||drinkLine)&&orderText.trim()) extra.push(`✍️ ${line('ملاحظة',orderText.trim())}`);
+   if(menuTotal>0) extra.push('',`💵 ${line('الإجمالي التقديري',`${menuTotal.toLocaleString('ar-EG')} ج.م — يتأكد مع المكان`)}`);
   }
-  if(kind==='event')rows.push(`🎈 *المناسبة:* ${occasion}`);
   return [
    `${icon} *${head}* — ${placeName}`,
    'من تطبيق *يلا نخرج*',
    '',
    ...rows,
-   `🧾 *كود الطلب:* ${code}`,
-   '⏳ برجاء تأكيد الطلب والتوفر',
+   ...extra,
+   '',
+   `🧾 ${line('كود الطلب',code)}`,
+   'برجاء تأكيد الطلب والتوفر',
    '',
    '🔗 تفاصيل المكان:',
    `https://yalla-nakhrog.vercel.app/share/${placeId}`,

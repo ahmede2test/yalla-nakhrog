@@ -6,6 +6,18 @@ import {FavoriteButton} from './CatalogFavorites';
 import {computeOpenStatus, type OpeningHours} from '../lib/opening-hours';
 import {fallbackBackground} from '../lib/amenities';
 
+// على الموبايل بيفتح الاتصال، وعلى الكمبيوتر بينسخ الرقم بدل ما المتصفح
+// يفتح نافذة «Open Pick an app?» اللي كانت بتظهر للزوار.
+function PhoneAction({phone,name}:{phone:string;name:string}){
+ const [copied,setCopied]=useState(false);
+ return <button type="button" className={'sug-act-btn'+(copied?' is-copied':'')} aria-label={`اتصال بـ ${name}`} title={phone} onClick={()=>{
+  const coarse=typeof window!=='undefined'&&window.matchMedia('(pointer: coarse)').matches;
+  if(coarse){window.location.href=`tel:${phone.replace(/[^\d+]/g,'')}`;return}
+  const done=()=>{setCopied(true);setTimeout(()=>setCopied(false),1800)};
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(phone).then(done).catch(()=>{});
+ }}>{copied?<span className="sug-act-copied">اتنسخ</span>:<Phone size={17}/>}</button>
+}
+
 export type SuggestedPlace = {
  id:string; name:string; category:'restaurant'|'cafe'|'entertainment';
  address:string; description:string; phone?:string; imageCount:number; openingHours?:OpeningHours|null; latitude?:number|null; longitude?:number|null;
@@ -131,7 +143,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
     <div className="sug-foot">
      <span className="sug-cat"><span className="sug-cat-icon"><CategoryIcon category={p.category}/></span>{CATEGORY_LABELS[p.category]}</span>
      <span className="sug-actions">
-      {p.phone&&<a className="sug-act-btn" href={`tel:${p.phone.replace(/[^\d+]/g,'')}`} aria-label={`اتصال بـ ${p.name}`}><Phone size={17}/></a>}
+      {p.phone&&<PhoneAction phone={p.phone} name={p.name}/>}
       {((typeof p.latitude==='number'&&typeof p.longitude==='number')||p.address)&&<a className="sug-act-btn is-dir" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(typeof p.latitude==='number'&&typeof p.longitude==='number'?`${p.latitude},${p.longitude}`:(p.address||''))}`} target="_blank" rel="noreferrer" aria-label={`الاتجاهات إلى ${p.name}`}><Navigation size={17}/></a>}
       {onRemove
        ? <button type="button" className="sug-remove" onClick={()=>onRemove(p.id)} aria-label={`إزالة ${p.name} من المحفوظات`}><Trash2 size={17}/></button>
