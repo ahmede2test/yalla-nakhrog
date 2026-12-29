@@ -1828,6 +1828,22 @@ html{-webkit-tap-highlight-color:transparent}
 .sug-act-btn.is-copied{background:#eef7f1;color:#1f7a4d;border-color:#cfe6d8}
 .sug-act-copied{font-size:11px;font-weight:900;white-space:nowrap}
 
+/* صفوف المنيو في مساحة صاحب المكان: بتتظبط على أي عرض شاشة */
+.owner-menu-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:center}
+.owner-menu-row > button{justify-self:start;white-space:nowrap}
+.owner-menu-row input{width:100%}
+@media (max-width:700px){
+ .owner-menu-row{grid-template-columns:1fr 1fr}
+ .owner-menu-row > button{grid-column:1/-1;justify-self:stretch;text-align:center}
+}
+/* محرر منيو المكان (/owner/menu) على الموبايل */
+@media (max-width:640px){
+ .menu-item-row{grid-template-columns:1fr 1fr !important}
+ .menu-item-row > button{grid-column:1/-1;justify-self:end}
+ .menu-editor-bar{flex-wrap:wrap}
+ .menu-editor-bar select{flex:1;min-width:0}
+}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */

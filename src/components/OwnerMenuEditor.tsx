@@ -84,7 +84,7 @@ export default function OwnerMenuEditor() {
   if (!places.length) return <p style={{marginTop: 24}}>مفيش أماكن على حسابك لسه. <a href="/owner">ضيف مكان من مساحة صاحب المكان</a>.</p>;
 
   return <div style={{display: 'grid', gap: 16, marginTop: 20}}>
-    <div style={{display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center'}}>
+    <div className="menu-editor-bar" style={{display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center'}}>
       <select value={place} onChange={(e) => setPlace(e.target.value)} style={{padding: '10px 12px', borderRadius: 10, border: '1.5px solid #eadfd7', fontFamily: 'inherit', fontSize: 14}}>
         {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
@@ -93,8 +93,9 @@ export default function OwnerMenuEditor() {
     </div>
     {msg && <p style={{margin: 0, fontSize: 13, fontWeight: 700, color: msg.startsWith('اتحفظ') || msg.startsWith('اتضاف') ? '#1f7a4d' : '#8b3034'}}>{msg}</p>}
 
-    <div style={{background: '#fff', border: '1px solid #ece3dc', borderRadius: 16, padding: 14, display: 'grid', gap: 10}}>
-      <strong style={{fontSize: 14}}><ClipboardPaste size={15}/> استيراد من إكسل أو أي ملف</strong>
+    <details style={{background: '#fff', border: '1px solid #ece3dc', borderRadius: 16, padding: 14}}>
+      <summary style={{cursor: 'pointer', fontSize: 14, fontWeight: 800, listStyle: 'none'}}><ClipboardPaste size={15}/> استيراد من إكسل أو أي ملف (اضغط)</summary>
+      <div style={{display: 'grid', gap: 10, marginTop: 10}}>
       <p style={{margin: 0, fontSize: 12.5, color: '#7d726b', lineHeight: 1.9}}>انسخ من إكسل والصق هنا، أو حمّل ملف CSV. الأعمدة بالترتيب: <b>القسم، الصنف، السعر، الوصف</b> (الوصف اختياري).</p>
       <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={5} placeholder={'مشويات\tفراخ على الفحم\t195\tمع أرز و خضار\nمشاريب\tشاي\t15'} style={{width: '100%', borderRadius: 10, border: '1.5px solid #eadfd7', padding: 10, fontFamily: 'inherit', fontSize: 13}}/>
       <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
@@ -109,7 +110,8 @@ export default function OwnerMenuEditor() {
           }}/>
         </label>
       </div>
-    </div>
+      </div>
+    </details>
 
     <div style={{display: 'flex', gap: 6, flexWrap: 'wrap'}}>
       {['من غير قسم', ...sections.filter((s) => s !== 'من غير قسم')].map((sec) => (
@@ -117,10 +119,13 @@ export default function OwnerMenuEditor() {
       ))}
     </div>
 
-    {sections.length === 0 && <p style={{color: '#7d726b', fontSize: 13}}>لسه مفيش أصناف. ابدأ بصنف جديد أو الصق من إكسل.</p>}
+    {sections.length === 0 && <div style={{background: '#fff', border: '1px dashed #e0d3c9', borderRadius: 16, padding: 18, textAlign: 'center', display: 'grid', gap: 6}}>
+      <strong style={{fontSize: 14}}>لسه مفيش أصناف في {places.find((p) => p.id === place)?.name || 'المكان'}</strong>
+      <span style={{fontSize: 12.5, color: '#7d726b'}}>دوس «صنف جديد» وتكتب الاسم والسعر والقسم، أو افتح «استيراد من إكسل» وتلزق القايمة كلها مرة واحدة.</span>
+    </div>}
     {sections.map((sec) => bySection(sec).length > 0 && <div key={sec} style={{background: '#fff', border: '1px solid #ece3dc', borderRadius: 16, padding: 12, display: 'grid', gap: 8}}>
       <strong style={{fontSize: 13, color: '#8b3034'}}>{sec} · {bySection(sec).length} صنف</strong>
-      {items.map((it, idx) => ((it.section || 'من غير قسم') === sec) && <div key={idx} style={{display: 'grid', gridTemplateColumns: '1.6fr .7fr .9fr auto', gap: 6, alignItems: 'center'}}>
+      {items.map((it, idx) => ((it.section || 'من غير قسم') === sec) && <div key={idx} className="menu-item-row" style={{display: 'grid', gridTemplateColumns: '1.6fr .7fr .9fr auto', gap: 6, alignItems: 'center'}}>
         <input value={it.name} onChange={(e) => update(idx, {name: e.target.value})} placeholder="اسم الصنف" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <input value={it.price} onChange={(e) => update(idx, {price: e.target.value})} placeholder="السعر" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <input value={it.section || ''} onChange={(e) => update(idx, {section: e.target.value})} placeholder="القسم" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
