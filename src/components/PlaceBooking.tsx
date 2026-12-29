@@ -104,6 +104,7 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
      <a className="pb-done-main" href={sentLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> افتح واتساب المكان</a>
      <button type="button" className="pb-again" onClick={()=>setSentLink(null)}><Pencil size={15}/> تعديل قبل الإرسال</button>
     </div>:<>
+     <div className="pb-body">
      <div className="pb-tabs">{TABS.map(({id,label,icon:Icon})=>(
       <button key={id} type="button" className={'pb-tab'+(kind===id?' active':'')} onClick={()=>{setKind(id);setErr('')}}><Icon size={16}/> {label}</button>
      ))}</div>
@@ -124,8 +125,11 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
       <div className="pb-field full"><span>رقم موبايلك (عشان يرد عليك)</span><input value={mobile} onChange={e=>setMobile(e.target.value)} placeholder="01xxxxxxxxx" inputMode="tel" autoComplete="tel" maxLength={14}/></div>
      </div>
      {err&&<p className="pb-err" role="alert">{err}</p>}
-     <button type="button" className="pb-submit" onClick={send}><MessageCircle size={19}/> ابعت على واتساب المكان</button>
-     <p className="pb-note">بدون تسجيل وبدون دفع — الطلب بيوصل للمكان على واتساب وهو اللي بيأكد.</p>
+     </div>
+     <div className="pb-foot">
+      <button type="button" className="pb-submit" onClick={send}><MessageCircle size={19}/> ابعت على واتساب المكان</button>
+      <p className="pb-note">بدون تسجيل وبدون دفع — الطلب بيوصل للمكان على واتساب وهو اللي بيأكد.</p>
+     </div>
     </>}
    </div>
   </div>}
