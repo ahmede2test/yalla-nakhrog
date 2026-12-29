@@ -33,10 +33,14 @@ export default function OwnerMenuEditor() {
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 8000);
-        const res = await fetch('/api/drafts', {cache: 'no-store', signal: ctrl.signal}).finally(() => clearTimeout(timer));
+        const res = await fetch('/api/owner/menu', {cache: 'no-store', signal: ctrl.signal}).finally(() => clearTimeout(timer));
         if (res.status === 401) { setState('auth'); return; }
         const data = await res.json().catch(() => null);
-        const list: Place[] = (data?.drafts || data?.places || []).map((d: Place) => ({id: d.id, name: d.name}));
+        let list: Place[] = Array.isArray(data?.places) ? data.places.map((d: Place) => ({id: d.id, name: d.name})) : [];
+        if (!list.length) {
+          const fallback = await fetch('/api/drafts', {cache: 'no-store'}).then((r) => r.json()).catch(() => null);
+          list = (fallback?.drafts || fallback?.places || []).map((d: Place) => ({id: d.id, name: d.name}));
+        }
         setPlaces(list);
         const wanted = new URLSearchParams(window.location.search).get('place');
         const pick = list.find((p) => p.id === wanted);
