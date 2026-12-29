@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {Fragment,useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Armchair,Bike,CalendarHeart,CheckCircle2,MessageCircle,Pencil,X} from 'lucide-react';
 import {whatsappLink} from '@/lib/amenities';
@@ -22,7 +22,25 @@ const PEOPLE=['2','3','4','5','6','7','8','10+'];
 const OCCASIONS=['عيد ميلاد','خطوبة / كتب كتاب','لمة أصحاب','مناسبة عمل','أخرى'];
 const STORE='yn-book-v1';
 
-export default function PlaceBooking({placeId,placeName,phone,variant='cover',menu=[]}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar';menu?:{name:string;price?:string}[]}){
+// كل مطعم/كافيه بيكتب منيوه بطريقته، فإحنا بنقسم الأصناف لأقسام تلقائيًا من اسم الطبق،
+// ولو صاحب المكان حدّد قسم بنفسه (section) بنحترمه.
+const SECTION_RULES:[RegExp,string][]=[
+ [/مشوي|مشويات|فحم|كباب|كفتة|شيش|ريش|ستيك|فراخ|بط|سمك|جمبري/i,'مشويات'],
+ [/طاجن|ورق عنب|محشي|بامية|كشرى|كشري|ملوخية|لحمة|بفتيك|فتة/i,'طواجن وطبيخ'],
+ [/أرز|رز|مكرونة|بطاطس|سلطة|طحينة|حمص|بابا غنوج|شوربة|مقبلات|ويفز|إضافات/i,'مقبلات وإضافات'],
+ [/بيتزا|ساندويتش|سندويتش|برجر|شاورما|تورتيلا|فاهيتا|توست|كريب/i,'ساندويتش وبيتزا'],
+ [/قهوة|كابتشينو|لاتيه|نسكافيه|إسبريسو|اسبريسو|شاي|عصير|مشروب|مياه|سموذي|ميلك شيك|موكا/i,'مشاريب'],
+ [/كيك|حلويات|أم علي|ام علي|بسبوسة|تشيز|آيس|ايس كريم|وافل|بان كيك|نوتيلا/i,'حلويات'],
+ [/فطار|فول|طعمية|فلافل|بيض|جبنة|جبن|عيش/i,'فطار'],
+];
+function menuSectionOf(item:{name:string;section?:string}){
+ const own=(item.section||'').trim();
+ if(own)return own;
+ for(const [re,label] of SECTION_RULES) if(re.test(item.name)) return label;
+ return 'أطباق تانية';
+}
+
+export default function PlaceBooking({placeId,placeName,phone,variant='cover',menu=[]}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar';menu?:{name:string;price?:string;description?:string;section?:string}[]}){
  const [open,setOpen]=useState(false);
  const [kind,setKind]=useState<Kind>('table');
  const [people,setPeople]=useState('4');
@@ -34,10 +52,14 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
  const [picked,setPicked]=useState<Record<string,number>>({});
  const [menuQuery,setMenuQuery]=useState('');
  const [menuOnly,setMenuOnly]=useState(false);
+ const [menuSection,setMenuSection]=useState('الكل');
  const pickedList=Object.entries(picked).filter(([,n])=>n>0);
  const priceOf=(raw?:string)=>Number(((raw||'').replace(/[^\d.]/g,''))||0);
  const menuTotal=pickedList.reduce((sum,[k,n])=>sum+priceOf(menu.find(m=>m.name===k)?.price)*n,0);
- const menuShown=menu.filter(item=>(!menuOnly||(picked[item.name]||0)>0)&&(!menuQuery.trim()||item.name.includes(menuQuery.trim())));
+ const sectionOfMenu=(item:{name:string;section?:string})=>menuSectionOf(item);
+ const menuSections=Array.from(new Set(menu.map(sectionOfMenu)));
+ const menuShown=menu.filter(item=>(menuSection==='الكل'||sectionOfMenu(item)===menuSection)&&(!menuOnly||(picked[item.name]||0)>0)&&(!menuQuery.trim()||item.name.includes(menuQuery.trim())));
+ const grouped=menuSection==='الكل'&&!menuQuery.trim()&&!menuOnly;
  const bump=(key:string,delta:number)=>setPicked(prev=>{const next={...prev};const v=(next[key]||0)+delta;if(v<=0)delete next[key];else next[key]=Math.min(20,v);return next});
  const [orderMode,setOrderMode]=useState<'استلام'|'توصيل'>('استلام');
  const [occasion,setOccasion]=useState(OCCASIONS[0]);
@@ -79,6 +101,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
    rows.push(`📦 *الاستلام:* ${orderMode}`);
    rows.push(`📝 *الطلب:* ${items || orderText.trim()}`);
    if(items && orderText.trim()) rows.push(`✍️ *ملاحظة:* ${orderText.trim()}`);
+   if(menuTotal>0) rows.push(`💵 *الإجمالي التقديري:* ${menuTotal} ج.م (يتأكد مع المكان)`);
   }
   if(kind==='event')rows.push(`🎈 *المناسبة:* ${occasion}`);
   return [
@@ -141,25 +164,36 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
        <button key={v} type="button" className={'pb-chip'+(people===v?' active':'')} onClick={()=>setPeople(v)}>{v}</button>
       ))}</div></div>}
       {kind==='order'&&menu.length>0&&<div className="pb-field full"><span>اختار من المينيو{pickedList.length>0&&<b className="pb-menu-badge">{pickedList.length} صنف</b>}</span>
-       {menu.length>6&&<div className="pb-menu-tools">
-        <input type="search" value={menuQuery} onChange={e=>setMenuQuery(e.target.value)} placeholder="دوّر على طبق في المينيو…" aria-label="بحث في المينيو"/>
-        <button type="button" className={'pb-menu-filter'+(menuOnly?' active':'')} onClick={()=>setMenuOnly(v=>!v)}>المختار ({pickedList.length})</button>
+       <div className="pb-menu-tools">
+        <input type="search" value={menuQuery} onChange={e=>setMenuQuery(e.target.value)} placeholder="دوّر على طبق…" aria-label="بحث في المينيو"/>
+        <button type="button" className={'pb-menu-filter'+(menuOnly?' active':'')} onClick={()=>setMenuOnly(v=>!v)} aria-pressed={menuOnly}>المختار ({pickedList.length})</button>
+       </div>
+       {menuSections.length>1&&<div className="pb-menu-sections" role="group" aria-label="أقسام المينيو">
+        {['الكل',...menuSections].map(sec=>(
+         <button key={sec} type="button" className={'pb-menu-sec'+(menuSection===sec?' active':'')} aria-pressed={menuSection===sec} onClick={()=>setMenuSection(sec)}>{sec}</button>
+        ))}
        </div>}
-       <div className="pb-menu">{menuShown.map(item=>{const n=picked[item.name]||0;return (
-        <div key={item.name} className={'pb-menu-row'+(n>0?' is-on':'')}>
-         <span className="pb-menu-name">{item.name}{item.price?<small>{item.price}</small>:null}</span>
-         <span className="pb-menu-qty">
-          {n>0&&<button type="button" aria-label={`تقليل ${item.name}`} onClick={()=>bump(item.name,-1)}>−</button>}
-          {n>0&&<b>{n}</b>}
-          <button type="button" aria-label={`زيادة ${item.name}`} onClick={()=>bump(item.name,1)}>+</button>
-         </span>
-        </div>)})}
+       <div className="pb-menu">{[...menuShown].sort((a,b)=>grouped?(menuSections.indexOf(sectionOfMenu(a))-menuSections.indexOf(sectionOfMenu(b))):0).map((item,idx,arr)=>{
+        const n=picked[item.name]||0;
+        const line=priceOf(item.price)*n;
+        const showHead=grouped&&(idx===0||sectionOfMenu(arr[idx-1])!==sectionOfMenu(item));
+        return (<Fragment key={item.name}>
+         {showHead&&<p className="pb-menu-sec-head">{sectionOfMenu(item)}</p>}
+         <div className={'pb-menu-row'+(n>0?' is-on':'')}>
+          <span className="pb-menu-name">{item.name}{item.price?<small>{item.price}{n>1&&line>0?` · ${line.toLocaleString('ar-EG')} ج.م`:''}</small>:null}</span>
+          <span className="pb-menu-qty">
+           {n>0&&<button type="button" aria-label={`تقليل ${item.name}`} onClick={()=>bump(item.name,-1)}>−</button>}
+           {n>0&&<b>{n}</b>}
+           <button type="button" aria-label={`زيادة ${item.name}`} onClick={()=>bump(item.name,1)}>+</button>
+          </span>
+         </div>
+        </Fragment>)})}
         {menuShown.length===0&&<p className="pb-menu-empty">مفيش طبق بالاسم ده{menuOnly?' — لسه مختارتش حاجة':''}</p>}
        </div>
        {pickedList.length>0&&<div className="pb-menu-basket">
-        <b>{pickedList.length} صنف</b>
-        {menuTotal>0&&<span className="pb-menu-total">≈ {menuTotal.toLocaleString('ar-EG')} ج.م</span>}
-        <button type="button" onClick={()=>setPicked({})}>مسح الكل</button>
+        <div className="pb-basket-line"><b>{pickedList.length} صنف مختار</b><button type="button" onClick={()=>setPicked({})}>مسح الكل</button></div>
+        {menuTotal>0&&<div className="pb-basket-total"><span>الإجمالي التقديري</span><strong>{menuTotal.toLocaleString('ar-EG')} <small>ج.م</small></strong></div>}
+        <p className="pb-basket-note">السعر النهائي بيتأكد مع المكان قبل التحضير.</p>
        </div>}
       </div>}
       {kind==='order'&&<div className="pb-field full"><span>{menu.length>0?'ملاحظة على الطلب (اختياري)':'إيه اللي تحبه؟'}</span><textarea value={orderText} onChange={e=>setOrderText(e.target.value)} placeholder="مثال: من غير سكر / سخنها كويس" maxLength={300}/></div>}
