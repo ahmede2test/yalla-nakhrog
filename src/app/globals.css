@@ -1758,6 +1758,15 @@ html{-webkit-tap-highlight-color:transparent}
 .pb-menu-qty button:hover{background:#8b3034;color:#fff;border-color:#8b3034}
 .pb-menu-qty b{font-size:13px;min-width:14px;text-align:center;color:#8b3034}
 
+/* ===== خريطة صفحة المكان: منع تداخل أدوات الخريطة مع تبويبات الصفحة =====
+   أدوات الخريطة كانت z-index 600 وتبويبات الصفحة 60، فكانت بتطلع فوقها.
+   الخريطة بقت stacking context مستقل، والتبويبات فوقها دايماً. */
+.pd-map{position:relative;z-index:1;isolation:isolate}
+.pd-tabs{z-index:70}
+/* شرائح فلتر التصنيف مالهاش معنى جوّه صفحة مكان واحد */
+.pd-map .yn-map-chips{display:none}
+.pd-map .yn-map-tools{top:12px}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
