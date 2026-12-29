@@ -58,7 +58,7 @@ jobs:
             webDir: 'public',
             server: { url: 'https://yalla-nakhrog.vercel.app', cleartext: false },
             android: { allowMixedContent: false },
-          plugins: { SplashScreen: { launchShowDuration: 1500, backgroundColor: '#FFFFFF', showSpinner: false, androidSplashResourceName: 'splash', androidScaleType: 'CENTER', fadeInDuration: 250, fadeOutDuration: 250, splashFullScreen: true, splashImmersive: true } },
+          plugins: { SplashScreen: { launchShowDuration: 1500, backgroundColor: '#FFFAF4', showSpinner: false, androidSplashResourceName: 'splash', androidScaleType: 'CENTER', fadeInDuration: 250, fadeOutDuration: 250, splashFullScreen: true, splashImmersive: true } },
           };
           export default config;
           EOF
@@ -178,7 +178,7 @@ jobs:
             webDir: 'public',
             server: { url: 'https://yalla-nakhrog.vercel.app', cleartext: false },
             ios: { contentInset: 'automatic' },
-          plugins: { SplashScreen: { launchShowDuration: 1500, backgroundColor: '#FFFFFF', showSpinner: false, fadeInDuration: 250, fadeOutDuration: 250, splashFullScreen: true } },
+          plugins: { SplashScreen: { launchShowDuration: 1500, backgroundColor: '#FFFAF4', showSpinner: false, fadeInDuration: 250, fadeOutDuration: 250, splashFullScreen: true } },
           };
           export default config;
           EOF
