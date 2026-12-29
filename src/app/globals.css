@@ -1854,7 +1854,8 @@ html{-webkit-tap-highlight-color:transparent}
 @media (max-width:600px){.owner-menu-cta{flex-direction:column;align-items:stretch}.owner-menu-cta-btn{justify-content:center}}
 
 /* شريط «مفيش نت» + سكيليتون تحميل صفحات صاحب المكان */
-.offline-notice{position:fixed;inset-inline:0;bottom:calc(72px + env(safe-area-inset-bottom,0px));margin-inline:auto;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;background:#2b2b2b;color:#fff;border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:800;z-index:2600;box-shadow:0 8px 24px #0003}
+.offline-notice{position:fixed;inset-inline:0;top:calc(8px + env(safe-area-inset-top,0px));margin-inline:auto;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;background:#2b2b2b;color:#fff;border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:800;z-index:2600;box-shadow:0 8px 24px #0003}
+.offline-notice.is-back{background:#128c4a}
 .offline-notice button{border:0;background:#ffffff24;color:#fff;border-radius:999px;padding:5px 10px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
 .menu-skel{border-radius:14px;background:linear-gradient(90deg,#f3ece6,#faf6f2,#f3ece6);background-size:200% 100%;animation:menu-skel 1.2s ease-in-out infinite}
 @keyframes menu-skel{0%{background-position:0 0}100%{background-position:200% 0}}
