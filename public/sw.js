@@ -1,6 +1,11 @@
 // Offline support only. Never cache pages: the catalog changes with every
 // review decision, and a stale page is worse than a fresh request.
-const CACHE = 'yalla-offline-v3';
+const CACHE = 'yalla-offline-v4';
+// أصول ثابتة (ستايل/سكربتات Next + البراند) بتتخزن: ده اللي بيخلي الأبلكيشن
+// يفتح ويرسم فورًا بدل ما يفضل شاشة سودا وهو بينزّل نفس الملفات كل مرة.
+// أسماء ملفات Next فيها hash، فالنسخة الجديدة = رابط جديد = مفيش تعارض.
+const ASSET_CACHE = 'yalla-assets-v1';
+const CACHEABLE = /^\/(_next\/static|brand|pwa|images|fonts)\//;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -14,7 +19,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k.startsWith('yalla-offline-') && k !== CACHE).map((k) => caches.delete(k))
+        keys.filter((k) => (k.startsWith('yalla-offline-') && k !== CACHE) || (k.startsWith('yalla-assets-') && k !== ASSET_CACHE)).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -22,7 +27,24 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.mode !== 'navigate' || request.method !== 'GET') return;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin === self.location.origin && CACHEABLE.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(ASSET_CACHE);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      try {
+        const res = await fetch(request);
+        if (res.ok && res.status === 200) cache.put(request, res.clone());
+        return res;
+      } catch {
+        return hit || Response.error();
+      }
+    })());
+    return;
+  }
+  if (request.mode !== 'navigate') return;
   event.respondWith((async () => {
     try {
       return await fetch(request);

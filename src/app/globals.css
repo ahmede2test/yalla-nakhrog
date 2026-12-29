@@ -1591,19 +1591,26 @@ html{-webkit-tap-highlight-color:transparent}
    على خلفية بيضاء أول ما الصفحة تتحرك (وبيتلخبط مع السكرول السريع). دلوقتي
    الهيدر أبيض ثابت دايمًا، والبحث جنب زرار «ضيف مكان» في الطرف، والقائمة
    ملزوقة في اللوجو. */
-.site-header.home-header{position:sticky;inset:auto;top:0;background:#fff;border-bottom:1px solid #eee8e2;box-shadow:0 3px 12px #00000008;transition:none}
+.site-header.home-header{position:fixed;inset:0 0 auto;top:0;background:#fff;border-bottom:1px solid #eee8e2;box-shadow:0 3px 12px #00000008;transition:none}
 .site-nav{gap:18px}
 .site-links{margin-right:0;margin-left:auto;gap:20px}
 .header-search{max-width:230px}
+/* فوق الهيرو: الهيدر شفاف زي الأول، لكن فوقه ظل غامق خفيف (scrim) وضل نص
+   على الكلام — فلو حصل أي تأخير في الحالة، الكلام يفضل مقروء ومستحيل يطلع
+   أبيض على أبيض. وأول ما تنزل الصفحة بيبقى أبيض صلب فورًا (مفيش transition)
+   فأي محتوى بيعدّي وراه بيختفي. */
+.site-header.home-header.is-top{background:linear-gradient(180deg,rgba(20,14,14,.68),rgba(20,14,14,0));border-color:transparent;box-shadow:none}
+.home-header.is-top .site-links,.home-header.is-top .site-links a,.home-header.is-top .site-links summary,.home-header.is-top .header-login,.home-header.is-top .header-menu,.home-header.is-top .explore-logo{text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.site-header.home-header.is-solid{background:#fff}
 /* على الشاشات الوسط: البحث بيختفي الأول وبعدها الروابط تضيق، بدل ما الهيدر
    يفيض ويقص زرار «ضيف مكان» (كان بيحصل قبل كده). */
 @container (max-width:1260px){.header-search{display:none}}
 @container (max-width:1120px){.site-links{gap:12px;font-size:12px}}
 .header-login{min-width:98px;display:inline-flex;align-items:center;justify-content:center}
-.header-logo-white{display:none}
-.home-hero{height:auto;min-height:calc(100svh - 74px);padding:44px 24px 40px;justify-content:center}
-@media(min-width:821px){.home-hero{height:auto;min-height:calc(88svh - 74px)}}
-@media(max-width:700px){.home-hero{min-height:calc(100svh - 68px);padding:30px 16px 28px}}
+/* الهيرو بيرجع يبدأ من تحت الهيدر (الهيدر فوقه بـ position:fixed) */
+.home-hero{height:auto;min-height:max(85vh,620px);padding:104px 24px 42px;justify-content:center}
+@media(min-width:821px){.home-hero{height:92svh;min-height:660px;padding-top:108px}}
+@media(max-width:700px){.home-hero{height:auto;min-height:max(760px,100svh);padding:calc(96px + env(safe-area-inset-top,0px)) 16px 34px}}
 /* ===== شريط «ثبّت التطبيق» =====
    كان بيغطي محتوى وأزرار على الديسكتوب (اتشاف فوق زرار «إنشاء حساب» في
    صفحة /account)، ومعناه أصلاً للموبايل. بقى بيظهر على الموبايل بس، وفوق
@@ -1631,3 +1638,29 @@ html{-webkit-tap-highlight-color:transparent}
   .qr-foot{font-size:8pt;padding-top:2.5mm}
   @page{size:A5;margin:10mm}
 }
+
+/* ===== إشعارات قصيرة (Toast) =====
+   بديل صناديق الخطأ الكبيرة: بانر شيك أعلى الشاشة، بيتقفل لوحده، مع زرار
+   إجراء اختياري. نفس الشكل على الويب والموبايل. */
+/* بطاقة استرجاع هادية لما تحميل مساحة صاحب المكان يفشل (بدل شاشة خطأ ضخمة) */
+.owner-recover{margin:26px auto 0;max-width:430px;background:#fff;border:1px solid #eae3da;border-radius:18px;padding:22px 20px;text-align:center;box-shadow:0 10px 30px rgba(41,44,41,.06)}
+.owner-recover h2{font-size:18px;margin:0 0 8px;color:#292c29}
+.owner-recover p{font-size:13.5px;line-height:1.8;color:#6b655f;margin:0 0 14px}
+.owner-recover button{border:0;background:#8b3034;color:#fff;font:inherit;font-weight:800;font-size:13.5px;border-radius:999px;padding:10px 22px;cursor:pointer;min-height:42px}
+.owner-recover button:hover{background:#792d35}
+
+.yn-toaster{position:fixed;top:calc(84px + env(safe-area-inset-top,0px));inset-inline:0;z-index:2400;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 12px;pointer-events:none}
+.yn-toast{pointer-events:auto;width:min(540px,100%);display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ece3db;border-inline-start:4px solid #8b3034;border-radius:14px;padding:11px 12px;box-shadow:0 14px 34px rgba(41,44,41,.16);animation:yn-toast-in .22s ease-out both}
+.yn-toast.is-success{border-inline-start-color:#2f8f5b}
+.yn-toast.is-info{border-inline-start-color:#8b6a2f}
+.yn-toast-icon{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#f8edeb;color:#8b3034}
+.yn-toast.is-success .yn-toast-icon{background:#e9f5ee;color:#2f8f5b}
+.yn-toast.is-info .yn-toast-icon{background:#fbf3e3;color:#8b6a2f}
+.yn-toast-text{flex:1;min-width:0;font-size:13.5px;line-height:1.65;color:#3b3a37;font-weight:600}
+.yn-toast-action{flex:none;border:1px solid #e3d3cb;background:#fffaf4;color:#8b3034;font:inherit;font-weight:800;font-size:12.5px;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:36px}
+.yn-toast-action:hover{background:#f7ece7}
+.yn-toast-close{flex:none;border:0;background:none;color:#9a938c;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;cursor:pointer}
+.yn-toast-close:hover{background:#f6f1ec;color:#59343a}
+@keyframes yn-toast-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.yn-toast{animation:none}}
+@media(max-width:700px){.yn-toaster{top:calc(74px + env(safe-area-inset-top,0px));gap:8px}.yn-toast-text{font-size:13px}}
