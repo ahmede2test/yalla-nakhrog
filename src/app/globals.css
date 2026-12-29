@@ -528,7 +528,7 @@ body:has(.account-page-split) .back-to-top{display:none}
 .pd-cover-cta.is-whatsapp:hover{background:#1aa85c}
 .pd-cover-cta.is-chat{background:#e8590c}
 .pd-cover-cta.is-chat:hover{background:#cf4e08}
-.chat-overlay{position:fixed;inset:0;z-index:120;background:rgba(26,18,12,.55);display:flex;align-items:flex-end;justify-content:center}
+.chat-overlay{position:fixed;inset:0;z-index:2400;background:rgba(26,18,12,.55);display:flex;align-items:flex-end;justify-content:center}
 .chat-panel{background:#f7f4ef;width:min(560px,100%);max-height:88dvh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;overflow:hidden}
 @media(min-width:641px){.chat-overlay{align-items:center;padding:20px}.chat-panel{border-radius:20px}}
 .chat-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #eee4df}
@@ -1662,7 +1662,7 @@ html{-webkit-tap-highlight-color:transparent}
    الزائر بيدوس زرار → نافذة صغيرة ٣–٤ حقول → واتساب المكان برسالة جاهزة.
    بدون تسجيل وبدون دفع، والنافذة بتطلع من تحت على الموبايل ومن النص على الديسكتوب. */
 .pb-triggers{display:flex;gap:8px;flex-wrap:wrap}
-.pb-sheet{position:fixed;inset:0;z-index:2300;display:grid;place-items:end center;background:rgba(20,14,14,.55)}
+.pb-sheet{position:fixed;inset:0;z-index:2400;display:grid;place-items:end center;background:rgba(20,14,14,.55)}
 @media(min-width:821px){.pb-sheet{place-items:center;padding:24px}}
 .pb-card{width:min(100%,540px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(20,10,6,.3)}
 .pb-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:2px}
@@ -1711,6 +1711,10 @@ html{-webkit-tap-highlight-color:transparent}
 .owner-hint{display:block;margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.7;color:#7d726b}
 .owner-hint.is-ok{color:#1f7a4d}
 .owner-hint.is-bad,.owner-hint.is-empty{color:#a4622c}
+
+/* صورة المكان الصغيرة في رأس نافذة الحجز */
+.pb-head h3{display:flex;align-items:center;gap:9px;min-width:0}
+.pb-thumb{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#f3eee6;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
