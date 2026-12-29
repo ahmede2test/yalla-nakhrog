@@ -1,0 +1,131 @@
+'use client';
+import {useEffect, useMemo, useState} from 'react';
+import {Plus, Trash2, Upload, ClipboardPaste, Save} from 'lucide-react';
+
+type Item = {name: string; price: string; description?: string; section?: string};
+type Place = {id: string; name: string};
+
+const SEP = /\t|,|;|\|/;
+
+// نفس ترتيب الأعمدة اللي بيتوقعها الإكسل/الشيت: القسم، الصنف، السعر، الوصف
+function parseRows(text: string): Item[] {
+  return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const cols = line.split(SEP).map((c) => c.trim().replace(/^"|"$/g, ''));
+    if (cols.length === 1) return {name: cols[0], price: '', section: ''};
+    if (cols.length === 2) return /^\d/.test(cols[1]) ? {name: cols[0], price: cols[1], section: ''} : {section: cols[0], name: cols[1], price: ''};
+    return {section: cols[0], name: cols[1], price: cols[2], description: cols[3] || ''};
+  }).filter((i) => i.name && !/^(الصنف|الاسم|name|item)$/i.test(i.name));
+}
+
+export default function OwnerMenuEditor() {
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [place, setPlace] = useState('');
+  const [items, setItems] = useState<Item[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'auth' | 'error'>('loading');
+  const [paste, setPaste] = useState('');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [section, setSection] = useState('');
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch('/api/drafts', {cache: 'no-store'});
+        if (res.status === 401) { setState('auth'); return; }
+        const data = await res.json().catch(() => null);
+        const list: Place[] = (data?.drafts || data?.places || []).map((d: Place) => ({id: d.id, name: d.name}));
+        setPlaces(list);
+        if (list[0]) setPlace(list[0].id);
+        setState('ready');
+      } catch { setState('error'); }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!place) return;
+    setMsg('');
+    (async () => {
+      const res = await fetch(`/api/owner/menu?place=${place}`, {cache: 'no-store'});
+      const data = await res.json().catch(() => null);
+      setItems(Array.isArray(data?.items) ? data.items : []);
+    })();
+  }, [place]);
+
+  const sections = useMemo(() => Array.from(new Set(items.map((i) => i.section || 'من غير قسم'))), [items]);
+  const bySection = (sec: string) => items.filter((i) => (i.section || 'من غير قسم') === sec);
+
+  function update(idx: number, patch: Partial<Item>) { setItems((arr) => arr.map((it, i) => i === idx ? {...it, ...patch} : it)); }
+  function addItem() { setItems((arr) => [...arr, {name: '', price: '', section: section === 'من غير قسم' ? '' : section}]); }
+  function removeItem(idx: number) { setItems((arr) => arr.filter((_, i) => i !== idx)); }
+  function importRows(text: string) {
+    const parsed = parseRows(text);
+    if (!parsed.length) { setMsg('مفيش صفوف مفهومة في النص ده'); return; }
+    const spread = parsed.map((p) => ({...p, section: p.section || (section === 'من غير قسم' ? '' : section)}));
+    setItems((arr) => [...arr.filter((i) => i.name.trim()), ...spread]);
+    setMsg(`اتضاف ${spread.length} صنف — راجعهم وبعدين احفظ`);
+    setPaste('');
+  }
+  async function save() {
+    if (busy) return;
+    setBusy(true); setMsg('');
+    const clean = items.filter((i) => i.name.trim());
+    try {
+      const res = await fetch('/api/owner/menu', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({place, items: clean})});
+      const data = await res.json().catch(() => null);
+      if (!res.ok) { setMsg(data?.error || 'مش قادرين نحفظ'); }
+      else { setItems(clean); setMsg(`اتحفظ ${clean.length} صنف، وهيظهروا في صفحة المكان على طول`); }
+    } catch { setMsg('مشكلة في الاتصال، حاول تاني'); }
+    setBusy(false);
+  }
+
+  if (state === 'loading') return <p style={{marginTop: 24, color: '#7d726b'}}>بنحمّل…</p>;
+  if (state === 'auth') return <p style={{marginTop: 24}}>سجّل دخولك الأول. <a href="/account">الدخول</a></p>;
+  if (state === 'error') return <p style={{marginTop: 24}}>حصلت مشكلة في التحميل.</p>;
+  if (!places.length) return <p style={{marginTop: 24}}>مفيش أماكن على حسابك لسه. <a href="/owner">ضيف مكان من مساحة صاحب المكان</a>.</p>;
+
+  return <div style={{display: 'grid', gap: 16, marginTop: 20}}>
+    <div style={{display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center'}}>
+      <select value={place} onChange={(e) => setPlace(e.target.value)} style={{padding: '10px 12px', borderRadius: 10, border: '1.5px solid #eadfd7', fontFamily: 'inherit', fontSize: 14}}>
+        {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+      <button type="button" onClick={addItem} style={{display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1.5px solid #eadfd7', borderRadius: 10, padding: '10px 14px', fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer'}}><Plus size={16}/> صنف جديد</button>
+      <button type="button" onClick={() => void save()} disabled={busy} style={{display: 'inline-flex', alignItems: 'center', gap: 6, background: '#128c4a', color: '#fff', border: 0, borderRadius: 10, padding: '10px 16px', fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer'}}><Save size={16}/> {busy ? 'بنحفظ…' : 'احفظ المنيو'}</button>
+    </div>
+    {msg && <p style={{margin: 0, fontSize: 13, fontWeight: 700, color: msg.startsWith('اتحفظ') || msg.startsWith('اتضاف') ? '#1f7a4d' : '#8b3034'}}>{msg}</p>}
+
+    <div style={{background: '#fff', border: '1px solid #ece3dc', borderRadius: 16, padding: 14, display: 'grid', gap: 10}}>
+      <strong style={{fontSize: 14}}><ClipboardPaste size={15}/> استيراد من إكسل أو أي ملف</strong>
+      <p style={{margin: 0, fontSize: 12.5, color: '#7d726b', lineHeight: 1.9}}>انسخ من إكسل والصق هنا، أو حمّل ملف CSV. الأعمدة بالترتيب: <b>القسم، الصنف، السعر، الوصف</b> (الوصف اختياري).</p>
+      <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={5} placeholder={'مشويات\tفراخ على الفحم\t195\tمع أرز و خضار\nمشاريب\tشاي\t15'} style={{width: '100%', borderRadius: 10, border: '1.5px solid #eadfd7', padding: 10, fontFamily: 'inherit', fontSize: 13}}/>
+      <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
+        <button type="button" onClick={() => importRows(paste)} disabled={!paste.trim()} style={{border: '1.5px solid #8b3034', color: '#8b3034', background: '#fff', borderRadius: 10, padding: '9px 14px', fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer'}}>ضيف اللي في النص</button>
+        <label style={{display: 'inline-flex', alignItems: 'center', gap: 6, border: '1.5px solid #eadfd7', borderRadius: 10, padding: '9px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer'}}>
+          <Upload size={15}/> ملف CSV
+          <input type="file" accept=".csv,.tsv,.txt" hidden onChange={async (e) => {
+            const f = e.target.files?.[0]; if (!f) return;
+            const text = (await f.text()).replace(/^\uFEFF/, '');
+            importRows(text);
+            e.currentTarget.value = '';
+          }}/>
+        </label>
+      </div>
+    </div>
+
+    <div style={{display: 'flex', gap: 6, flexWrap: 'wrap'}}>
+      {['من غير قسم', ...sections.filter((s) => s !== 'من غير قسم')].map((sec) => (
+        <button key={sec} type="button" onClick={() => setSection(sec)} style={{border: '1.5px solid ' + (section === sec ? '#8b3034' : '#eadfd7'), background: section === sec ? '#8b3034' : '#fff', color: section === sec ? '#fff' : '#6b5a52', borderRadius: 999, padding: '7px 13px', fontWeight: 800, fontSize: 12, fontFamily: 'inherit', cursor: 'pointer'}}>{sec}</button>
+      ))}
+    </div>
+
+    {sections.length === 0 && <p style={{color: '#7d726b', fontSize: 13}}>لسه مفيش أصناف. ابدأ بصنف جديد أو الصق من إكسل.</p>}
+    {sections.map((sec) => bySection(sec).length > 0 && <div key={sec} style={{background: '#fff', border: '1px solid #ece3dc', borderRadius: 16, padding: 12, display: 'grid', gap: 8}}>
+      <strong style={{fontSize: 13, color: '#8b3034'}}>{sec} · {bySection(sec).length} صنف</strong>
+      {items.map((it, idx) => ((it.section || 'من غير قسم') === sec) && <div key={idx} style={{display: 'grid', gridTemplateColumns: '1.6fr .7fr .9fr auto', gap: 6, alignItems: 'center'}}>
+        <input value={it.name} onChange={(e) => update(idx, {name: e.target.value})} placeholder="اسم الصنف" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
+        <input value={it.price} onChange={(e) => update(idx, {price: e.target.value})} placeholder="السعر" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
+        <input value={it.section || ''} onChange={(e) => update(idx, {section: e.target.value})} placeholder="القسم" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
+        <button type="button" onClick={() => removeItem(idx)} aria-label="حذف" style={{border: 0, background: 'none', color: '#b3403f', cursor: 'pointer'}}><Trash2 size={16}/></button>
+      </div>)}
+    </div>)}
+  </div>;
+}
