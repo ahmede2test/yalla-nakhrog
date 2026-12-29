@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import SiteHeader from '@/components/SiteHeader';
 import OwnerBookings from '@/components/OwnerBookings';
 
 export const metadata = {title: 'طلبات وحجوزات | يلا نخرج', robots: {index: false, follow: false}};
 
 export default function OwnerBookingsPage() {
-  return <main className="catalog-page">
+  return <><SiteHeader realCatalog/><main className="catalog-page">
     <div className="catalog-wrap" style={{paddingBlock: 28}}>
       <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap'}}>
         <div>
@@ -15,5 +16,5 @@ export default function OwnerBookingsPage() {
       </div>
       <OwnerBookings/>
     </div>
-  </main>;
+  </main></>;
 }

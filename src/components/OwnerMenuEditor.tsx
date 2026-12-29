@@ -31,7 +31,9 @@ export default function OwnerMenuEditor() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/drafts', {cache: 'no-store'});
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch('/api/drafts', {cache: 'no-store', signal: ctrl.signal}).finally(() => clearTimeout(timer));
         if (res.status === 401) { setState('auth'); return; }
         const data = await res.json().catch(() => null);
         const list: Place[] = (data?.drafts || data?.places || []).map((d: Place) => ({id: d.id, name: d.name}));
@@ -82,9 +84,16 @@ export default function OwnerMenuEditor() {
     setBusy(false);
   }
 
-  if (state === 'loading') return <p style={{marginTop: 24, color: '#7d726b'}}>بنحمّل…</p>;
+  if (state === 'loading') return <div style={{marginTop: 20, display: 'grid', gap: 10}}>
+    <div className="menu-skel" style={{height: 46}}/>
+    <div className="menu-skel" style={{height: 90}}/>
+    <div className="menu-skel" style={{height: 120}}/>
+  </div>;
   if (state === 'auth') return <p style={{marginTop: 24}}>سجّل دخولك الأول. <a href="/account">الدخول</a></p>;
-  if (state === 'error') return <p style={{marginTop: 24}}>حصلت مشكلة في التحميل.</p>;
+  if (state === 'error') return <div style={{marginTop: 24, display: 'grid', gap: 10, justifyItems: 'start'}}>
+    <p style={{margin: 0}}>مش قادرين نحمّل بيانات المكان — يمكن النت قطع.</p>
+    <button type="button" onClick={() => window.location.reload()} style={{background: '#8b3034', color: '#fff', border: 0, borderRadius: 10, padding: '10px 16px', fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer'}}>جرّب تاني</button>
+  </div>;
   if (!places.length) return <p style={{marginTop: 24}}>مفيش أماكن على حسابك لسه. <a href="/owner">ضيف مكان من مساحة صاحب المكان</a>.</p>;
 
   return <div style={{display: 'grid', gap: 16, marginTop: 20}}>
