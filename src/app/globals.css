@@ -1724,11 +1724,13 @@ html{-webkit-tap-highlight-color:transparent}
 .pd-sticky-btn.is-book{background:#128c4a;color:#fff;border-color:#128c4a}
 .pd-sticky-btn.is-book:hover{background:#0f7a40;color:#fff}
 @media(max-width:700px){
-  .pd-cover-ctas{display:none}
+  /* الأزرار فوق على الصورة زي الأول (اتصال / احجز·اطلب / رسالة) */
+  .pd-cover-ctas{display:flex;max-width:calc(100% - 24px);gap:7px;bottom:14px}
+  .pd-cover-cta{padding:10px 13px;font-size:12.5px;flex:0 1 auto}
   .pd-sticky-bar{gap:6px;padding:8px 10px}
-  .pd-sticky-btn{flex:1 1 0;min-width:0;font-size:12px;padding:9px 6px}
+  .pd-sticky-btn{flex:1 1 0;min-width:0;font-size:12.5px;padding:10px 8px}
   .pd-sticky-btn svg{width:17px;height:17px}
-  .pd-sticky-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pd-sticky-btn span{white-space:nowrap}
 }
 /* ===== قائمة الموبايل (الدراور) =====
    زرار إغلاق واحد بس، وبنود «المزيد» مش بتخرج برّه اللوحة. */
@@ -1740,6 +1742,11 @@ html{-webkit-tap-highlight-color:transparent}
   .site-links.open .nav-more a,.site-links.open .nav-more button{width:100%;min-width:0;justify-content:flex-start;gap:8px;font-size:12.5px;line-height:1.5;padding:9px 10px;border-radius:12px}
   .site-links.open .nav-tile-icon{flex:0 0 auto}
 }
+.chat-welcome{padding:18px 8px}
+.chat-welcome-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#f3eee6;box-shadow:0 4px 14px rgba(20,10,6,.12)}
+.chat-quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.chat-quick button{border:1px solid #eadfd7;background:#fff;color:#5c4a42;border-radius:999px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.chat-quick button:hover{border-color:#8b3034;color:#8b3034}
 
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
