@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import Link from 'next/link';
+import {createPortal} from 'react-dom';
 import {Coffee, Gamepad2, Send, UtensilsCrossed, X} from 'lucide-react';
 import ThreadChat from './ThreadChat';
 
@@ -27,6 +28,10 @@ export default function PlaceChat({placeId, placeName, category, imageCount}: Pr
   const [state, setState] = useState<ChatState>('idle');
   const [threadId, setThreadId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  // النافذة جوّه <body> عشان ما تتقصّش من تخطيط الغلاف.
+  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +70,7 @@ export default function PlaceChat({placeId, placeName, category, imageCount}: Pr
 
   return <>
     <button type="button" className="pd-cover-cta is-chat" onClick={() => void start()}><Send size={18}/> ابعت رسالة</button>
-    {open && <div className="chat-overlay" role="dialog" aria-modal="true" aria-label={`محادثة مع ${placeName}`}>
+    {mounted && open && createPortal(<div className="chat-overlay" role="dialog" aria-modal="true" aria-label={`محادثة مع ${placeName}`}>
       <div className="chat-panel">
         <div className="chat-head">
           <span className="chat-avatar" aria-hidden="true">{imageCount > 0 ? <img src={`/api/places/${placeId}/image?n=0&v=2&w=112`} alt="" width={40} height={40}/> : <Glyph category={category}/>}</span>
@@ -83,6 +88,6 @@ export default function PlaceChat({placeId, placeName, category, imageCount}: Pr
         {state === 'error' && <div className="chat-login"><p role="alert">{error}</p></div>}
         {state === 'ready' && threadId && <ThreadChat placeId={placeId} threadId={threadId} placeName={placeName} me="visitor"/>}
       </div>
-    </div>}
+    </div>, document.body)}
   </>;
 }

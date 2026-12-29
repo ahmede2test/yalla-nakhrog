@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Armchair,Bike,CalendarHeart,CheckCircle2,MessageCircle,Pencil,X} from 'lucide-react';
 import {whatsappLink} from '@/lib/amenities';
 
@@ -35,6 +36,10 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
  const [err,setErr]=useState('');
  const [sentLink,setSentLink]=useState<string|null>(null);
  const [code,setCode]=useState('');
+ const [mounted,setMounted]=useState(false);
+
+ // النافذة بتترسم في <body> مباشرة عشان محدش يقصها أو يغطي عليها من تخطيط الصفحة.
+ useEffect(()=>{setMounted(true)},[]);
 
  useEffect(()=>{
   try{const raw=localStorage.getItem(STORE);if(raw){const v=JSON.parse(raw);if(typeof v?.name==='string')setName(v.name);if(typeof v?.mobile==='string')setMobile(v.mobile)}}catch{}
@@ -91,10 +96,13 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
   <button type="button" className="pd-cover-cta is-book" onClick={()=>{if(!ready){window.location.href='/contact';return}setOpen(true);setErr('');setSentLink(null)}}>
    <Armchair size={18}/> {ready?'احجز · اطلب':'اطلب حجز — كلّمنا'}
   </button>
-  {open&&ready&&<div className="pb-sheet" role="dialog" aria-modal="true" aria-label="حجز أو طلب" onClick={e=>{if(e.target===e.currentTarget)close()}}>
+  {mounted&&open&&ready&&createPortal(<div className="pb-sheet" role="dialog" aria-modal="true" aria-label="حجز أو طلب" onClick={e=>{if(e.target===e.currentTarget)close()}}>
    <div className="pb-card">
     <div className="pb-head">
-     <h3>{sentLink?'تم':'حجز · '+placeName}</h3>
+     <h3>
+      <img className="pb-thumb" src={`/api/places/${placeId}/image?n=0&v=2&w=96`} alt="" width={36} height={36} loading="lazy"/>
+      {sentLink?'تم':'حجز · '+placeName}
+     </h3>
      <button type="button" className="pb-close" aria-label="إغلاق" onClick={close}><X size={18}/></button>
     </div>
     {sentLink?<div className="pb-done">
@@ -132,6 +140,6 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
      </div>
     </>}
    </div>
-  </div>}
+  </div>,document.body)}
  </>;
 }
