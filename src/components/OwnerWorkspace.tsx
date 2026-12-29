@@ -12,7 +12,7 @@ import {toast} from './Toast';
 import OwnerNotifications from './OwnerNotifications';
 import OwnerAnalytics from './OwnerAnalytics';
 import OwnerPlaceThumb from './OwnerPlaceThumb';
-import {Store,Inbox,LayoutGrid,Plus,LayoutDashboard,MapPin,ClipboardCheck,BarChart3,Mail,FileUp,Settings,Pencil,Eye,EyeOff,Send,Copy,Trash2,Users,Search,ChevronLeft,Upload,MoreHorizontal,BookOpen,BellRing,QrCode} from 'lucide-react';
+import {Store,Inbox,ClipboardList,LayoutGrid,Plus,LayoutDashboard,MapPin,ClipboardCheck,BarChart3,Mail,FileUp,Settings,Pencil,Eye,EyeOff,Send,Copy,Trash2,Users,Search,ChevronLeft,Upload,MoreHorizontal,BookOpen,BellRing,QrCode} from 'lucide-react';
 type Draft={id:string;name:string;category:'restaurant'|'cafe'|'entertainment';description:string;address:string;hours:string;phone?:string;latitude:number|null;longitude:number|null;video_url?:string|null;facebook_url?:string|null;instagram_url?:string|null;website_url?:string|null;opening_hours?:{always24?:boolean;from?:string;to?:string;days?:number[]}|null;menu_items?:{name:string;price:string;description?:string}[]|null;branches?:{name:string;address:string}[]|null;offers?:{title:string;description:string;starts_on:string;ends_on:string}[]|null;amenities?:string[]|null;categories?:('restaurant'|'cafe'|'entertainment')[]|null};
 const PLACE_TYPES=[{id:'restaurant' as const,label:'مطعم'},{id:'cafe' as const,label:'كافيه'},{id:'entertainment' as const,label:'ترفيه'}];
 type Publication={id:string;name:string;visible:boolean};
