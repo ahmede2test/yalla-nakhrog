@@ -100,7 +100,9 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
   setErr('');setCode(newCode);
   try{localStorage.setItem(STORE,JSON.stringify({name:n,mobile:m}))}catch{}
   setSentLink(link);
+  // واتساب الأول (عشان مانع النوافذ المنبثقة)، وبعدها نحفظ الطلب عندنا للسجل.
   window.open(link,'_blank','noopener');
+  try{void fetch(`/api/places/${placeId}/booking`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({code:newCode,kind,name:n,mobile:m,people:kind==='order'?null:people,day,time,items:pickedList.map(([k,n2])=>({name:k,qty:n2})),note:orderText.trim()||null,occasion:kind==='event'?occasion:null})}).catch(()=>{})}catch{}
  }
 
  const ready=Boolean(phone&&whatsappLink(phone));
