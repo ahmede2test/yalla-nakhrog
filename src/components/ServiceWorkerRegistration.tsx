@@ -19,7 +19,7 @@ export default function ServiceWorkerRegistration(){
   const checkUpdate=()=>{void navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).catch(()=>{})};
   const onVisible=()=>{if(document.visibilityState==='visible')checkUpdate()};
   navigator.serviceWorker.addEventListener('controllerchange',onControllerChange);
-  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{void reg.update().catch(()=>{})}).catch(()=>{});
+  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{void reg.update().catch(()=>{});setTimeout(()=>{try{reg.active?.postMessage({type:'precache'})}catch{}},2500)}).catch(()=>{});
   document.addEventListener('visibilitychange',onVisible);
   window.addEventListener('focus',checkUpdate);
   return ()=>{
