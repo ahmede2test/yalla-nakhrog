@@ -1,8 +1,8 @@
 // Offline-first support: الصفحة اللي اتفتحت آخر مرة بتتخزن، فلما النت يقطع
 // التطبيق يفتح على آخر نسخة بدل شاشة سودا أو 404.
-const CACHE = 'yalla-offline-v6';
+const CACHE = 'yalla-offline-v7';
 const ASSET_CACHE = 'yalla-assets-v2';
-const DOC_CACHE = 'yalla-docs-v1';
+const DOC_CACHE = 'yalla-docs-v2';
 const CACHEABLE = /^\/(_next\/static|brand|pwa|images|fonts)\//;
 const MAX_DOCS = 120;
 const API_CACHE = 'yalla-api-v1';
@@ -97,6 +97,13 @@ self.addEventListener('fetch', (event) => {
       // مفيش نت: آخر نسخة محفوظة من نفس الصفحة، وبعدها نفس المسار بدون بارامترات
       const exact = await docs.match(request, {ignoreSearch: true});
       if (exact) return exact;
+      const home = await docs.match('/');
+      if (home) return home;
+      const all = await docs.keys();
+      if (all.length) {
+        const any = await docs.match(all[all.length - 1]);
+        if (any) return any;
+      }
       const offline = await caches.match('/offline.html');
       if (offline) return offline;
       return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><body style="font-family:system-ui;padding:40px;text-align:center"><h1>مفيش اتصال بالإنترنت</h1><p>افتح الصفحة تاني لما الشبكة ترجع.</p></body></html>', {status: 200, headers: {'content-type': 'text/html; charset=utf-8'}});

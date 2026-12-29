@@ -1860,6 +1860,9 @@ html{-webkit-tap-highlight-color:transparent}
 .menu-skel{border-radius:14px;background:linear-gradient(90deg,#f3ece6,#faf6f2,#f3ece6);background-size:200% 100%;animation:menu-skel 1.2s ease-in-out infinite}
 @keyframes menu-skel{0%{background-position:0 0}100%{background-position:200% 0}}
 
+/* شرائح الفلاتر: العرض يبقى عرض الشاشة الفعلي مش 100vw (100vw بيقص آخر شريحة في RTL) */
+.home-reviewed .filter-row{width:100%;max-width:100%;margin-inline:0;box-sizing:border-box;padding-inline:16px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
