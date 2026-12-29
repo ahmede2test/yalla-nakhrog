@@ -1,19 +1,40 @@
 // Offline-first support: الصفحة اللي اتفتحت آخر مرة بتتخزن، فلما النت يقطع
 // التطبيق يفتح على آخر نسخة بدل شاشة سودا أو 404.
-const CACHE = 'yalla-offline-v5';
+const CACHE = 'yalla-offline-v6';
 const ASSET_CACHE = 'yalla-assets-v2';
 const DOC_CACHE = 'yalla-docs-v1';
 const CACHEABLE = /^\/(_next\/static|brand|pwa|images|fonts)\//;
-const MAX_DOCS = 40;
+const MAX_DOCS = 120;
+const API_CACHE = 'yalla-api-v1';
+// كل صفحات التطبيق الرئيسية — بتتحمّل في الخلفية أول ما البرنامج يفتح،
+// فلو النت قطع بعدها كل حاجة موجودة على الجهاز.
+const APP_ROUTES = ['/', '/explore', '/catalog', '/recommendations', '/favorites', '/owner', '/owner/menu', '/owner/bookings', '/account', '/about', '/guide', '/terms', '/offline.html'];
+
+async function precacheRoutes() {
+  const cache = await caches.open(DOC_CACHE);
+  await Promise.all(APP_ROUTES.map(async (route) => {
+    try {
+      const res = await fetch(route, {cache: 'reload'});
+      if (res.ok) await cache.put(route, res.clone());
+    } catch {}
+  }));
+  await trimDocs(cache);
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'precache') {
+    event.waitUntil(precacheRoutes());
+  }
+});
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.add('/offline.html')).catch(() => {}).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.add('/offline.html')).catch(() => {}).then(() => self.skipWaiting()).then(() => precacheRoutes().catch(() => {})));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('yalla-offline-') && k !== CACHE) || (k.startsWith('yalla-assets-') && k !== ASSET_CACHE)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('yalla-offline-') && k !== CACHE) || (k.startsWith('yalla-assets-') && k !== ASSET_CACHE) || (k.startsWith('yalla-api-') && k !== API_CACHE)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -40,6 +61,23 @@ self.addEventListener('fetch', (event) => {
         return res;
       } catch {
         return hit || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // بيانات الـ API (أماكن، منيو، صور…) بتتخزن كمان عشان الصفحات تفضل فيها محتواها
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(API_CACHE);
+      try {
+        const res = await fetch(request);
+        if (res.ok) cache.put(request, res.clone());
+        return res;
+      } catch {
+        const hit = await cache.match(request);
+        if (hit) return hit;
+        throw new Error('offline');
       }
     })());
     return;
