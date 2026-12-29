@@ -77,7 +77,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover'}:{
    '⏳ برجاء تأكيد الطلب والتوفر',
    '',
    '🔗 تفاصيل المكان:',
-   `https://yalla-nakhrog.vercel.app/catalog/${placeId}`,
+   `https://yalla-nakhrog.vercel.app/share/${placeId}`,
   ].join('\n');
  }
 
