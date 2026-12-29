@@ -1705,6 +1705,11 @@ html{-webkit-tap-highlight-color:transparent}
 .pb-again{display:flex;align-items:center;gap:6px;margin:14px auto 0;border:0;background:none;color:#8a7f78;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:8px}
 .pb-done p strong{color:#292c29}
 
+/* تلميح رقم استقبال الطلبات في مساحة صاحب المكان */
+.owner-hint{display:block;margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.7;color:#7d726b}
+.owner-hint.is-ok{color:#1f7a4d}
+.owner-hint.is-bad,.owner-hint.is-empty{color:#a4622c}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
