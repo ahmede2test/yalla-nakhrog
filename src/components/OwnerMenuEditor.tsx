@@ -25,6 +25,7 @@ export default function OwnerMenuEditor() {
   const [paste, setPaste] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [section, setSection] = useState('');
 
   useEffect(() => {
@@ -35,7 +36,10 @@ export default function OwnerMenuEditor() {
         const data = await res.json().catch(() => null);
         const list: Place[] = (data?.drafts || data?.places || []).map((d: Place) => ({id: d.id, name: d.name}));
         setPlaces(list);
-        if (list[0]) setPlace(list[0].id);
+        const wanted = new URLSearchParams(window.location.search).get('place');
+        const pick = list.find((p) => p.id === wanted);
+        if (pick) setPlace(pick.id);
+        else if (list[0]) setPlace(list[0].id);
         setState('ready');
       } catch { setState('error'); }
     })();
@@ -54,9 +58,9 @@ export default function OwnerMenuEditor() {
   const sections = useMemo(() => Array.from(new Set(items.map((i) => i.section || 'من غير قسم'))), [items]);
   const bySection = (sec: string) => items.filter((i) => (i.section || 'من غير قسم') === sec);
 
-  function update(idx: number, patch: Partial<Item>) { setItems((arr) => arr.map((it, i) => i === idx ? {...it, ...patch} : it)); }
-  function addItem() { setItems((arr) => [...arr, {name: '', price: '', section: section === 'من غير قسم' ? '' : section}]); }
-  function removeItem(idx: number) { setItems((arr) => arr.filter((_, i) => i !== idx)); }
+  function update(idx: number, patch: Partial<Item>) { setDirty(true); setItems((arr) => arr.map((it, i) => i === idx ? {...it, ...patch} : it)); }
+  function addItem() { setDirty(true); setItems((arr) => [...arr, {name: '', price: '', section: section === 'من غير قسم' ? '' : section}]); }
+  function removeItem(idx: number) { setDirty(true); setItems((arr) => arr.filter((_, i) => i !== idx)); }
   function importRows(text: string) {
     const parsed = parseRows(text);
     if (!parsed.length) { setMsg('مفيش صفوف مفهومة في النص ده'); return; }
@@ -73,7 +77,7 @@ export default function OwnerMenuEditor() {
       const res = await fetch('/api/owner/menu', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({place, items: clean})});
       const data = await res.json().catch(() => null);
       if (!res.ok) { setMsg(data?.error || 'مش قادرين نحفظ'); }
-      else { setItems(clean); setMsg(`اتحفظ ${clean.length} صنف، وهيظهروا في صفحة المكان على طول`); }
+      else { setDirty(false); setItems(clean); setMsg(`اتحفظ ${clean.length} صنف، وهيظهروا في صفحة المكان على طول`); }
     } catch { setMsg('مشكلة في الاتصال، حاول تاني'); }
     setBusy(false);
   }
@@ -89,6 +93,7 @@ export default function OwnerMenuEditor() {
         {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
       <button type="button" onClick={addItem} style={{display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1.5px solid #eadfd7', borderRadius: 10, padding: '10px 14px', fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer'}}><Plus size={16}/> صنف جديد</button>
+      {dirty && <span style={{fontSize: 12, fontWeight: 800, color: '#8b3034', background: '#fdf1ee', padding: '6px 10px', borderRadius: 999}}>فيه تعديلات مش محفوظة</span>}
       <button type="button" onClick={() => void save()} disabled={busy} style={{display: 'inline-flex', alignItems: 'center', gap: 6, background: '#128c4a', color: '#fff', border: 0, borderRadius: 10, padding: '10px 16px', fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer'}}><Save size={16}/> {busy ? 'بنحفظ…' : 'احفظ المنيو'}</button>
     </div>
     {msg && <p style={{margin: 0, fontSize: 13, fontWeight: 700, color: msg.startsWith('اتحفظ') || msg.startsWith('اتضاف') ? '#1f7a4d' : '#8b3034'}}>{msg}</p>}
