@@ -1718,6 +1718,29 @@ html{-webkit-tap-highlight-color:transparent}
 .chat-login-fine{display:block;margin-top:10px;font-size:12px;color:#8a7f78;text-decoration:underline}
 .chat-login{padding:26px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto}
 
+/* ===== تكرار أزرار صفحة المكان على الموبايل =====
+   كان فيه «اتصل / احجز / رسالة» فوق الصورة + شريط سفلي «اتصل / واتساب / اتجاهات».
+   على الموبايل بقى فيه شريط سفلي واحد بس فيه الحجز كأول زرار (أقرب للإبهام). */
+.pd-sticky-btn.is-book{background:#128c4a;color:#fff;border-color:#128c4a}
+.pd-sticky-btn.is-book:hover{background:#0f7a40;color:#fff}
+@media(max-width:700px){
+  .pd-cover-ctas{display:none}
+  .pd-sticky-bar{gap:6px;padding:8px 10px}
+  .pd-sticky-btn{flex:1 1 0;min-width:0;font-size:12px;padding:9px 6px}
+  .pd-sticky-btn svg{width:17px;height:17px}
+  .pd-sticky-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* ===== قائمة الموبايل (الدراور) =====
+   زرار إغلاق واحد بس، وبنود «المزيد» مش بتخرج برّه اللوحة. */
+.menu-open .header-menu{display:none}
+@media(max-width:820px){
+  .site-links.open{overflow-x:hidden}
+  .site-links.open a,.site-links.open button,.site-links.open summary{white-space:normal;min-width:0;text-align:right}
+  .site-links.open .nav-more{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .site-links.open .nav-more a,.site-links.open .nav-more button{width:100%;min-width:0;justify-content:flex-start;gap:8px;font-size:12.5px;line-height:1.5;padding:9px 10px;border-radius:12px}
+  .site-links.open .nav-tile-icon{flex:0 0 auto}
+}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */

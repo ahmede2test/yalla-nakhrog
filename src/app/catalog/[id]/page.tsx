@@ -267,6 +267,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    <SuggestedPlaces places={suggested}/>
   </section>}
  {(telHref||waLink||hasCoords||place.address)&&<nav className="pd-sticky-bar" aria-label={`تواصل مع ${place.name}`}>
+  <PlaceBooking placeId={place.id} placeName={place.name} phone={place.phone??null} variant="bar"/>
   {telHref&&<a className="pd-sticky-btn is-call" href={telHref} data-place-event="call"><Phone size={19}/><span>اتصل الآن</span></a>}
   {waLink&&<a className="pd-sticky-btn is-whatsapp" href={waLink} data-place-event="message" target="_blank" rel="noreferrer"><MessageCircle size={19}/><span>واتساب</span></a>}
   {(hasCoords||place.address)&&<a className="pd-sticky-btn is-dir" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hasCoords?`${place.latitude},${place.longitude}`:(place.address||''))}`} data-place-event="directions" target="_blank" rel="noreferrer"><Navigation size={19}/><span>الاتجاهات</span></a>}
