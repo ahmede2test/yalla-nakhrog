@@ -9,7 +9,6 @@ import {readPlaceImage} from './place-images';
 import {isShowcasePlace} from '../amenities';
 import {providerFetch} from './provider-fetch';
 import {readFile} from 'node:fs/promises';
-import sharp from 'sharp';
 import path from 'node:path';
 
 // Live-journey place photos. Uploads land in app_private.draft_images via
@@ -43,8 +42,23 @@ function widthFrom(raw: string | null | undefined): number {
  return Number.isFinite(n) && n > 0 ? Math.min(1600, Math.max(48, n)) : 0;
 }
 
+// sharp is loaded lazily: if the native binary is ever unavailable the route
+// must still serve the original photo instead of failing.
+type SharpLike = (input: Buffer, options?: { failOn?: string }) => { rotate: () => { resize: (o: { width: number; withoutEnlargement: boolean }) => { webp: (o: { quality: number; effort: number }) => { toBuffer: () => Promise<Buffer> } } } };
+let sharpModule: SharpLike | null | undefined;
+async function loadSharp(): Promise<SharpLike | null> {
+ if (sharpModule !== undefined) return sharpModule;
+ try {
+  const mod = (await import('sharp')) as unknown as { default?: SharpLike };
+  sharpModule = mod.default ?? (mod as unknown as SharpLike);
+ } catch { sharpModule = null; }
+ return sharpModule;
+}
+
 async function resizedImage(buf: Buffer, width: number): Promise<{ bytes: Buffer; type: string } | null> {
  if (!width) return null;
+ const sharp = await loadSharp();
+ if (!sharp) return null;
  try {
   const bytes = await sharp(buf, { failOn: 'none' }).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 74, effort: 4 }).toBuffer();
   return bytes.length ? { bytes, type: 'image/webp' } : null;
