@@ -40,6 +40,14 @@ function menuSectionOf(item:{name:string;section?:string}){
  return 'أطباق تانية';
 }
 
+const DRINK_RE=/شاي|قهوة|قهوه|كابتشينو|لاتيه|نسكافيه|إسبريسو|اسبريسو|موكا|عصير|مياه|مياه معدنية|مشروب|مشاريب|بيبسي|كولا|سفن|سموذي|ميلك شيك|شيك|كركديه|تمر هندي|عرقسوس|سحلب/i;
+function isDrink(name:string, section?:string){
+ const sec=(section||'').trim();
+ if(/مشروب|مشاريب|drink/i.test(sec))return true;
+ if(/أكل|اكل|food|طواجن|مشويات|مقبلات/i.test(sec))return false;
+ return DRINK_RE.test(name);
+}
+
 export default function PlaceBooking({placeId,placeName,phone,variant='cover',menu=[]}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar';menu?:{name:string;price?:string;description?:string;section?:string}[]}){
  const [open,setOpen]=useState(false);
  const [kind,setKind]=useState<Kind>('table');
@@ -55,7 +63,12 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
  const [menuSection,setMenuSection]=useState('الكل');
  const pickedList=Object.entries(picked).filter(([,n])=>n>0);
  const priceOf=(raw?:string)=>Number(((raw||'').replace(/[^\d.]/g,''))||0);
- const menuTotal=pickedList.reduce((sum,[k,n])=>sum+priceOf(menu.find(m=>m.name===k)?.price)*n,0);
+ const sectionByName=(key:string)=>menu.find(m=>m.name===key)?.section;
+ const drinkItems=pickedList.filter(([k])=>isDrink(k,sectionByName(k)));
+ const foodItems=pickedList.filter(([k])=>!isDrink(k,sectionByName(k)));
+ const sumOf=(list:[string,number][])=>list.reduce((t,[k,n])=>t+priceOf(menu.find(m=>m.name===k)?.price)*n,0);
+ const foodTotal=sumOf(foodItems), drinkTotal=sumOf(drinkItems);
+ const menuTotal=foodTotal+drinkTotal;
  const sectionOfMenu=(item:{name:string;section?:string})=>menuSectionOf(item);
  const menuSections=Array.from(new Set(menu.map(sectionOfMenu)));
  const menuShown=menu.filter(item=>(menuSection==='الكل'||sectionOfMenu(item)===menuSection)&&(!menuOnly||(picked[item.name]||0)>0)&&(!menuQuery.trim()||item.name.includes(menuQuery.trim())));
@@ -66,6 +79,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
  const [err,setErr]=useState('');
  const [sentLink,setSentLink]=useState<string|null>(null);
  const [code,setCode]=useState('');
+ const [saved,setSaved]=useState<boolean|null>(null);
  const [mounted,setMounted]=useState(false);
 
  // النافذة بتترسم في <body> مباشرة عشان محدش يقصها أو يغطي عليها من تخطيط الصفحة.
@@ -99,7 +113,11 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
   if(kind==='order'){
    const items=pickedList.map(([k,n])=>`${n}× ${k}`).join('، ');
    rows.push(`📦 *الاستلام:* ${orderMode}`);
-   rows.push(`📝 *الطلب:* ${items || orderText.trim()}`);
+   const foodLine=foodItems.map(([k,n])=>`${n}× ${k}`).join('، ');
+   const drinkLine=drinkItems.map(([k,n])=>`${n}× ${k}`).join('، ');
+   if(foodLine) rows.push(`🍽️ *الأكل:* ${foodLine}${foodTotal>0?` — ${foodTotal} ج.م`:''}`);
+   if(drinkLine) rows.push(`🥤 *المشروب:* ${drinkLine}${drinkTotal>0?` — ${drinkTotal} ج.م`:''}`);
+   if(!foodLine&&!drinkLine) rows.push(`📝 *الطلب:* ${orderText.trim()}`);
    if(items && orderText.trim()) rows.push(`✍️ *ملاحظة:* ${orderText.trim()}`);
    if(menuTotal>0) rows.push(`💵 *الإجمالي التقديري:* ${menuTotal} ج.م (يتأكد مع المكان)`);
   }
@@ -128,9 +146,25 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
   setErr('');setCode(newCode);
   try{localStorage.setItem(STORE,JSON.stringify({name:n,mobile:m}))}catch{}
   setSentLink(link);
-  // واتساب الأول (عشان مانع النوافذ المنبثقة)، وبعدها نحفظ الطلب عندنا للسجل.
-  window.open(link,'_blank','noopener');
-  try{void fetch(`/api/places/${placeId}/booking`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({code:newCode,kind,name:n,mobile:m,people:kind==='order'?null:people,day,time,items:pickedList.map(([k,n2])=>({name:k,qty:n2})),note:orderText.trim()||null,occasion:kind==='event'?occasion:null})}).catch(()=>{})}catch{}
+  // بنفتح النافذة فاضية على طول (عشان مانع النوافذ المنبثقة)، وبعدين بنحفظ الطلب
+  // ونتأكد إنه وصل السيرفر، وبعدها بنوديه على واتساب. كده مفيش طلب بيتبعت من غير ما يتسجل.
+  const win = typeof window!=='undefined' ? window.open('about:blank','_blank') : null;
+  const body = JSON.stringify({code:newCode,kind,name:n,mobile:m,people:kind==='order'?null:people,day,time,items:pickedList.map(([k,n2])=>({name:k,qty:n2})),note:orderText.trim()||null,occasion:kind==='event'?occasion:null});
+  const post = async () => {
+   const ctrl = new AbortController();
+   const timer = setTimeout(()=>ctrl.abort(), 4000);
+   try {
+    const res = await fetch(`/api/places/${placeId}/booking`,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctrl.signal,keepalive:true});
+    return res.ok;
+   } catch { return false; } finally { clearTimeout(timer); }
+  };
+  void (async () => {
+   let ok = await post();
+   if(!ok) ok = await post(); // محاولة تانية لو الشبكة قطعت
+   setSaved(ok);
+   if(win && !win.closed) { try { win.location.href = link; } catch { window.open(link,'_blank','noopener'); } }
+   else window.open(link,'_blank','noopener');
+  })();
  }
 
  const ready=Boolean(phone&&whatsappLink(phone));
@@ -152,6 +186,18 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
      <CheckCircle2 size={44} color="#128c4a"/>
      <h4>طلبك جاهز على واتساب</h4>
      <p>الرسالة فيها كل التفاصيل + كود <strong>{code}</strong>. ابعت واتساب المكان وهو اللي بيأكد الحجز.</p>
+     {kind==='order'&&pickedList.length>0&&<div className="pb-receipt">
+      <div className="pb-receipt-head"><span>ملخص الطلب</span><b>{code}</b></div>
+      {foodItems.length>0&&<div className="pb-receipt-group"><span className="pb-receipt-label">🍽️ أكل</span>
+       {foodItems.map(([k,n])=><div key={k} className="pb-receipt-row"><span>{n}× {k}</span><b>{(priceOf(menu.find(m=>m.name===k)?.price)*n||0).toLocaleString('ar-EG')} ج.م</b></div>)}
+      </div>}
+      {drinkItems.length>0&&<div className="pb-receipt-group"><span className="pb-receipt-label">🥤 مشروب</span>
+       {drinkItems.map(([k,n])=><div key={k} className="pb-receipt-row"><span>{n}× {k}</span><b>{(priceOf(menu.find(m=>m.name===k)?.price)*n||0).toLocaleString('ar-EG')} ج.م</b></div>)}
+      </div>}
+      <div className="pb-receipt-total"><span>الإجمالي التقديري</span><b>{menuTotal.toLocaleString('ar-EG')} ج.م</b></div>
+      <p className="pb-receipt-note">{orderMode} · يتأكد مع المكان</p>
+      <p className={'pb-saved '+(saved===false?'is-bad':'')}>{saved===null?'بنسجل الطلب…':saved?'✓ الطلب متسجل عندنا — تقدر تتابعه بالكود':'⚠️ الطلب مش متسجل عندنا — ابعت واتساب المكان وهو يتأكد'}</p>
+     </div>}
      <a className="pb-done-main" href={sentLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> افتح واتساب المكان</a>
      <button type="button" className="pb-again" onClick={()=>setSentLink(null)}><Pencil size={15}/> تعديل قبل الإرسال</button>
     </div>:<>
@@ -192,6 +238,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
        </div>
        {pickedList.length>0&&<div className="pb-menu-basket">
         <div className="pb-basket-line"><b>{pickedList.length} صنف مختار</b><button type="button" onClick={()=>setPicked({})}>مسح الكل</button></div>
+        <div className="pb-basket-split">{[['🍽️ أكل',foodItems.length],['🥤 مشروب',drinkItems.length]].filter(([,c])=>Number(c)>0).map(([label,c])=><span key={String(label)}>{label}: {c}</span>)}</div>
         {menuTotal>0&&<div className="pb-basket-total"><span>الإجمالي التقديري</span><strong>{menuTotal.toLocaleString('ar-EG')} <small>ج.م</small></strong></div>}
         <p className="pb-basket-note">السعر النهائي بيتأكد مع المكان قبل التحضير.</p>
        </div>}
