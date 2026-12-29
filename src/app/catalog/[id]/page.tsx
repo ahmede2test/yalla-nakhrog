@@ -8,6 +8,7 @@ import {classifyVideoUrl,extractYouTubeId,vimeoEmbedUrl,youtubeEmbedUrl} from '@
 import PlaceChat from '@/components/PlaceChat';
 import PlaceActionBeacon from '@/components/PlaceActionBeacon';
 import ClaimPlace from '@/components/ClaimPlace';
+import PlaceBooking from '@/components/PlaceBooking';
 import PlaceDetailTabs from '@/components/PlaceDetailTabs';
 import {readPlaceReviews} from '@/lib/server/place-reviews';
 import SiteHeader from '@/components/SiteHeader';
@@ -132,7 +133,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    </div>
    <div className="pd-cover-ctas">
     {telHref&&<a className="pd-cover-cta" href={telHref} data-place-event="call"><Phone size={18}/> اتصل الآن</a>}
-    {waLink&&<a className="pd-cover-cta is-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={18}/> واتساب</a>}
+    <PlaceBooking placeId={place.id} placeName={place.name} phone={place.phone??null} hasMenu={menuItems.length>0||Boolean(publishedMedia.menuMime)}/>
     <PlaceActionBeacon placeId={place.id}/><PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount}/>
    </div>
   </div></div>
