@@ -112,7 +112,8 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
 
  const renderCard = (p:SuggestedPlace) => {
   const hasPhoto = p.imageCount > 0;
-  const photo = `/api/places/${p.id}/image?n=0&v=2`;
+  const photo = `/api/places/${p.id}/image?n=0&v=2&w=640`;
+  const avatar = `/api/places/${p.id}/image?n=0&v=2&w=112`;
   const openStatus = computeOpenStatus(p.openingHours ?? undefined);
   return <article key={p.id} className="sug-card">
    <div className="sug-media">
@@ -121,7 +122,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
      <span className="sug-chip">شبين الكوم</span>
      {openStatus.state !== 'unknown' && <span className={`sug-chip sug-open-chip${openStatus.state === 'closed' ? ' is-closed' : ''}`}>{openStatus.label}</span>}
     </span>
-    <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={photo} alt="" loading="lazy"/> : <CategoryIcon category={p.category} size={26}/>}</span>
+    <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={avatar} alt="" loading="lazy" width={56} height={56}/> : <CategoryIcon category={p.category} size={26}/>}</span>
    </div>
    <div className="sug-body">
     <h3 className="sug-name"><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>

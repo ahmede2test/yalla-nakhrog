@@ -1,4 +1,7 @@
 'use client';
+import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { useEffect, useRef, useState } from 'react';
 import { LocateFixed, Maximize, Minus, Plus } from 'lucide-react';
 import type { DemoPlace } from '@/lib/demo';

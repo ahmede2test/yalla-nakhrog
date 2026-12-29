@@ -68,7 +68,7 @@ export default function PlaceChat({placeId, placeName, category, imageCount}: Pr
     {open && <div className="chat-overlay" role="dialog" aria-modal="true" aria-label={`محادثة مع ${placeName}`}>
       <div className="chat-panel">
         <div className="chat-head">
-          <span className="chat-avatar" aria-hidden="true">{imageCount > 0 ? <img src={`/api/places/${placeId}/image?n=0&v=2`} alt=""/> : <Glyph category={category}/>}</span>
+          <span className="chat-avatar" aria-hidden="true">{imageCount > 0 ? <img src={`/api/places/${placeId}/image?n=0&v=2&w=112`} alt="" width={40} height={40}/> : <Glyph category={category}/>}</span>
           <strong>{placeName}</strong>
           <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="إغلاق المحادثة"><X size={20}/></button>
         </div>

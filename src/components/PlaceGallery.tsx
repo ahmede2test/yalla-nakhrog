@@ -13,7 +13,7 @@ export default function PlaceGallery({placeId, name, count, variant = 'hero'}:{p
  const total = Math.max(1, Math.min(4, count));
  const [active, setActive] = useState(0);
  const [open, setOpen] = useState(false);
- const src = (n:number) => `/api/places/${placeId}/image?n=${n}&v=2`;
+ const src = (n:number) => `/api/places/${placeId}/image?n=${n}&v=2&w=960`;
  const go = useCallback((n:number)=>setActive(((n % total) + total) % total), [total]);
 
  useEffect(()=>{

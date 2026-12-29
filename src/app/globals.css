@@ -1585,3 +1585,49 @@ html{-webkit-tap-highlight-color:transparent}
   .qr-print{display:none}
   @page{size:A5;margin:8mm}
 }
+
+/* ===== الهيدر: حالة واحدة صلبة وترتيب أوضح للعناصر =====
+   الشكل الشفاف فوق صورة الهيرو اتشال: كان بيسيب روابط القائمة واللوجو أبيض
+   على خلفية بيضاء أول ما الصفحة تتحرك (وبيتلخبط مع السكرول السريع). دلوقتي
+   الهيدر أبيض ثابت دايمًا، والبحث جنب زرار «ضيف مكان» في الطرف، والقائمة
+   ملزوقة في اللوجو. */
+.site-header.home-header{position:sticky;inset:auto;top:0;background:#fff;border-bottom:1px solid #eee8e2;box-shadow:0 3px 12px #00000008;transition:none}
+.site-nav{gap:18px}
+.site-links{margin-right:0;margin-left:auto;gap:20px}
+.header-search{max-width:230px}
+/* على الشاشات الوسط: البحث بيختفي الأول وبعدها الروابط تضيق، بدل ما الهيدر
+   يفيض ويقص زرار «ضيف مكان» (كان بيحصل قبل كده). */
+@container (max-width:1260px){.header-search{display:none}}
+@container (max-width:1120px){.site-links{gap:12px;font-size:12px}}
+.header-login{min-width:98px;display:inline-flex;align-items:center;justify-content:center}
+.header-logo-white{display:none}
+.home-hero{height:auto;min-height:calc(100svh - 74px);padding:44px 24px 40px;justify-content:center}
+@media(min-width:821px){.home-hero{height:auto;min-height:calc(88svh - 74px)}}
+@media(max-width:700px){.home-hero{min-height:calc(100svh - 68px);padding:30px 16px 28px}}
+/* ===== شريط «ثبّت التطبيق» =====
+   كان بيغطي محتوى وأزرار على الديسكتوب (اتشاف فوق زرار «إنشاء حساب» في
+   صفحة /account)، ومعناه أصلاً للموبايل. بقى بيظهر على الموبايل بس، وفوق
+   الشريط السفلي مش فوقه. */
+@media(min-width:901px){.install-hint{display:none!important}}
+@media(max-width:900px){.install-hint{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
+
+@media(prefers-reduced-motion:reduce){.site-header.home-header{transition:none}}
+
+/* ===== طباعة بطاقة QR: ورقة واحدة بس =====
+   قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
+   بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
+@media print{
+  html,body{margin:0!important;padding:0!important;background:#fff!important}
+  body:has(.qr-page)>:not(.qr-page):not(script):not(style){display:none!important}
+  .site-footer,.mobile-nav,.install-hint,.site-header,.header-menu,.scroll-top{display:none!important}
+  .qr-page{display:block;padding:0;margin:0;min-height:0;background:#fff}
+  .qr-sheet{width:auto;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;break-inside:avoid;page-break-inside:avoid;page-break-after:avoid}
+  .qr-head{margin-bottom:3.5mm}
+  .qr-sheet h1{font-size:21pt;margin:1.5mm 0}
+  .qr-cat{font-size:10pt;margin:0 0 2.5mm}
+  .qr-addr{font-size:9pt;margin:0 0 4mm}
+  .qr-box{width:52mm;height:52mm;padding:2mm;margin:0 auto 3.5mm}
+  .qr-cta{font-size:9.5pt;margin:0 0 3.5mm}
+  .qr-foot{font-size:8pt;padding-top:2.5mm}
+  @page{size:A5;margin:10mm}
+}
