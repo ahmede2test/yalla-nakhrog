@@ -55,24 +55,29 @@ export default function PlaceBooking({placeId,placeName,phone}:{placeId:string;p
 
  function close(){setOpen(false);setErr('');setSentLink(null)}
 
- // رسالة منظّمة على واتساب: سطر عنوان بالخط العريض، التفاصيل، وبصمة المصدر.
+ // رسالة واتساب بشكل «إيصال» منظّم: عنوان عريض، سطور «العنوان: القيمة»، وبصمة المصدر.
  function message(code:string){
   const head=kind==='table'?'حجز ترابيزة':kind==='order'?'طلب أوردر':'حجز مناسبة';
   const icon=kind==='table'?'🪑':kind==='order'?'🛍️':'🎉';
   const rows:string[]=[];
-  if(kind==='table')rows.push(`👥 ${people} أفراد`,`🕘 ${day} · ${time}`);
-  if(kind==='order')rows.push(`📦 ${orderMode}`,`🕘 ${day} · ${time}`,`📝 ${orderText.trim()}`);
-  if(kind==='event')rows.push(`🎈 ${occasion}`,`👥 ${people} أفراد`,`📅 ${day} · ${time}`);
-  rows.push(`👤 ${name.trim()} · ${mobile.trim()}`);
+  if(kind==='order'){
+   rows.push(`📦 ${orderMode}`,`📝 الطلب: ${orderText.trim()}`);
+  }else if(kind==='event'){
+   rows.push(`🎈 المناسبة: ${occasion}`,`👥 الأفراد: ${people}`,`🕘 الميعاد: ${day} · ${time}`);
+  }else{
+   rows.push(`👥 الأفراد: ${people}`,`🕘 الميعاد: ${day} · ${time}`);
+  }
   return [
-   `${icon} *${head}* — ${placeName}`,
+   `${icon} *${head}*`,
+   `*${placeName}*`,
    '',
    ...rows,
    '',
-   '📍 جاي من *يلا نخرج*',
-   `🔖 كود الطلب: ${code}`,
-   'لو سمحت أكّدولي 🙏',
-   `https://yalla-nakhrog.vercel.app/catalog/${placeId}`,
+   `🙋 الاسم: ${name.trim()}`,
+   `📱 الموبايل: ${mobile.trim()}`,
+   '',
+   `🧾 كود الطلب: ${code}`,
+   'من *يلا نخرج* · yalla-nakhrog.vercel.app',
   ].join('\n');
  }
 

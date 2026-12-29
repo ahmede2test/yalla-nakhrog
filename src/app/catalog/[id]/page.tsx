@@ -134,7 +134,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    <div className="pd-cover-ctas">
     {telHref&&<a className="pd-cover-cta" href={telHref} data-place-event="call"><Phone size={18}/> اتصل الآن</a>}
     <PlaceBooking placeId={place.id} placeName={place.name} phone={place.phone??null}/>
-    <PlaceActionBeacon placeId={place.id}/><PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount}/>
+    <PlaceActionBeacon placeId={place.id}/><PlaceChat placeId={place.id} placeName={place.name} category={place.category} imageCount={imageCount} phone={place.phone??null}/>
    </div>
   </div></div>
   <PlaceDetailTabs

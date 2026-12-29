@@ -4,12 +4,14 @@ import Link from 'next/link';
 import {createPortal} from 'react-dom';
 import {Coffee, Gamepad2, Send, UtensilsCrossed, X} from 'lucide-react';
 import ThreadChat from './ThreadChat';
+import {whatsappLink} from '@/lib/amenities';
 
 type Props = {
   placeId: string;
   placeName: string;
   category: 'restaurant' | 'cafe' | 'entertainment';
   imageCount: number;
+  phone?: string | null;
 };
 
 type ChatState = 'idle' | 'loading' | 'ready' | 'login' | 'own' | 'error';
@@ -23,7 +25,9 @@ function Glyph({category, size = 20}: {category: Props['category']; size?: numbe
 // «ابعت رسالة» cover CTA + chat modal, mirroring the reference: a private
 // conversation with the place owner. Requires a signed-in visitor; owners
 // opening their own place are pointed to their workspace inbox instead.
-export default function PlaceChat({placeId, placeName, category, imageCount}: Props) {
+export default function PlaceChat({placeId, placeName, category, imageCount, phone}: Props) {
+  // بديل من غير حساب: رسالة واتساب مباشرة لصاحب المكان.
+  const waFallback = whatsappLink(phone, `أهلاً 👋 شفت ${placeName} على يلا نخرج وعايز أستفسر.\nمن *يلا نخرج* · yalla-nakhrog.vercel.app`);
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<ChatState>('idle');
   const [threadId, setThreadId] = useState<string | null>(null);
@@ -51,7 +55,9 @@ export default function PlaceChat({placeId, placeName, category, imageCount}: Pr
     setState('loading');
     setError('');
     try {
-      const res = await fetch(`/api/places/${placeId}/thread`, {method: 'POST', cache: 'no-store'});
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      const res = await fetch(`/api/places/${placeId}/thread`, {method: 'POST', cache: 'no-store', signal: ctrl.signal}).finally(() => clearTimeout(timer));
       const data = await res.json().catch(() => null);
       if (res.status === 401) { setState('login'); return; }
       if (!res.ok) throw new Error(typeof data?.error === 'string' ? data.error : 'تعذّر فتح المحادثة');
@@ -79,13 +85,17 @@ export default function PlaceChat({placeId, placeName, category, imageCount}: Pr
         </div>
         {state === 'loading' && <p className="chat-note">بنفتح المحادثة…</p>}
         {state === 'login' && <div className="chat-login">
-          <p>سجّل دخولك علشان تبعت رسالة لصاحب {placeName} وتتابع الرد عليها.</p>
-          <Link className="chat-login-btn" href="/account">الدخول أو إنشاء حساب</Link>
+          <p>تقدر تكلّم صاحب {placeName} على واتساب على طول من غير حساب.</p>
+          {waFallback && <a className="chat-login-btn" href={waFallback} target="_blank" rel="noreferrer">ابعت على واتساب المكان</a>}
+          <Link className="chat-login-fine" href="/account">أو سجّل دخولك علشان تتابع الرد في المحادثة</Link>
         </div>}
         {state === 'own' && <div className="chat-login">
           <p>ده مكانك. رسائل الزوار هتوصلك في مساحة صاحب المكان وتقدر ترد عليها من هناك.</p>
         </div>}
-        {state === 'error' && <div className="chat-login"><p role="alert">{error}</p></div>}
+        {state === 'error' && <div className="chat-login">
+          <p role="alert">{error}</p>
+          {waFallback && <a className="chat-login-btn" href={waFallback} target="_blank" rel="noreferrer">كلّم المكان على واتساب</a>}
+        </div>}
         {state === 'ready' && threadId && <ThreadChat placeId={placeId} threadId={threadId} placeName={placeName} me="visitor"/>}
       </div>
     </div>, document.body)}
