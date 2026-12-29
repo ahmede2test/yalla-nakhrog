@@ -9,6 +9,7 @@ import {readPlaceImage} from './place-images';
 import {isShowcasePlace} from '../amenities';
 import {providerFetch} from './provider-fetch';
 import {readFile} from 'node:fs/promises';
+import sharp from 'sharp';
 import path from 'node:path';
 
 // Live-journey place photos. Uploads land in app_private.draft_images via
@@ -24,9 +25,30 @@ function withCookies(res: NextResponse, updates: Updates) {
  return res;
 }
 
-function imageBytesResponse(buf: Buffer, cache: string, updates: Updates = []) {
- const res = new NextResponse(new Uint8Array(buf), { status: 200, headers: { 'content-type': 'image/jpeg', 'cache-control': cache, 'x-content-type-options': 'nosniff' } });
+// Place photos are read-only once published, so they can live in the browser
+// and the CDN cache for a day instead of five minutes (PageSpeed flagged the
+// old 5-minute policy). A replaced photo still shows up within a day.
+const IMAGE_CACHE = 'public, max-age=86400, stale-while-revalidate=604800';
+
+function imageBytesResponse(buf: Buffer, cache: string, updates: Updates = [], type = 'image/jpeg') {
+ const res = new NextResponse(new Uint8Array(buf), { status: 200, headers: { 'content-type': type, 'cache-control': cache, 'x-content-type-options': 'nosniff' } });
  return withCookies(res, updates);
+}
+
+// ?w=480 asks for a width-limited WebP version: a 56px avatar no longer
+// downloads the full 1600px photo (PageSpeed "improve image delivery").
+function widthFrom(raw: string | null | undefined): number {
+ if (!raw) return 0;
+ const n = Number.parseInt(raw, 10);
+ return Number.isFinite(n) && n > 0 ? Math.min(1600, Math.max(48, n)) : 0;
+}
+
+async function resizedImage(buf: Buffer, width: number): Promise<{ bytes: Buffer; type: string } | null> {
+ if (!width) return null;
+ try {
+  const bytes = await sharp(buf, { failOn: 'none' }).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 74, effort: 4 }).toBuffer();
+  return bytes.length ? { bytes, type: 'image/webp' } : null;
+ } catch { return null; }
 }
 
 function decodeImagePayload(data: unknown): Buffer | null {
@@ -134,7 +156,7 @@ const SHOWCASE_FILES: Record<string, string[]> = {
  cafe: ['cafe.webp', 'cafe-2.webp', 'cafe-3.webp'],
  entertainment: ['fun.webp', 'fun-2.webp', 'fun-3.webp'],
 };
-async function showcaseImageResponse(client: ReturnType<typeof publicClient>, placeId: string, position: number) {
+async function showcaseImageResponse(client: ReturnType<typeof publicClient>, placeId: string, position: number, width = 0) {
  if (!client || position !== 0) return null;
  try {
   const { data, error } = await client.rpc('yn_public_catalog', { p_query: '', p_category: '', p_offset: 0, p_id: placeId });
@@ -151,21 +173,26 @@ async function showcaseImageResponse(client: ReturnType<typeof publicClient>, pl
    try { bytes = await readFile(path.join(base, file)); break; } catch { /* try next candidate path */ }
   }
   if (!bytes) return null;
-  return new NextResponse(new Uint8Array(bytes), { headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=300, stale-while-revalidate=3600', 'x-content-type-options': 'nosniff' } });
+  const small = await resizedImage(bytes, width);
+  if (small) return new NextResponse(new Uint8Array(small.bytes), { headers: { 'content-type': small.type, 'cache-control': IMAGE_CACHE, 'x-content-type-options': 'nosniff' } });
+  return new NextResponse(new Uint8Array(bytes), { headers: { 'content-type': 'image/webp', 'cache-control': IMAGE_CACHE, 'x-content-type-options': 'nosniff' } });
  } catch { return null; }
 }
 
-export async function placeImageResponse(rawPlace: string, rawPosition: string | null) {
+export async function placeImageResponse(rawPlace: string, rawPosition: string | null, rawWidth: string | null = null) {
  const parsed = draftId.safeParse(rawPlace);
  const notFound = () => accountResponse({ error: 'الصورة غير متاحة' }, 404);
  if (!parsed.success) return notFound();
+ const width = widthFrom(rawWidth);
  const client = publicClient();
  if (!client) return notFound();
  try {
   const { data, error } = await client.rpc('yn_place_image_data', { p_place: parsed.data, p_position: positionFrom(rawPosition) });
   if (error) return notFound();
   const buf = decodeImagePayload(data);
-  if (!buf) return (await showcaseImageResponse(client, parsed.data, positionFrom(rawPosition))) ?? notFound();
-  return imageBytesResponse(buf, 'public, max-age=300, stale-while-revalidate=3600');
+  if (!buf) return (await showcaseImageResponse(client, parsed.data, positionFrom(rawPosition), width)) ?? notFound();
+  const small = await resizedImage(buf, width);
+  if (small) return imageBytesResponse(small.bytes, IMAGE_CACHE, [], small.type);
+  return imageBytesResponse(buf, IMAGE_CACHE);
  } catch { return notFound(); }
 }
