@@ -85,8 +85,14 @@ export default function ThreadChat({placeId, threadId, placeName, me}: Props) {
     <div className="chat-body" ref={bodyRef} aria-live="polite">
       {loading ? <p className="chat-note">بنحمّل المحادثة…</p>
         : messages.length === 0 ? <div className="chat-welcome">
-            <strong>سلّم على {placeName}</strong>
-            <span>{me === 'visitor' ? 'اكتب رسالتك هنا وهتوصل لصاحب المكان.' : 'اكتب ردّك على الزائر.'}</span>
+            <img className="chat-welcome-avatar" src={`/api/places/${placeId}/image?n=0&v=2&w=112`} alt="" width={56} height={56}/>
+            <strong>{me === 'visitor' ? `أهلاً بيك في ${placeName} 👋` : `محادثة ${placeName}`}</strong>
+            <span>{me === 'visitor' ? 'اسأل اللي تحبه — رسالتك بتوصل لصاحب المكان على طول.' : 'اكتب ردّك على الزائر.'}</span>
+            {me === 'visitor' && <div className="chat-quick">
+              {['مواعيدكم إيه؟','في مكان للعائلات؟','عايز أحجز ترابيزة'].map((q) => (
+                <button key={q} type="button" onClick={() => setDraft(q)}>{q}</button>
+              ))}
+            </div>}
           </div>
         : messages.map((m) => <div key={m.id} className={`chat-row${isMine(m) ? ' is-mine' : ''}`}>
             <div className="chat-bubble">
