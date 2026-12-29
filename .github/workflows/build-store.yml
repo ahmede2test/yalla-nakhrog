@@ -325,16 +325,24 @@ jobs:
           find . -name '*.apk' -exec cp {} release-assets/app-debug.apk \;
           find . -name '*.aab' -exec cp {} release-assets/app-release.aab \;
           ls -la release-assets
+      # لينك ثابت واحد للمالك: release واحدة اسمها app-latest بتتحدّث مع كل بناء،
+      # فـ /releases/latest/download/app-debug.apk بيفضل دايمًا آخر نسخة.
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-build-${{ github.run_number }}
-          name: يلا نخرج — نسخة أندرويد ${{ github.run_number }}
-          prerelease: true
+          tag_name: app-latest
+          name: يلا نخرج — آخر نسخة أندرويد
+          prerelease: false
+          make_latest: true
           body: |
-            آخر نسخة أندرويد من البناء التلقائي (سباش بيضاء جديدة + إصلاحات وميض اللوجو وسهم الطلوع).
-            - `app-debug.apk` — ثبّته على موبايلك للتجربة (نفس توقيع المالك، بيتركب فوق النسخة القديمة).
-            - `app-release.aab` — الملف الموقّع اللي بيترفع على Google Play.
-            البناء: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            **لينك التحميل الثابت (دايمًا آخر نسخة):**
+            https://github.com/ahmede2test/yalla-nakhrog/releases/latest/download/app-debug.apk
+
+            - `app-debug.apk` — ثبّته على الموبايل (شيل النسخة القديمة الأول لو التثبيت رفض).
+            - `app-release.aab` — ملف Google Play.
+            - الأبلكيشن بيفتح الموقع الحي، فأي تعديل على الموقع بيظهر جواه فورًا.
+
+            بناء رقم ${{ github.run_number }} — الكوميت ${{ github.sha }}
+            تفاصيل البناء: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           files: |
             release-assets/*.apk
             release-assets/*.aab
