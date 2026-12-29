@@ -6,6 +6,7 @@ import SiteFooter from '@/components/SiteFooter';
 import AppShellGate from '@/components/AppShellGate';
 import ScrollReveal from '@/components/ScrollReveal';
 import InstallHint from '@/components/InstallHint';
+import Toaster from '@/components/Toast';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8b3034' };
 const SITE_URL = 'https://yalla-nakhrog.vercel.app';
@@ -81,5 +82,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     inLanguage: 'ar-EG',
     description: SITE_DESCRIPTION,
   };
-  return <html lang="ar" dir="rtl"><body>{children}<AppShellGate/><SiteFooter/><ServiceWorkerRegistration/><MobileNav/><InstallHint/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema).replace(/</g,'\u003c')}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organizationSchema).replace(/</g,'\u003c')}}/></body></html>;
+  return <html lang="ar" dir="rtl" style={{backgroundColor:'#fffaf4',colorScheme:'light'}}><body>{children}<Toaster/><AppShellGate/><SiteFooter/><ServiceWorkerRegistration/><MobileNav/><InstallHint/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema).replace(/</g,'\u003c')}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organizationSchema).replace(/</g,'\u003c')}}/></body></html>;
 }
