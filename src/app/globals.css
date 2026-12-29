@@ -1767,6 +1767,29 @@ html{-webkit-tap-highlight-color:transparent}
 .pd-map .yn-map-chips{display:none}
 .pd-map .yn-map-tools{top:12px}
 
+/* ===== اختيار من مينيو كبير: بحث + فلتر المختار + سلّة ثابتة ===== */
+.pb-menu{max-height:min(44vh,330px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px}
+.pb-menu-tools{display:flex;gap:8px;align-items:center;margin:0 0 8px;position:sticky;top:0;z-index:2;background:var(--pb-bg,#fbf7f2);padding:2px 0 6px}
+.pb-menu-tools input{flex:1;min-width:0;border:1.5px solid #eadfd7;background:#fff;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;color:#3f3934}
+.pb-menu-tools input:focus{outline:2px solid #a43d3f;outline-offset:1px}
+.pb-menu-filter{border:1.5px solid #eadfd7;background:#fff;color:#6b5a52;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer}
+.pb-menu-filter.active{background:#8b3034;border-color:#8b3034;color:#fff}
+.pb-menu-badge{background:#8b3034;color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;margin-inline-start:8px}
+.pb-menu-empty{margin:14px 4px;font-size:13px;color:#8a7f78;text-align:center}
+.pb-menu-basket{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:8px;background:#fff;border:1.5px solid #eadfd7;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 18px #0000000d}
+.pb-menu-basket b{color:#8b3034}
+.pb-menu-total{color:#1f7a4d;font-weight:800}
+.pb-menu-basket button{margin-inline-start:auto;border:0;background:none;color:#8a7f78;font-family:inherit;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer}
+/* القلب لازم يبان أحمر لما المكان يتحفظ */
+.sug-actions .catalog-save button[aria-pressed="true"]{color:#e11d48}
+.sug-actions .catalog-save button[aria-pressed="true"] svg{fill:#e11d48;stroke:#e11d48}
+.catalog-save button[aria-pressed="true"] svg{fill:currentColor}
+/* شرائح الفلاتر في الرئيسية: متتقصّش من حرف الشاشة وتتسحب للآخر */
+.home-reviewed .filter-row{padding-inline:max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity}
+.home-reviewed .filter-row button{scroll-snap-align:start}
+.filter-row{scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */

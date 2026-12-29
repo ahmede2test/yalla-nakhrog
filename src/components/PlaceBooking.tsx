@@ -32,7 +32,12 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
  const [mobile,setMobile]=useState('');
  const [orderText,setOrderText]=useState('');
  const [picked,setPicked]=useState<Record<string,number>>({});
+ const [menuQuery,setMenuQuery]=useState('');
+ const [menuOnly,setMenuOnly]=useState(false);
  const pickedList=Object.entries(picked).filter(([,n])=>n>0);
+ const priceOf=(raw?:string)=>Number(((raw||'').replace(/[^\d.]/g,''))||0);
+ const menuTotal=pickedList.reduce((sum,[k,n])=>sum+priceOf(menu.find(m=>m.name===k)?.price)*n,0);
+ const menuShown=menu.filter(item=>(!menuOnly||(picked[item.name]||0)>0)&&(!menuQuery.trim()||item.name.includes(menuQuery.trim())));
  const bump=(key:string,delta:number)=>setPicked(prev=>{const next={...prev};const v=(next[key]||0)+delta;if(v<=0)delete next[key];else next[key]=Math.min(20,v);return next});
  const [orderMode,setOrderMode]=useState<'استلام'|'توصيل'>('استلام');
  const [occasion,setOccasion]=useState(OCCASIONS[0]);
@@ -135,16 +140,27 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
       {kind!=='order'&&<div className="pb-field full"><span>عدد الأفراد</span><div className="pb-chips">{PEOPLE.map(v=>(
        <button key={v} type="button" className={'pb-chip'+(people===v?' active':'')} onClick={()=>setPeople(v)}>{v}</button>
       ))}</div></div>}
-      {kind==='order'&&menu.length>0&&<div className="pb-field full"><span>اختار من المينيو</span>
-       <div className="pb-menu">{menu.map(item=>{const n=picked[item.name]||0;return (
+      {kind==='order'&&menu.length>0&&<div className="pb-field full"><span>اختار من المينيو{pickedList.length>0&&<b className="pb-menu-badge">{pickedList.length} صنف</b>}</span>
+       {menu.length>6&&<div className="pb-menu-tools">
+        <input type="search" value={menuQuery} onChange={e=>setMenuQuery(e.target.value)} placeholder="دوّر على طبق في المينيو…" aria-label="بحث في المينيو"/>
+        <button type="button" className={'pb-menu-filter'+(menuOnly?' active':'')} onClick={()=>setMenuOnly(v=>!v)}>المختار ({pickedList.length})</button>
+       </div>}
+       <div className="pb-menu">{menuShown.map(item=>{const n=picked[item.name]||0;return (
         <div key={item.name} className={'pb-menu-row'+(n>0?' is-on':'')}>
          <span className="pb-menu-name">{item.name}{item.price?<small>{item.price}</small>:null}</span>
          <span className="pb-menu-qty">
-          <button type="button" aria-label={`زيادة ${item.name}`} onClick={()=>bump(item.name,1)}>+</button>
-          {n>0&&<b>{n}</b>}
           {n>0&&<button type="button" aria-label={`تقليل ${item.name}`} onClick={()=>bump(item.name,-1)}>−</button>}
+          {n>0&&<b>{n}</b>}
+          <button type="button" aria-label={`زيادة ${item.name}`} onClick={()=>bump(item.name,1)}>+</button>
          </span>
-        </div>)})}</div>
+        </div>)})}
+        {menuShown.length===0&&<p className="pb-menu-empty">مفيش طبق بالاسم ده{menuOnly?' — لسه مختارتش حاجة':''}</p>}
+       </div>
+       {pickedList.length>0&&<div className="pb-menu-basket">
+        <b>{pickedList.length} صنف</b>
+        {menuTotal>0&&<span className="pb-menu-total">≈ {menuTotal.toLocaleString('ar-EG')} ج.م</span>}
+        <button type="button" onClick={()=>setPicked({})}>مسح الكل</button>
+       </div>}
       </div>}
       {kind==='order'&&<div className="pb-field full"><span>{menu.length>0?'ملاحظة على الطلب (اختياري)':'إيه اللي تحبه؟'}</span><textarea value={orderText} onChange={e=>setOrderText(e.target.value)} placeholder="مثال: من غير سكر / سخنها كويس" maxLength={300}/></div>}
       {kind==='order'&&<div className="pb-field full"><span>استلام ولا توصيل؟</span><div className="pb-chips">{(['استلام','توصيل'] as const).map(v=>(
