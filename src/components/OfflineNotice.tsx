@@ -22,11 +22,35 @@ export default function OfflineNotice() {
       });
     };
     if (navigator.onLine === false) goOffline();
+
+    // في التطبيق المثبّت الشبكة ساعات بتفضل «متوصلة» والطلبات بتفشل.
+    // فبنختبر الاتصال فعليًا: فشلين ورا بعض = مفيش نت، وأول نجاح = رجع.
+    let fails = 0;
+    let alive = true;
+    const probe = async () => {
+      try {
+        const ctrl = new AbortController();
+        const stop = setTimeout(() => ctrl.abort(), 5000);
+        const res = await fetch(`/icon.svg?ping=${Date.now()}`, {method: 'HEAD', cache: 'no-store', signal: ctrl.signal});
+        clearTimeout(stop);
+        if (!alive) return;
+        if (res.ok) { fails = 0; if (navigator.onLine !== false) goOnline(); else fails = 0; }
+        else { fails += 1; if (fails >= 2) goOffline(); }
+      } catch {
+        if (!alive) return;
+        fails += 1;
+        if (fails >= 2) goOffline();
+      }
+    };
+    const poll = setInterval(() => { void probe(); }, 15000);
+    void probe();
     window.addEventListener('offline', goOffline);
     window.addEventListener('online', goOnline);
     return () => {
       window.removeEventListener('offline', goOffline);
       window.removeEventListener('online', goOnline);
+      alive = false;
+      clearInterval(poll);
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
