@@ -48,7 +48,7 @@ function isDrink(name:string, section?:string){
  return DRINK_RE.test(name);
 }
 
-export default function PlaceBooking({placeId,placeName,phone,variant='cover',menu=[]}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar';menu?:{name:string;price?:string;description?:string;section?:string}[]}){
+export default function PlaceBooking({placeId,placeName,phone,variant='cover',menu=[],menuFile=null}:{placeId:string;placeName:string;phone?:string|null;variant?:'cover'|'bar';menu?:{name:string;price?:string;description?:string;section?:string}[];menuFile?:{url:string;kind:'image'|'pdf'}|null}){
  const [open,setOpen]=useState(false);
  const [kind,setKind]=useState<Kind>('table');
  const [people,setPeople]=useState('4');
@@ -217,6 +217,13 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
       {kind!=='order'&&<div className="pb-field full"><span>عدد الأفراد</span><div className="pb-chips">{PEOPLE.map(v=>(
        <button key={v} type="button" className={'pb-chip'+(people===v?' active':'')} onClick={()=>setPeople(v)}>{v}</button>
       ))}</div></div>}
+      {kind==='order'&&menuFile&&<div className="pb-field full">
+        <span>منيو المكان {menuFile.kind==='pdf'?'(PDF)':'(صورة)'}</span>
+        {menuFile.kind==='image'
+          ? <a href={menuFile.url} target="_blank" rel="noreferrer" className="pb-menu-image"><img src={menuFile.url} alt={`منيو ${placeName}`} loading="lazy"/></a>
+          : <a href={menuFile.url} target="_blank" rel="noreferrer" className="pb-menu-image is-pdf">افتح المنيو كامل (PDF)</a>}
+        {menu.length===0&&<small className="pb-hint">افتح المنيو واكتب طلبك تحت بالاسم — السعر بيتأكد مع المكان.</small>}
+      </div>}
       {kind==='order'&&menu.length>0&&<div className="pb-field full"><span>اختار من المينيو{pickedList.length>0&&<b className="pb-menu-badge">{pickedList.length} صنف</b>}</span>
        <div className="pb-menu-tools">
         <input type="search" value={menuQuery} onChange={e=>setMenuQuery(e.target.value)} placeholder="دوّر على طبق…" aria-label="بحث في المينيو"/>
