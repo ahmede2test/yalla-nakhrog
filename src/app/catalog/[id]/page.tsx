@@ -132,8 +132,9 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    </div>
    <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0&v=2&w=160`} alt="" loading="lazy" width={92} height={92}/>:<CategoryIcon category={place.category} size={38}/>}</span>
    <div className="pd-cover-text">
-    <h1>{place.name}</h1>
+    <h1>{place.name}<span className="pd-verified" title="مكان اتراجع ونُشر بواسطة فريق يلا نخرج">✓ مراجَع</span></h1>
     <p><CategoryIcon category={place.category} size={17}/>{typeLabel(place.category,place.categories)} · شبين الكوم</p>
+    <a className="pd-owner-link" href="#pd-claim">أنت صاحب المكان؟ وثّق مكانك</a>
    </div>
    <div className="pd-cover-ctas">
     {telHref&&<a className="pd-cover-cta" href={telHref} data-place-event="call"><Phone size={18}/> اتصل الآن</a>}
@@ -149,7 +150,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    reviewsData={reviewsData}
    hasMenu={menuItems.length>0||Boolean(publishedMedia.menuMime)}
    profileMain={<>
-    <ClaimPlace placeId={place.id} placeName={place.name}/>
+    <div id="pd-claim"><ClaimPlace placeId={place.id} placeName={place.name}/></div>
     <section className="pd-card" id="pd-profile">
      <CardTitle icon={BookOpenText}>تفاصيل عنا</CardTitle>
      {paragraphs.length?paragraphs.map((text,i)=><p key={i} className="pd-about-text">{text}</p>):<p className="pd-muted">الوصف غير متاح حاليًا لهذا المكان.</p>}

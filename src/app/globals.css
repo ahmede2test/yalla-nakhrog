@@ -1945,3 +1945,8 @@ html{scroll-padding-top:104px}
   .site-header{position:sticky;top:0}
   main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
+
+/* شارة «مراجَع» ولينك توثيق المكان لصاحبه */
+.pd-verified{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;background:#e9f6ee;color:#128c4a;border:1px solid #bfe6cd;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;vertical-align:middle}
+.pd-owner-link{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;color:#8b3034;text-decoration:none;border-bottom:1px dashed #d8b7b4;padding-bottom:1px}
+.pd-owner-link:hover{color:#6d2126}
