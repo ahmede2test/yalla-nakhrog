@@ -84,12 +84,24 @@ export default function OwnerMenuEditor() {
 
   useEffect(() => {
     if (!place) return;
+    // كل مكان ليه منيو مستقل: بنفضّي الحالة القديمة وبنعرض هيكل التحميل
+    // قبل ما نجيب منيو المكان الجديد — عشان ميبانش منيو مكان تاني.
     setMsg('');
+    setItems([]);
+    setMenuFile(null);
+    setSection('من غير قسم');
+    setDirty(false);
+    let alive = true;
     (async () => {
-      const res = await fetch(`/api/owner/menu?place=${place}`, {cache: 'no-store'});
-      const data = await res.json().catch(() => null);
-      setItems(Array.isArray(data?.items) ? data.items : []);
+      try {
+        const res = await fetch(`/api/owner/menu?place=${place}`, {cache: 'no-store'});
+        const data = await res.json().catch(() => null);
+        if (alive) setItems(Array.isArray(data?.items) ? data.items : []);
+      } catch {
+        if (alive) setMsg('تعذّر تحميل منيو المكان — جرّب تحديث الصفحة');
+      }
     })();
+    return () => { alive = false; };
   }, [place]);
 
   const sections = useMemo(() => Array.from(new Set(items.map((i) => i.section || 'من غير قسم'))), [items]);
