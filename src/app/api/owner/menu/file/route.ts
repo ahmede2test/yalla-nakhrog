@@ -23,6 +23,24 @@ export async function GET(req: NextRequest) {
   }
 }
 
+export async function DELETE(req: NextRequest) {
+  if (!liveEnabled()) return accountResponse({error: 'الخدمة غير متاحة حاليًا'}, 503);
+  const config = accountConfiguration(req);
+  if (!config) return accountResponse({error: 'الخدمة غير متاحة حاليًا'}, 503);
+  if (req.headers.get('origin') !== config.origin) return accountResponse({error: 'الطلب غير مسموح'}, 403);
+  const session = await liveSession(req);
+  if (!session) return accountResponse({error: 'يلزم تسجيل الدخول'}, 401);
+  const parsed = z.object({place: z.string().uuid()}).safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return accountResponse({error: 'بيانات غير صحيحة'}, 400);
+  try {
+    const {error} = await liveClient(session.token).rpc('yn_owner_menu_file', {p_place: parsed.data.place, p_url: '', p_kind: 'image'});
+    if (error) return accountResponse({error: 'تعذّر المسح'}, 403, session.updates);
+    return accountResponse({ok: true}, 200, session.updates);
+  } catch {
+    return accountResponse({error: 'تعذّر المسح'}, 503, session.updates);
+  }
+}
+
 const body = z.object({place: z.string().uuid(), url: z.string().url().max(600), kind: z.enum(['image', 'pdf'])});
 
 // حفظ رابط المنيو الكامل (صورة أو PDF) للمكان — بيتنشر مع المكان على طول.
