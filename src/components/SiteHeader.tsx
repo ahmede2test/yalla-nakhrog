@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLayer } from './useLayer';
 import Link from 'next/link';
 import { BookOpen, ChevronDown, Crown, Heart, MapPin, Megaphone, Menu, Phone, Plus, Search, ShieldCheck, Sparkles, X } from 'lucide-react';
-const destinations:Record<string,string>={'من نحن':'/about','دليل الاستخدام':'/guide','دليل إضافة مكان':'/add-place','خدمات إعلانية':'/advertise','اتصل بنا':'/contact','الباقات':'/advertise#packages','توصيات':'/recommendations','سياسة الموقع':'/privacy'};
+const destinations:Record<string,string>={'من نحن':'/about','دليل الاستخدام':'/guide','دليل إضافة مكان':'/add-place','خدمات إعلانية':'/advertise','اتصل بنا':'/contact','الباقات':'/packages','توصيات':'/recommendations','سياسة الموقع':'/privacy'};
 const more=['من نحن','دليل الاستخدام','دليل إضافة مكان','خدمات إعلانية','اتصل بنا','الباقات','توصيات','سياسة الموقع'];
 const moreIcons:Record<string,ReactNode>={'من نحن':<Heart size={18}/>,'دليل الاستخدام':<BookOpen size={18}/>,'دليل إضافة مكان':<MapPin size={18}/>,'خدمات إعلانية':<Megaphone size={18}/>,'اتصل بنا':<Phone size={18}/>,'الباقات':<Crown size={18}/>,'توصيات':<Sparkles size={18}/>,'سياسة الموقع':<ShieldCheck size={18}/>};
 let sessionRoleCache: string|null|undefined; let sessionPromise: Promise<string|null|undefined>|null=null;

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import { ArrowLeft, HeartHandshake, MapPin, Megaphone, MessagesSquare, Phone } from 'lucide-react';
+import { SITE_PHONE_DISPLAY, SITE_PHONE_TEL, SITE_WHATSAPP } from '@/lib/site-contact';
 
 export const metadata: Metadata = {
  alternates: { canonical: '/contact' },
@@ -14,6 +15,10 @@ export default function ContactPage(){
   <section className="info-hero"><div className="info-wrap">
    <span className="info-kicker"><Phone size={16}/> إحنا هنا</span>
    <h1>اتصل <em>بينا</em></h1>
+   <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}>
+    <a className="info-primary" href={SITE_WHATSAPP('استفسار عن يلا نخرج')} target="_blank" rel="noreferrer">واتساب يلا نخرج</a>
+    <a className="info-secondary" href={SITE_PHONE_TEL}>{SITE_PHONE_DISPLAY}</a>
+   </div>
    <p>عايز تضيف مكانك، أو عندك استفسار عن الدليل، أو مهتم بالخدمات الإعلانية؟ اختار الطريق الأسرع من الكروت اللي تحت — كل واحد بيوديك للي محتاجه على طول.</p>
   </div></section>
   <section className="info-wrap info-section">
