@@ -6,14 +6,17 @@ import {liveClient, liveEnabled, liveSession} from '@/lib/server/live';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// القيم الجايه من قاعدة البيانات ممكن تكون null، فلازم نتقبلها ونتعامل معاها
+// بدل ما الحفظ كله يفشل بـ «بيانات المنيو غير صحيحة».
+const text = (max: number) => z.string().trim().max(max).nullish().transform((v) => v ?? '');
 const item = z.object({
   name: z.string().trim().min(1).max(80),
-  price: z.string().trim().max(40).optional().default(''),
-  description: z.string().trim().max(200).optional(),
-  section: z.string().trim().max(40).optional(),
-  image: z.string().trim().max(300).optional(),
-}).strict();
-const body = z.object({place: z.string().uuid(), items: z.array(item).max(300)}).strict();
+  price: text(40),
+  description: text(200),
+  section: text(40),
+  image: text(300),
+});
+const body = z.object({place: z.string().uuid(), items: z.array(item).max(300)});
 
 // منيو صاحب المكان: أقسام وأصناف، بيتكتبوا في مكان واحد والترتيب بيوصل لكل حاجة
 // (صفحة المكان + شيت الطلب + رسالة واتساب + صندوق الطلبات).
