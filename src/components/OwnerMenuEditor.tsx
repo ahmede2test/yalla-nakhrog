@@ -171,10 +171,21 @@ export default function OwnerMenuEditor() {
     setBusy(false);
   }
 
-  if (state === 'loading') return <div style={{marginTop: 20, display: 'grid', gap: 10}}>
-    <div className="menu-skel" style={{height: 46}}/>
-    <div className="menu-skel" style={{height: 90}}/>
-    <div className="menu-skel" style={{height: 120}}/>
+  // سكيليتون بنفس شكل المحتوى الحقيقي (نفس العرض والمسافات) عشان الصفحة
+  // متتحركش لحظة التحميل — الهيكل ثابت من أول لحظة.
+  if (state === 'loading') return <div style={{marginTop: 20, display: 'grid', gap: 14, minHeight: 420}}>
+    <div style={{display: 'flex', gap: 10, justifyContent: 'flex-start', flexWrap: 'wrap'}}>
+      <div className="menu-skel" style={{width: 174, height: 46, borderRadius: 12}}/>
+      <div className="menu-skel" style={{width: 124, height: 46, borderRadius: 12}}/>
+      <div className="menu-skel" style={{width: 170, height: 46, borderRadius: 12}}/>
+    </div>
+    <div className="menu-skel" style={{height: 152, borderRadius: 16}}/>
+    <div className="menu-skel" style={{height: 74, borderRadius: 16}}/>
+    <div style={{display: 'grid', gap: 8}}>
+      <div className="menu-skel" style={{height: 64, borderRadius: 14}}/>
+      <div className="menu-skel" style={{height: 64, borderRadius: 14}}/>
+      <div className="menu-skel" style={{height: 64, borderRadius: 14}}/>
+    </div>
   </div>;
   if (state === 'auth') return <p style={{marginTop: 24}}>سجّل دخولك الأول. <a href="/account">الدخول</a></p>;
   if (state === 'error') return <div style={{marginTop: 24, display: 'grid', gap: 10, justifyItems: 'start'}}>
