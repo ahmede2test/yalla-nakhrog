@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   const place = z.string().uuid().safeParse(req.nextUrl.searchParams.get('place'));
   if (!place.success) return accountResponse({error: 'اختار المكان'}, 400);
   try {
-    const {data, error} = await liveClient(session.token).rpc('yn_place_menu_file', {p_id: place.data});
+    const {data, error} = await liveClient(session.token).rpc('yn_owner_menu_file_get', {p_place: place.data});
     if (error) return accountResponse({error: 'تعذّر القراءة'}, 502, session.updates);
     return accountResponse(data ?? {url: null, kind: 'image'}, 200, session.updates);
   } catch {
