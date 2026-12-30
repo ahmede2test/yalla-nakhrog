@@ -71,8 +71,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
         {place.phone && (
           <div className="qr-actions">
-            <span className="qr-act is-call">اتصال <b dir="ltr">{place.phone}</b></span>
-            {wa && <span className="qr-act is-wa">واتساب <b dir="ltr">{place.phone}</b></span>}
+            <a className="qr-act is-call" href={`tel:${place.phone}`}>اتصال <b dir="ltr">{place.phone}</b></a>
+            {wa && <a className="qr-act is-wa" href={wa} target="_blank" rel="noreferrer">واتساب <b dir="ltr">{place.phone}</b></a>}
           </div>
         )}
 
