@@ -1947,6 +1947,7 @@ html{scroll-padding-top:104px}
 }
 
 /* شارة «مراجَع» ولينك توثيق المكان لصاحبه */
-.pd-verified{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;background:#e9f6ee;color:#128c4a;border:1px solid #bfe6cd;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;vertical-align:middle}
+.pd-verified{display:inline-flex;align-items:center;gap:5px;margin-inline-start:8px;background:#1877f2;color:#fff;border:0;border-radius:999px;padding:3px 10px 3px 6px;font-size:12px;font-weight:800;vertical-align:middle;box-shadow:0 2px 6px rgba(24,119,242,.35)}
+.pd-verified::before{content:'✓';display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff;color:#1877f2;font-size:10px;font-weight:900}
 .pd-owner-link{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;color:#8b3034;text-decoration:none;border-bottom:1px dashed #d8b7b4;padding-bottom:1px}
 .pd-owner-link:hover{color:#6d2126}
