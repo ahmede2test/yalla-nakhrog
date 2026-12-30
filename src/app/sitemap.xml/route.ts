@@ -6,7 +6,7 @@ export async function GET(){try{
  const count=await sitemapCount(),pages=Math.ceil(count/50000);
  // Protocol limits each sitemap index to 50,000 entries; fail closed if exceeded.
  if(!Number.isSafeInteger(count)||count<0||pages>42950)throw new Error('Sitemap limit exceeded');
- const entries=Array.from({length:pages},(_,i)=>`<sitemap><loc>${origin}/sitemaps/${i+1}.xml</loc></sitemap>`).join('');
+ const entries=`<sitemap><loc>${origin}/sitemap-static.xml</loc></sitemap>`+Array.from({length:pages},(_,i)=>`<sitemap><loc>${origin}/sitemaps/${i+1}.xml</loc></sitemap>`).join('');
  return new Response(`${xmlPrefix}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</sitemapindex>`,{headers:sitemapHeaders});
 }catch{console.error('Sitemap unavailable');
  // Never hand Google a 5xx: fall back to the static index so the public pages
