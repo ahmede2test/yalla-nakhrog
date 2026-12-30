@@ -1861,7 +1861,8 @@ html{-webkit-tap-highlight-color:transparent}
 @keyframes menu-skel{0%{background-position:0 0}100%{background-position:200% 0}}
 
 /* شرائح الفلاتر: العرض يبقى عرض الشاشة الفعلي مش 100vw (100vw بيقص آخر شريحة في RTL) */
-.home-reviewed .filter-row{width:100%;max-width:100%;margin-inline:0;box-sizing:border-box;padding-inline:16px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden}
+.home-reviewed .filter-row{width:100%;max-width:100%;margin-inline:auto;box-sizing:border-box;padding-inline:16px;justify-content:center;overflow-x:auto;overflow-y:hidden}
+@media (max-width:700px){.home-reviewed .filter-row{justify-content:flex-start}}
 
 /* ===== منع أي خروج أفقي في صفحات صاحب المكان والمنيو (كان بيلخبط الشاشة كلها) ===== */
 .catalog-page,.catalog-wrap{overflow-x:clip}
