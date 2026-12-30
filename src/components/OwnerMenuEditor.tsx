@@ -131,7 +131,7 @@ export default function OwnerMenuEditor() {
       </div>
     </details>
 
-    <div style={{display: 'flex', gap: 6, flexWrap: 'wrap'}}>
+    <div style={{display: 'flex', gap: 6, flexWrap: 'wrap', maxWidth: '100%'}}>
       {['من غير قسم', ...sections.filter((s) => s !== 'من غير قسم')].map((sec) => (
         <button key={sec} type="button" onClick={() => setSection(sec)} style={{border: '1.5px solid ' + (section === sec ? '#8b3034' : '#eadfd7'), background: section === sec ? '#8b3034' : '#fff', color: section === sec ? '#fff' : '#6b5a52', borderRadius: 999, padding: '7px 13px', fontWeight: 800, fontSize: 12, fontFamily: 'inherit', cursor: 'pointer'}}>{sec}</button>
       ))}
