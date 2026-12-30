@@ -1,6 +1,6 @@
 'use client';
 import {useEffect, useRef, useState} from 'react';
-import {WifiOff, Wifi} from 'lucide-react';
+import {CheckCircle2, WifiOff} from 'lucide-react';
 
 // زي أي تطبيق محترم: لما النت يقطع بيقول للمستخدم بوضوح إنه شغال على آخر نسخة،
 // ولما يرجع بيطمّنه إن الاتصال رجع — بدل ما الصفحة تفضل ساكتة أو تطلع خطأ.
@@ -58,8 +58,11 @@ export default function OfflineNotice() {
   if (state === 'online') return null;
   const back = state === 'back';
   return <div className={'offline-notice' + (back ? ' is-back' : '')} role="status" aria-live="polite">
-    {back ? <Wifi size={16}/> : <WifiOff size={16}/>}
-    <span>{back ? 'رجع الاتصال بالنت' : 'مفيش اتصال بالنت — بتشوف آخر نسخة محفوظة'}</span>
-    {!back && <button type="button" onClick={() => window.location.reload()}>جرّب تاني</button>}
+    <span className="on-icon">{back ? <CheckCircle2 size={20}/> : <WifiOff size={20}/>}</span>
+    <span className="on-copy">
+      <b>{back ? 'رجعت تاني 😍' : 'إنت أوف لاين'}</b>
+      <span>{back ? 'النت رجع — الصفحة هتتحدّث لوحدها' : 'بتشوف آخر نسخة محفوظة على جهازك — كل حاجة بتشتغل عادي'}</span>
+    </span>
+    {!back && <button type="button" className="on-btn" onClick={() => window.location.reload()}>حدّث دلوقتي</button>}
   </div>;
 }
