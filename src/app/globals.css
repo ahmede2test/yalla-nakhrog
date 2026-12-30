@@ -2057,3 +2057,17 @@ html{scroll-padding-top:104px}
 .sug-chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
 .sug-plan-ribbon{top:10px!important;inset-inline-start:auto!important;inset-inline-end:10px!important;z-index:5}
 .sug-seal{display:none!important}
+
+/* سيرش الرئيسية: 4 أعمدة بس (الخانة الخامسة الفاضية كانت بتعمل فراغ ومكان الشيفرون) */
+.search-box{grid-template-columns:minmax(0,1.45fr) minmax(0,1.05fr) minmax(0,1fr) auto!important}
+.search-field select{-webkit-appearance:none;appearance:none;background:transparent;border:0;font:inherit;color:inherit;width:100%;padding-inline-end:22px}
+.select-field{position:relative}
+.select-field>svg{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.55}
+.search-button{white-space:nowrap}
+@media(max-width:1000px){.search-box{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:680px){.search-box{grid-template-columns:minmax(0,1fr)!important}}
+
+/* بانر الشريك: منع النص إنه يخرج عن مكانه */
+.partner-strip-body{min-width:0;overflow:hidden}
+.partner-strip-desc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;max-width:100%}
+.partner-strip-tag,.partner-strip-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
