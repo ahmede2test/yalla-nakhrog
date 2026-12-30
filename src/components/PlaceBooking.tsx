@@ -220,7 +220,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
       {kind==='order'&&menuFile&&<div className="pb-field full">
         <span>منيو المكان {menuFile.kind==='pdf'?'(PDF)':'(صورة)'}</span>
         {menuFile.kind==='image'
-          ? <a href={menuFile.url} target="_blank" rel="noreferrer" className="pb-menu-image"><img src={menuFile.url} alt={`منيو ${placeName}`} loading="lazy"/></a>
+          ? <a href={menuFile.url} target="_blank" rel="noreferrer" className="pb-menu-image"><img src={menuFile.url} alt={`منيو ${placeName}`} loading="lazy"/><span className="pb-menu-open">كبّر المنيو</span></a>
           : <a href={menuFile.url} target="_blank" rel="noreferrer" className="pb-menu-image is-pdf">افتح المنيو كامل (PDF)</a>}
         {menu.length===0&&<small className="pb-hint">افتح المنيو واكتب طلبك تحت بالاسم — السعر بيتأكد مع المكان.</small>}
       </div>}
