@@ -74,6 +74,28 @@ export default function AdvertisePage(){
    </div>
   </section>
 
+  <section className="info-wrap info-section">
+   <div className="info-section-heading">
+    <span className="info-kicker">ليه تدّينا بيانات مكانك؟</span>
+    <h2>بياناتك في إيد أمينة — وإنت اللي بتتحكم فيها</h2>
+   </div>
+   <div className="adv-grid">
+    <article className="adv-pack">
+     <h3>مفيش عمولة</h3>
+     <ul><li>إحنا مش بناخد نسبة من أي طلب أو حجز.</li><li>الزائر بيتعامل معاك على طول — واتساب أو تليفون.</li></ul>
+    </article>
+    <article className="adv-pack">
+     <h3>إنت اللي تعدّل</h3>
+     <ul><li>الصور والمنيو والمواعيد بتتعدّل من مساحتك في أي وقت.</li><li>مساحة المكان بتظهر لك إنت بس — محدش بيشوف بياناتك.</li></ul>
+    </article>
+    <article className="adv-pack">
+     <h3>مفيش حساب للزائر</h3>
+     <ul><li>الزائر بيطلب أو يحجز باسمه ورقم موبايله بس.</li><li>مفيش بيانات دفع ولا تسجيل عندنا خالص.</li></ul>
+    </article>
+   </div>
+   <p className="adv-note">لو حبيت تسحب مكانك أو تعدّل بياناته، ده حقك في أي وقت — من غير أي التزام أو غرامة.</p>
+  </section>
+
   <section className="info-wrap info-section" id="packages">
    <div className="info-section-heading">
     <span className="info-kicker"><Crown size={15}/> الباقات</span>
@@ -116,6 +138,40 @@ export default function AdvertisePage(){
     </article>
    </div>
    <p className="adv-note">الأسعار تبدأ من كده وتتظبط حسب حجم النشاط وموقعه ومدة التعاقد — التفعيل بيتم بالتواصل مع الإدارة من <Link href="/contact">صفحة اتصل بنا</Link>، من غير دفع أونلاين لسه.</p>
+  </section>
+
+  <section className="info-wrap info-section">
+   <div className="info-section-heading">
+    <span className="info-kicker">الفرق ببساطة</span>
+    <h2>إيه اللي بيزيد لما تدفع؟</h2>
+    <p>الظهور مش الخدمة — الخدمة الأساسية مجانية بالكامل. اللي بتدفع فيه هو إن مكانك يبقى قدام الناس الأول.</p>
+   </div>
+   <div style={{overflowX:'auto',border:'1px solid #eee4df',borderRadius:16,background:'#fff'}}>
+    <table style={{width:'100%',borderCollapse:'collapse',fontSize:14,minWidth:520}}>
+     <thead><tr style={{background:'#f7efe8',color:'#8b3034'}}>
+      <th style={{textAlign:'start',padding:'12px 14px',fontWeight:800}}>الميزة</th>
+      <th style={{padding:'12px 14px',fontWeight:800}}>أساسي (مجاني)</th>
+      <th style={{padding:'12px 14px',fontWeight:800}}>مميّز ٤٩٩ ج</th>
+      <th style={{padding:'12px 14px',fontWeight:800}}>شريك ١٤٩٩ ج</th>
+     </tr></thead>
+     <tbody>
+      {[
+        ['صفحة مكان كاملة (صور + وصف + مواعيد)','✓','✓','✓'],
+        ['ظهور في نتائج البحث والخريطة','✓','✓','✓'],
+        ['منيو بأصناف وأسعار أو صورة/PDF','✓','✓','✓'],
+        ['أزرار اتصال وواتساب واتجاهات','✓','✓','✓'],
+        ['ترتيب أول في الرئيسية والتصنيفات','—','✓','✓'],
+        ['شارة «مكان مميّز»','—','✓','✓'],
+        ['مكان ثابت في الواجهة + بانر','—','—','✓'],
+        ['أولوية عرض العروض والمناسبات','—','—','✓']
+      ].map((row)=>(
+       <tr key={row[0]} style={{borderTop:'1px solid #f1e7e0'}}>
+        {row.map((cell,i)=><td key={i} style={{padding:'11px 14px',textAlign:i===0?'start':'center',color:cell==='—'?'#c0b4ac':'#3f3934',fontWeight:i===0?700:600}}>{cell}</td>)}
+       </tr>))}
+     </tbody>
+    </table>
+   </div>
+   <p className="adv-note">أول ١٠٠ مكان مجانًا بالكامل — والترقية اختيارية في أي وقت.</p>
   </section>
 
   <section className="info-wrap info-section">
