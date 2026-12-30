@@ -1,8 +1,8 @@
 'use client';
 import {useEffect, useMemo, useState} from 'react';
-import {Plus, Trash2, Upload, ClipboardPaste, Save} from 'lucide-react';
+import {Plus, Trash2, Upload, ClipboardPaste, Save, ImagePlus} from 'lucide-react';
 
-type Item = {name: string; price: string; description?: string; section?: string};
+type Item = {name: string; price: string; description?: string; section?: string; image?: string};
 type Place = {id: string; name: string};
 
 const SEP = /\t|,|;|\|/;
@@ -17,6 +17,23 @@ function parseRows(text: string): Item[] {
   }).filter((i) => i.name && !/^(الصنف|الاسم|name|item)$/i.test(i.name));
 }
 
+// ضغط الصورة في المتصفح قبل الرفع: أقصى 1400 بكسل وJPEG — عشان الملفات
+// الكبيرة متبقاش مشكلة ولا تستهلك تخزين ولا تبطّأ الصفحة على الموبايل.
+async function compressImage(file: File): Promise<Blob> {
+  if (file.size < 400 * 1024 && file.type === 'image/jpeg') return file;
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return file;
+  const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return file;
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+  return blob ?? file;
+}
+
 export default function OwnerMenuEditor() {
   const [places, setPlaces] = useState<Place[]>([]);
   const [place, setPlace] = useState('');
@@ -27,6 +44,7 @@ export default function OwnerMenuEditor() {
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [section, setSection] = useState('');
+  const [uploading, setUploading] = useState<number | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -75,6 +93,22 @@ export default function OwnerMenuEditor() {
     setMsg(`اتضاف ${spread.length} صنف — راجعهم وبعدين احفظ`);
     setPaste('');
   }
+  async function uploadImage(idx: number, file: File) {
+    if (!place) return;
+    setUploading(idx); setMsg('');
+    try {
+      const blob = await compressImage(file);
+      const data = new FormData();
+      data.append('place', place);
+      data.append('file', new File([blob], 'item.jpg', {type: blob.type || 'image/jpeg'}));
+      const res = await fetch('/api/owner/media', {method: 'POST', body: data});
+      const out = await res.json().catch(() => null);
+      if (!res.ok || !out?.url) setMsg(out?.error || 'تعذّر رفع الصورة');
+      else { update(idx, {image: out.url}); setMsg('صورة الصنف اترفعت — دوس احفظ المنيو'); }
+    } catch { setMsg('تعذّر رفع الصورة'); }
+    setUploading(null);
+  }
+
   async function save() {
     if (busy) return;
     setBusy(true); setMsg('');
@@ -143,10 +177,14 @@ export default function OwnerMenuEditor() {
     </div>}
     {sections.map((sec) => bySection(sec).length > 0 && <div key={sec} style={{background: '#fff', border: '1px solid #ece3dc', borderRadius: 16, padding: 12, display: 'grid', gap: 8}}>
       <strong style={{fontSize: 13, color: '#8b3034'}}>{sec} · {bySection(sec).length} صنف</strong>
-      {items.map((it, idx) => ((it.section || 'من غير قسم') === sec) && <div key={idx} className="menu-item-row" style={{display: 'grid', gridTemplateColumns: '1.6fr .7fr .9fr auto', gap: 6, alignItems: 'center'}}>
+      {items.map((it, idx) => ((it.section || 'من غير قسم') === sec) && <div key={idx} className="menu-item-row" style={{display: 'grid', gridTemplateColumns: '1.4fr .6fr .8fr 40px auto', gap: 6, alignItems: 'center'}}>
         <input value={it.name} onChange={(e) => update(idx, {name: e.target.value})} placeholder="اسم الصنف" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <input value={it.price} onChange={(e) => update(idx, {price: e.target.value})} placeholder="السعر" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <input value={it.section || ''} onChange={(e) => update(idx, {section: e.target.value})} placeholder="القسم" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
+        <label title="صورة الصنف" style={{display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 10, border: '1.5px dashed #d8c4b8', background: '#fffdfa', cursor: 'pointer', overflow: 'hidden', flex: 'none'}}>
+          {uploading === idx ? <span style={{fontSize: 10, color: '#8b3034'}}>…</span> : it.image ? <img src={it.image} alt="" width={40} height={40} style={{objectFit: 'cover'}}/> : <ImagePlus size={16} color="#a43d3f"/>}
+          <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(idx, f); e.currentTarget.value = ''; }}/>
+        </label>
         <button type="button" onClick={() => removeItem(idx)} aria-label="حذف" style={{border: 0, background: 'none', color: '#b3403f', cursor: 'pointer'}}><Trash2 size={16}/></button>
       </div>)}
     </div>)}
