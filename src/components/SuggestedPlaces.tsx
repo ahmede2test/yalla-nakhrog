@@ -53,6 +53,14 @@ type Props = {
 export default function SuggestedPlaces({places, layout = 'carousel', onRemove}: Props){
  const trackRef = useRef<HTMLDivElement|null>(null);
  const [paused, setPaused] = useState(false);
+ const [badges,setBadges]=useState<Record<string,{verified?:boolean;plan?:string}>>({});
+ useEffect(()=>{
+  const ids=(places??[]).map((p:any)=>p.id).filter(Boolean).slice(0,40);
+  if(!ids.length)return;
+  let alive=true;
+  fetch(`/api/place-badges?ids=${ids.join(',')}`).then(r=>r.ok?r.json():null).then(d=>{if(alive&&d)setBadges(d)}).catch(()=>{});
+  return ()=>{alive=false};
+ },[places?.length]);
  const pausedRef = useRef(false);
  const resumeTimerRef = useRef<number | undefined>(undefined);
  useEffect(()=>{ pausedRef.current = paused; },[paused]);
@@ -127,8 +135,9 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   const photo = `/api/places/${p.id}/image?n=0&v=2&w=640`;
   const avatar = `/api/places/${p.id}/image?n=0&v=2&w=112`;
   const openStatus = computeOpenStatus(p.openingHours ?? undefined);
-  return <article key={p.id} className="sug-card">
-   <div className="sug-media">
+  const b=badges[p.id];const plan=b?.plan&&b.plan!=='free'?b.plan:null;
+  return <article key={p.id} className={"sug-card"+(plan==='partner'?" is-partner":"")+(plan==='featured'?" is-featured":"")+(b?.verified?" is-verified":"")}>
+   <div className="sug-media">{plan&&<span className={"sug-plan-ribbon"+(plan==='partner'?" is-partner":"")}>{plan==='partner'?'شريك النجاح':'مكان مميّز'}</span>}
     <span className="sug-photo">{hasPhoto ? <img src={photo} alt={`صورة ${p.name}`} loading="lazy" width={800} height={450}/> : <span className={`reviewed-placeholder reviewed-placeholder-${p.category} sug-fallback`} style={{background: fallbackBackground(p.category, p.id)}} role="img" aria-label="صورة توضيحية للمكان"><span style={{color:'#fff',position:'relative',zIndex:3,display:'flex',filter:'drop-shadow(0 4px 14px rgba(0,0,0,.35))'}}><CategoryIcon category={p.category} size={72}/></span><span className="sug-fallback-mark" aria-hidden="true"><CategoryIcon category={p.category} size={120}/></span><span className="sug-fallback-word" style={{position:'absolute',bottom:12,insetInlineStart:14,color:'#fff',fontWeight:800,fontSize:13,zIndex:3,textShadow:'0 1px 8px rgba(0,0,0,.35)'}} aria-hidden="true">{CATEGORY_LABELS[p.category]}</span></span>}</span>
     <span className="sug-chips">
      <span className="sug-chip">شبين الكوم</span>
@@ -137,7 +146,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
     <span className="sug-circle" aria-hidden="true">{hasPhoto ? <img src={avatar} alt="" loading="lazy" width={56} height={56}/> : <CategoryIcon category={p.category} size={26}/>}</span>
    </div>
    <div className="sug-body">
-    <h3 className="sug-name"><Link href={`/catalog/${p.id}`}>{p.name}</Link></h3>
+    <h3 className="sug-name"><Link href={`/catalog/${p.id}`}>{p.name}</Link>{b?.verified?<span className="pd-verified" title="مكان موثّق"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 0.5 L12.4 3.4 L15.4 2.2 L15.9 5.4 L19 5.6 L18 8.6 L20.6 10.5 L18.5 12.8 L19.9 15.6 L16.9 16.4 L16.8 19.5 L13.7 19.2 L12 21.5 L11 19.9 L10 21.5 L8.3 19.2 L5.2 19.5 L5.1 16.4 L2.1 15.6 L3.5 12.8 L1.4 10.5 L4 8.6 L3 5.6 L6.1 5.4 L6.6 2.2 L9.6 3.4 Z" fill="#1877F2"/><path d="M7 11.3l3 3 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>:null}</h3>
     {(p.reviewCount??0)>0&&p.rating!=null&&<div className="sug-rating" aria-label={`تقييم ${p.rating} من 5 من ${p.reviewCount}`}><span className="sug-stars" aria-hidden="true">{'★'.repeat(Math.round(p.rating))}<i>{'★'.repeat(5-Math.round(p.rating))}</i></span><b>{p.rating.toFixed(1)}</b><span className="sug-rating-n">{reviewsLabel(p.reviewCount!)}</span></div>}
     {p.description && <p className="sug-desc">{p.description}</p>}
     <div className="sug-foot">

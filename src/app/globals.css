@@ -1995,3 +1995,15 @@ html{scroll-padding-top:104px}
 
 /* شريط شريك النجاح جوه المحتوى — مش فوق الهيدر */
 .partner-strip{position:relative;z-index:1;margin:4px 0 14px!important;max-width:none!important}
+
+/* فرق قوي بين الباقات على الكارت: شريك = ذهبي + ربون، مميّز = عنابي، مجاني = عادي */
+.sug-card.is-verified{border-color:#cfe3ff}
+.sug-card.is-featured{border:2px solid var(--color-primary);box-shadow:0 12px 28px rgba(164,61,63,.18)}
+.sug-card.is-partner{border:2px solid #c9a227;box-shadow:0 14px 34px rgba(201,162,39,.28)}
+.sug-plan-ribbon{position:absolute;top:10px;inset-inline-start:10px;z-index:3;background:var(--color-primary);color:#fff;font-size:11.5px;font-weight:900;padding:5px 11px;border-radius:999px;letter-spacing:.2px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.sug-plan-ribbon.is-partner{background:linear-gradient(135deg,#c9a227,#8f6f10);color:#fff}
+.sug-card.is-partner .sug-name a{color:#8f6f10}
+.sug-card.is-featured .sug-name a{color:var(--color-primary)}
+.sug-card .pd-verified svg{width:20px;height:20px}
+.card-plan{margin-inline-start:6px;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#fdeaea;color:#a43d3f;border:1px solid #f3c9c9;vertical-align:middle}
+.card-plan.is-partner{background:#fdf6e0;color:#8f6f10;border-color:#e8d69a}
