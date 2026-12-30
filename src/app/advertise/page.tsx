@@ -5,7 +5,7 @@ import { ArrowLeft, Crown, Image as ImageIcon, Megaphone, Search, Sparkles } fro
 
 export const metadata: Metadata = {
  alternates: { canonical: '/advertise' },
- title: 'خدمات إعلانية وباقات أصحاب الأماكن | يلا نخرج',
+ title: 'إعلان مطعمك أو كافيهك في شبين الكوم — باقات أصحاب الأماكن | يلا نخرج',
  description: 'خلّي مكانك يتشاف أكتر في دليل يلا نخرج: ظهور مميز في الواجهة والبحث وباقات إعلانية لأصحاب الأماكن في شبين الكوم.',
 };
 
