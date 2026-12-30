@@ -12,7 +12,7 @@ export default function PartnerStrip({place}: {place: {id: string; name: string;
       <span className="partner-strip-body">
         <span className="partner-strip-tag"><BadgeCheck size={14}/> شريك النجاح</span>
         <b className="partner-strip-name">{place.name}</b>
-        {place.description && <span className="partner-strip-desc">{place.description.slice(0, 80)}</span>}
+        {place.description && <span className="partner-strip-desc">{place.description}</span>}
       </span>
       <span className="partner-strip-go">شوف المكان <ArrowLeft size={16}/></span>
     </Link>
