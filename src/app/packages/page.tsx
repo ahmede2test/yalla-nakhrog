@@ -6,7 +6,7 @@ import {SITE_PHONE_DISPLAY, SITE_PHONE_TEL, SITE_WHATSAPP} from '@/lib/site-cont
 
 export const metadata: Metadata = {
   alternates: {canonical: '/packages'},
-  title: 'الباقات والأسعار | يلا نخرج',
+  title: 'باقات إعلان أصحاب المطاعم والكافيهات في شبين الكوم | يلا نخرج',
   description: 'باقات يلا نخرج لأصحاب الأماكن: إدراج مجاني بالكامل، وباقة مميّزة للظهور الأول وشريك النجاح للمكان الثابت. بدون عمولة.',
 };
 

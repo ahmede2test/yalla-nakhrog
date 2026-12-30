@@ -6,7 +6,7 @@ import {demoPlaces} from '@/lib/server/demo-store';
 import {productionCatalogFallback} from '@/lib/server/public-catalog-mode';
 import {productionCatalogEnabled,readProductionCatalog,readProductionCounts} from '@/lib/server/production-catalog';
 export const dynamic='force-dynamic';
-export const metadata: Metadata = { title: 'استكشف الأماكن | يلا نخرج', description: 'تصفّح مطاعم وكافيهات وأماكن الخروج المنشورة بعد المراجعة في شبين الكوم والمنوفية — بالصور الحقيقية والمواعيد والخريطة. ابحث وفلتر حسب النوع والمكان واكتشف خروجاتك الجاية.', alternates: { canonical: '/explore' } };
+export const metadata: Metadata = { title: 'مطاعم وكافيهات شبين الكوم — أماكن الخروج | يلا نخرج', description: 'تصفّح مطاعم وكافيهات وأماكن الخروج المنشورة بعد المراجعة في شبين الكوم والمنوفية — بالصور الحقيقية والمواعيد والخريطة. ابحث وفلتر حسب النوع والمكان واكتشف خروجاتك الجاية.', alternates: { canonical: '/explore' } };
 export default async function Page({searchParams}:{searchParams:Promise<{q?:string|string[];category?:string|string[];page?:string|string[]}>}){
  if(productionCatalogFallback()){
   if(!productionCatalogEnabled())return <ReviewedExplore places={[]} query="" category="الكل" page={1} hasNext={false} unavailable/>;
