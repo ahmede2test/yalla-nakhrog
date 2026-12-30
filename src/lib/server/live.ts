@@ -87,6 +87,20 @@ function rpcFailure(error:{code?:string},op:Op,respond:(d:unknown,s:number)=>Res
  return respond({error:'تعذّرت العملية'},503);
 }
 
+
+// قراءة متسامحة: أي صف مش مظبوط بيتشال لوحده بدل ما يفشل الطلب كله
+// (ده اللي كان بيسقّط مساحة صاحب المكان لما صنف فيه section=null).
+function safeList<T>(schema:z.ZodType<T>,data:unknown,limit=200):T[]{
+ const rows=Array.isArray(data)?data:[];
+ const out:T[]=[];
+ for(const row of rows){
+  const parsed=schema.safeParse(row);
+  if(parsed.success)out.push(parsed.data);
+  else if(out.length<limit)console.error('Row skipped:',parsed.error.issues[0]?.path?.join('.')||'',parsed.error.issues[0]?.message||'');
+ }
+ return out.slice(0,limit);
+}
+
 export async function handleLiveJourney(req:NextRequest,op:Op,rawId?:string){
  const session=await liveSession(req);
  if(!session)return accountResponse({error:'يلزم تسجيل الدخول'},401);
@@ -141,10 +155,10 @@ export async function handleLiveJourney(req:NextRequest,op:Op,rawId?:string){
   }
   const {data,error}=await client.rpc(name,args);
   if(error)return rpcFailure(error,op,respond);
-  if(op==='draft-list')return respond({drafts:z.array(draftOut).max(200).parse(data)},200);
-  if(op==='submission-list')return respond({submissions:z.array(submissionOut).max(200).parse(data)},200);
-  if(op==='review-list')return respond({submissions:z.array(reviewOut).max(200).parse(data)},200);
-  if(op==='publication-list')return respond({publications:z.array(z.object({id:z.string().uuid(),name:z.string(),visible:z.boolean()})).max(200).parse(data)},200);
+  if(op==='draft-list')return respond({drafts:safeList(draftOut,data)},200);
+  if(op==='submission-list')return respond({submissions:safeList(submissionOut,data)},200);
+  if(op==='review-list')return respond({submissions:safeList(reviewOut,data)},200);
+  if(op==='publication-list')return respond({publications:safeList(z.object({id:z.string().uuid(),name:z.string(),visible:z.boolean()}),data)},200);
   if(op==='draft-delete')return respond({deleted:true},200);
   if(op==='publication-unpublish')return respond({unpublished:true},200);
   if(op==='review-decide')return respond({decided:true},200);
