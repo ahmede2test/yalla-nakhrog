@@ -19,7 +19,7 @@ import type {SuggestedPlace} from '@/components/SuggestedPlaces';
 import {catalogDetail,catalogEnabled,searchCatalog} from '@/lib/server/catalog';
 import {breadcrumbLd,businessType,ldJson,typeLabel} from '@/lib/seo';
 import {getPublishedMedia} from '@/lib/server/place-media';
-import {readPlaceMenuFile} from '@/lib/server/production-catalog';
+import {readPlaceMenuFile,readPlaceVerified} from '@/lib/server/production-catalog';
 import {z} from 'zod';
 
 export const dynamic='force-dynamic';
@@ -87,6 +87,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  // منيو كامل مرفوع كصورة أو PDF (لو موجود) — بيتعرض قبل الأصناف.
  let menuFile:{url:string;kind:'image'|'pdf'}|null=null;
  try{menuFile=await readPlaceMenuFile(place.id)}catch{menuFile=null}
+ let verified=false;try{verified=await readPlaceVerified(place.id)}catch{verified=false}
  const branches=place.branches??[];
  const todayCairo=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
  const activeOffers=(place.offers??[]).filter(o=>typeof o.starts_on==='string'&&typeof o.ends_on==='string'&&o.starts_on<=todayCairo&&todayCairo<=o.ends_on);
@@ -132,9 +133,9 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    </div>
    <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0&v=2&w=160`} alt="" loading="lazy" width={92} height={92}/>:<CategoryIcon category={place.category} size={38}/>}</span>
    <div className="pd-cover-text">
-    <h1>{place.name}<span className="pd-verified" title="مكان اتراجع ونُشر بواسطة فريق يلا نخرج">✓ مراجَع</span></h1>
+    <h1>{place.name}{verified?<span className="pd-verified" title="مكان موثّق — الملكية متأكدة من صاحب المكان">✓ موثّق</span>:null}</h1>
     <p><CategoryIcon category={place.category} size={17}/>{typeLabel(place.category,place.categories)} · شبين الكوم</p>
-    <a className="pd-owner-link" href="#pd-claim">أنت صاحب المكان؟ وثّق مكانك</a>
+    {verified?null:<a className="pd-owner-link" href="#pd-claim">أنت صاحب المكان؟ وثّق مكانك</a>}
    </div>
    <div className="pd-cover-ctas">
     {telHref&&<a className="pd-cover-cta" href={telHref} data-place-event="call"><Phone size={18}/> اتصل الآن</a>}

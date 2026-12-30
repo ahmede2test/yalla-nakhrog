@@ -15,6 +15,12 @@ const place=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(120
 const input=z.object({query:z.string().max(120),category:z.enum(['','restaurant','cafe','entertainment','food','offers']),offset:z.number().int().min(0).max(9980),id:z.string().uuid().nullable()});
 export type PlaceMenuFile={url:string;kind:'image'|'pdf'}|null;
 
+export async function readPlaceVerified(id:string):Promise<boolean>{
+ if(!productionCatalogEnabled())return false;
+ const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
+ try{const {data,error}=await client.rpc('yn_place_verified',{p_id:id});if(error)return false;return data===true}catch{return false}
+}
+
 export async function readPlaceMenuFile(id:string):Promise<PlaceMenuFile>{
  if(!productionCatalogEnabled())return null;
  const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
