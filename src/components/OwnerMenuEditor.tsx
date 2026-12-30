@@ -128,6 +128,16 @@ export default function OwnerMenuEditor() {
     setMenuBusy(false);
   }
 
+  async function clearMenuFile() {
+    if (!place) return;
+    setMenuBusy(true);
+    try {
+      const res = await fetch('/api/owner/menu/file', {method: 'DELETE', headers: {'content-type': 'application/json'}, body: JSON.stringify({place})});
+      if (res.ok) { setMenuFile(null); setMsg('المنيو الكامل اتشال'); } else setMsg('تعذّر المسح');
+    } catch { setMsg('تعذّر المسح'); }
+    setMenuBusy(false);
+  }
+
   async function uploadImage(idx: number, file: File) {
     if (!place) return;
     setUploading(idx); setMsg('');
@@ -180,6 +190,26 @@ export default function OwnerMenuEditor() {
     </div>
     {msg && <p style={{margin: 0, fontSize: 13, fontWeight: 700, color: msg.startsWith('اتحفظ') || msg.startsWith('اتضاف') ? '#1f7a4d' : '#8b3034'}}>{msg}</p>}
 
+    <div style={{background: '#fff', border: '1.5px dashed #d8c4b8', borderRadius: 16, padding: 16, display: 'grid', gap: 10}}>
+      <strong style={{fontSize: 14}}>منيو كامل بصورة أو PDF — رفعة واحدة</strong>
+      <span style={{fontSize: 12.5, color: '#7d726b', lineHeight: 1.9}}>ارفع صورة المنيو المطبوع أو ملف PDF (لحد ٢٠ ميجا)، وهيظهر في صفحة المكان كامل تحت الأصناف.</span>
+      {menuFile && (menuFile.kind === 'pdf'
+        ? <div style={{display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'}}>
+            <a href={menuFile.url} target="_blank" rel="noreferrer" style={{fontSize: 13, fontWeight: 800, color: '#8b3034'}}>المنيو المرفوع (PDF) — افتحه</a>
+            <button type="button" onClick={() => void clearMenuFile()} style={{border: '1px solid #e3c9c6', background: '#fff', color: '#b3403f', borderRadius: 8, padding: '4px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit'}}>امسح المنيو</button>
+          </div>
+        : <div style={{display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap'}}>
+            <img src={menuFile.url} alt="المنيو المرفوع" style={{width: 120, borderRadius: 10, border: '1px solid #eee4df'}}/>
+            <button type="button" onClick={() => void clearMenuFile()} style={{border: '1px solid #e3c9c6', background: '#fff', color: '#b3403f', borderRadius: 8, padding: '4px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit'}}>امسح المنيو</button>
+          </div>)}
+      <div style={{display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center'}}>
+        <label style={{border: '1.5px solid #d8c4b8', borderRadius: 10, padding: '9px 16px', fontSize: 13, fontWeight: 800, cursor: 'pointer', background: '#fffdfa'}}>
+          {menuBusy ? 'بيرفع…' : menuFile ? 'غيّر المنيو' : 'ارفع المنيو الكامل'}
+          <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadMenuFile(f); e.currentTarget.value = ''; }}/>
+        </label>
+        <span style={{fontSize: 11.5, color: '#a1978f'}}>JPG / PNG / PDF · لحد ٢٠ ميجا</span>
+      </div>
+    </div>
     <details style={{background: '#fff', border: '1px solid #ece3dc', borderRadius: 16, padding: 14}}>
       <summary style={{cursor: 'pointer', fontSize: 14, fontWeight: 800, listStyle: 'none'}}><ClipboardPaste size={15}/> استيراد من إكسل أو أي ملف (اضغط)</summary>
       <div style={{display: 'grid', gap: 10, marginTop: 10}}>
@@ -216,10 +246,13 @@ export default function OwnerMenuEditor() {
         <input value={it.name} onChange={(e) => update(idx, {name: e.target.value})} placeholder="اسم الصنف" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <input value={it.price} onChange={(e) => update(idx, {price: e.target.value})} placeholder="السعر" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <input value={it.section || ''} onChange={(e) => update(idx, {section: e.target.value})} placeholder="القسم" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
-        <label title="صورة الصنف" style={{display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 10, border: '1.5px dashed #d8c4b8', background: '#fffdfa', cursor: 'pointer', overflow: 'hidden', flex: 'none'}}>
+        <div style={{position: 'relative', width: 40, height: 40, flex: 'none'}}>
+        {it.image ? <button type="button" onClick={() => update(idx, {image: ''})} aria-label="امسح صورة الصنف" style={{position: 'absolute', top: -6, insetInlineStart: -6, zIndex: 2, width: 18, height: 18, borderRadius: '50%', border: 0, background: '#b3403f', color: '#fff', fontSize: 11, lineHeight: 1, cursor: 'pointer'}}>×</button> : null}
+        <label title={it.image ? 'غيّر صورة الصنف' : 'أضف صورة الصنف'} style={{display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 10, border: '1.5px dashed #d8c4b8', background: '#fffdfa', cursor: 'pointer', overflow: 'hidden', flex: 'none'}}>
           {uploading === idx ? <span style={{fontSize: 10, color: '#8b3034'}}>…</span> : it.image ? <img src={it.image} alt="" width={40} height={40} style={{objectFit: 'cover'}}/> : <ImagePlus size={16} color="#a43d3f"/>}
           <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(idx, f); e.currentTarget.value = ''; }}/>
         </label>
+        </div>
         <button type="button" onClick={() => removeItem(idx)} aria-label="حذف" style={{border: 0, background: 'none', color: '#b3403f', cursor: 'pointer'}}><Trash2 size={16}/></button>
       </div>)}
     </div>)}
