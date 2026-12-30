@@ -75,18 +75,18 @@ export default function PackagesPage() {
         <span className="info-kicker"><Sparkles size={15}/> المقارنة</span>
         <h2>إيه اللي بيزيد بالظبط؟</h2>
       </div>
-      <div style={{overflowX:'auto',border:'1px solid #eee4df',borderRadius:16,background:'#fff'}}>
-        <table style={{width:'100%',borderCollapse:'collapse',fontSize:14,minWidth:540}}>
+      <div className="pkg-table-wrap">
+        <table className="pkg-table">
           <thead><tr style={{background:'#f7efe8',color:'#8b3034'}}>
-            <th style={{textAlign:'start',padding:'12px 14px',fontWeight:800}}>الميزة</th>
-            <th style={{padding:'12px 14px',fontWeight:800}}>أساسي</th>
-            <th style={{padding:'12px 14px',fontWeight:800}}>مميّز</th>
-            <th style={{padding:'12px 14px',fontWeight:800}}>شريك</th>
+            <th className="pkg-feature">الميزة</th>
+            <th>أساسي</th>
+            <th>مميّز</th>
+            <th>شريك</th>
           </tr></thead>
           <tbody>
             {rows.map((r) => <tr key={r[0]} style={{borderTop:'1px solid #f1e7e0'}}>
-              <td style={{padding:'11px 14px',textAlign:'start',fontWeight:700}}>{r[0]}</td>
-              {r.slice(1).map((c, i) => <td key={i} style={{padding:'11px 14px',textAlign:'center',fontWeight:700,color: c === '—' ? '#c0b4ac' : '#128c4a'}}>{c}</td>)}
+              <td className="pkg-feature">{r[0]}</td>
+              {r.slice(1).map((c, i) => <td key={i} className={c === '—' ? 'is-no' : 'is-yes'}>{c}</td>)}
             </tr>)}
           </tbody>
         </table>
