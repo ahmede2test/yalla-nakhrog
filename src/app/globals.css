@@ -1988,3 +1988,7 @@ html{scroll-padding-top:104px}
 .partner-strip-text b{color:#ffe6a7}
 .partner-strip-go{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#6b2126;border-radius:10px;padding:7px 12px;font-weight:900;white-space:nowrap}
 @media (max-width:640px){.partner-strip{margin-inline:12px;font-size:13px}.partner-strip-go{width:100%;justify-content:center}}
+
+/* شارة التوثيق زي فيسبوك: دايرة زرقاء بعلامة صح — من غير خلفية ولا نص */
+.pd-verified{background:none!important;border:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:middle;margin-inline-start:7px;box-shadow:none!important}
+.pd-verified svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
