@@ -133,7 +133,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    </div>
    <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0&v=2&w=160`} alt="" loading="lazy" width={92} height={92}/>:<CategoryIcon category={place.category} size={38}/>}</span>
    <div className="pd-cover-text">
-    <h1>{place.name}{verified?<span className="pd-verified" title="مكان موثّق — الملكية متأكدة من صاحب المكان">✓ موثّق</span>:null}</h1>
+    <h1>{place.name}{verified?<span className="pd-verified" title="مكان موثّق — الملكية متأكدة من صاحب المكان"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M12 3.2l1.7 1.6 2.2-.5 1 2 2.2.6-.5 2.2 1.6 1.9-1.6 1.9.5 2.2-2.2.6-1 2-2.2-.5L12 20.8l-1.7-1.6-2.2.5-1-2-2.2-.6.5-2.2L3.8 13l1.6-1.9-.5-2.2 2.2-.6 1-2 2.2.5z"/><path fill="none" stroke="#1877F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.3 12.5l2.4 2.4 5-5.1"/></svg>موثّق</span>:null}</h1>
     <p><CategoryIcon category={place.category} size={17}/>{typeLabel(place.category,place.categories)} · شبين الكوم</p>
     {verified?null:<a className="pd-owner-link" href="#pd-claim">أنت صاحب المكان؟ وثّق مكانك</a>}
    </div>

@@ -19,11 +19,17 @@ const rows: [string, string, string, string][] = [
   ['شارة «مكان مميّز»', '—', '✓', '✓'],
   ['مكان ثابت في الواجهة + بانر داخل الدليل', '—', '—', '✓'],
   ['أولوية عرض العروض والمناسبات', '—', '—', '✓'],
+  ['شارة «موثّق» الزرقاء (توثيق الملكية)', '٢٩٩ ج مرة واحدة', 'مجانًا', 'مجانًا'],
 ];
 
 export default function PackagesPage() {
   const wa = SITE_WHATSAPP('عايز أعرف تفاصيل باقات يلا نخرج لمكاني');
   return <><SiteHeader realCatalog/><main className="info-page">
+    <a href={SITE_WHATSAPP('عايز أعرف الباقات')} target="_blank" rel="noreferrer" className="pkg-banner">
+      <span className="pkg-banner-tag">عرض الإطلاق</span>
+      <span className="pkg-banner-text"><b>أول ٢٠ مكان مجانًا بالكامل</b> — الإدراج والمنيو والطلبات. والتوثيق الأزرق <b>٢٩٩ ج مرة واحدة</b> أو <b>مجانًا</b> مع الباقة المميّزة.</span>
+      <span className="pkg-banner-cta">كلّمنا واتساب</span>
+    </a>
     <section className="info-hero"><div className="info-wrap">
       <span className="info-kicker"><Crown size={16}/> الباقات</span>
       <h1>باقات <em>يلا نخرج</em></h1>
