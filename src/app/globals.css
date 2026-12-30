@@ -2051,3 +2051,9 @@ html{scroll-padding-top:104px}
 .partner-strip-name{line-height:1.4}
 .partner-strip-desc{max-width:100%;line-height:1.6}
 @media (max-width:600px){.partner-strip{min-height:0;flex-wrap:wrap}.partner-strip-go{width:100%;justify-content:center}}
+
+/* منع أي تعارض فوق صورة الكارت: الشيبس يمين، رِبون الباقة شمال */
+.sug-chips{max-width:calc(100% - 128px)!important;flex-wrap:nowrap!important;overflow:hidden}
+.sug-chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.sug-plan-ribbon{top:10px!important;inset-inline-start:auto!important;inset-inline-end:10px!important;z-index:5}
+.sug-seal{display:none!important}
