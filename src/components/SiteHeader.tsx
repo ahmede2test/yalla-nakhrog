@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLayer } from './useLayer';
 import Link from 'next/link';
 import { BookOpen, ChevronDown, Crown, Heart, MapPin, Megaphone, Menu, Phone, Plus, Search, ShieldCheck, Sparkles, X } from 'lucide-react';
-const destinations:Record<string,string>={'من نحن':'/about','دليل الاستخدام':'/guide','دليل إضافة مكان':'/add-place','خدمات إعلانية':'/advertise','اتصل بنا':'/contact','الباقات':'/packages','توصيات':'/recommendations','سياسة الموقع':'/privacy'};
-const more=['من نحن','دليل الاستخدام','دليل إضافة مكان','خدمات إعلانية','اتصل بنا','الباقات','توصيات','سياسة الموقع'];
-const moreIcons:Record<string,ReactNode>={'من نحن':<Heart size={18}/>,'دليل الاستخدام':<BookOpen size={18}/>,'دليل إضافة مكان':<MapPin size={18}/>,'خدمات إعلانية':<Megaphone size={18}/>,'اتصل بنا':<Phone size={18}/>,'الباقات':<Crown size={18}/>,'توصيات':<Sparkles size={18}/>,'سياسة الموقع':<ShieldCheck size={18}/>};
+const destinations:Record<string,string>={'إدارة الباقات':'/admin/packages','من نحن':'/about','دليل الاستخدام':'/guide','دليل إضافة مكان':'/add-place','خدمات إعلانية':'/advertise','اتصل بنا':'/contact','الباقات':'/packages','توصيات':'/recommendations','سياسة الموقع':'/privacy'};
+const more=['إدارة الباقات','من نحن','دليل الاستخدام','دليل إضافة مكان','خدمات إعلانية','اتصل بنا','الباقات','توصيات','سياسة الموقع'];
+const moreIcons:Record<string,ReactNode>={'إدارة الباقات':<Crown size={18}/>,'من نحن':<Heart size={18}/>,'دليل الاستخدام':<BookOpen size={18}/>,'دليل إضافة مكان':<MapPin size={18}/>,'خدمات إعلانية':<Megaphone size={18}/>,'اتصل بنا':<Phone size={18}/>,'الباقات':<Crown size={18}/>,'توصيات':<Sparkles size={18}/>,'سياسة الموقع':<ShieldCheck size={18}/>};
 let sessionRoleCache: string|null|undefined; let sessionPromise: Promise<string|null|undefined>|null=null;
 export default function SiteHeader({transparentOnTop=false,realCatalog=false}:{transparentOnTop?:boolean;realCatalog?:boolean}){const [open,setOpen]=useState(false);const [message,setMessage]=useState('');const [query,setQuery]=useState('');const [atTop,setAtTop]=useState(true);const [accountRole,setAccountRole]=useState(()=>sessionRoleCache||'');const [accountChecked,setAccountChecked]=useState(()=>sessionRoleCache!==undefined);const navRef=useRef<HTMLElement>(null);const closeMenu=useCallback(()=>setOpen(false),[]);useLayer(open,navRef,closeMenu);
 // حالة الهيدر فوق الهيرو: بتتحدّث من أكتر من مصدر (سكرول/ريزايز/رجوع للصفحة)
