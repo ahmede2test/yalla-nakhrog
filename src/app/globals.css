@@ -2007,3 +2007,19 @@ html{scroll-padding-top:104px}
 .sug-card .pd-verified svg{width:20px;height:20px}
 .card-plan{margin-inline-start:6px;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#fdeaea;color:#a43d3f;border:1px solid #f3c9c9;vertical-align:middle}
 .card-plan.is-partner{background:#fdf6e0;color:#8f6f10;border-color:#e8d69a}
+
+/* الختم الأزرق كمان «بره» على صورة الكارت */
+.sug-seal{position:absolute;top:10px;inset-inline-end:10px;z-index:4;width:30px;height:30px;display:grid;place-items:center;background:#fff;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.sug-seal svg{width:22px;height:22px;display:block}
+
+/* إشعار فصل النت — شكل نضيف بدل الشريط الجاف */
+.offline-notice{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));margin-inline:auto;max-width:520px;z-index:400;display:flex;align-items:center;gap:11px;background:#2b2622;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.28);animation:onSlide .28s ease}
+.offline-notice .on-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.14)}
+.offline-notice .on-copy{display:grid;gap:2px;line-height:1.5;font-size:12.5px}
+.offline-notice .on-copy b{font-size:13.5px;font-weight:900}
+.offline-notice .on-copy span{color:#e6ddd5}
+.offline-notice .on-btn{flex:0 0 auto;background:#fff;color:#2b2622;border:0;border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer}
+.offline-notice.is-back{background:#128c4a}
+.offline-notice.is-back .on-copy span{color:#d6f4e3}
+@keyframes onSlide{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media (max-width:400px){.offline-notice .on-btn{display:none}}
