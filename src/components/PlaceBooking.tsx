@@ -234,7 +234,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
         return (<Fragment key={item.name}>
          {showHead&&<p className="pb-menu-sec-head">{sectionOfMenu(item)}</p>}
          <div className={'pb-menu-row'+(n>0?' is-on':'')}>
-          <span className="pb-menu-name">{item.name}{item.price?<small>{item.price}{n>1&&line>0?` · ${line.toLocaleString('ar-EG')} ج.م`:''}</small>:null}</span>
+          <span className="pb-menu-name">{(item as {image?:string|null}).image?<img className="pb-menu-thumb" src={(item as {image?:string}).image as string} alt="" width={34} height={34} loading="lazy"/>:null}<span>{item.name}{item.price?<small>{item.price}{n>1&&line>0?` · ${line.toLocaleString('ar-EG')} ج.م`:''}</small>:null}</span></span>
           <span className="pb-menu-qty">
            {n>0&&<button type="button" aria-label={`تقليل ${item.name}`} onClick={()=>bump(item.name,-1)}>−</button>}
            {n>0&&<b>{n}</b>}
