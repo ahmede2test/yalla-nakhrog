@@ -41,10 +41,10 @@ export default function PackagesPage() {
     </div></section>
 
     <section className="info-wrap info-section">
-      <div className="adv-grid">
+      <div className="pkg-who-head"><span className="info-kicker"><Sparkles size={15}/> اختار على قدّك</span><h2>إنت مين في التلاتة دول؟</h2><p>مش لازم تدفع عشان تبدأ. ابدأ مجاني، ولما تحس إن المكان محتاج ناس أكتر — اطلع باقة.</p></div><div className="adv-grid">
         <article className="adv-pack">
           <h3>الأساسي</h3>
-          <p className="adv-price">مجاني</p>
+          <p className="adv-price">مجاني</p><p className="adv-who"><span>لمين؟</span> لصاحب مكان جديد عايز يشوف بنفسه إن الحاجة بتنفع قبل ما يدفع مليم.</p>
           <ul>
             <li><Check size={15}/> صفحة كاملة بصورك ومواعيدك</li>
             <li><Check size={15}/> منيو بأصناف وأسعار أو صورة/PDF</li>
@@ -55,7 +55,7 @@ export default function PackagesPage() {
         <article className="adv-pack is-featured">
           <span className="adv-badge">الأكثر طلبًا</span>
           <h3>المميّز</h3>
-          <p className="adv-price">٤٩٩ ج <small>/ شهريًا</small></p>
+          <p className="adv-price">٤٩٩ ج <small>/ شهريًا</small></p><p className="adv-who"><span>لمين؟</span> لمكان شغال وعايز ناس أكتر تشوفه — يطلع الأول قبل اللي جنبه.</p>
           <ul>
             <li><Check size={15}/> كل مزايا الأساسي</li>
             <li><Check size={15}/> ترتيب أول في الرئيسية والتصنيفات</li>
@@ -65,7 +65,7 @@ export default function PackagesPage() {
         </article>
         <article className="adv-pack">
           <h3>شريك النجاح</h3>
-          <p className="adv-price">١٤٩٩ ج <small>/ شهريًا</small></p>
+          <p className="adv-price">١٤٩٩ ج <small>/ شهريًا</small></p><p className="adv-who"><span>لمين؟</span> لمكان عايز يبني اسم كبير — أول حاجة في الرئيسية + التوثيق الأزرق مجانًا.</p>
           <ul>
             <li><Check size={15}/> كل مزايا المميّز</li>
             <li><Check size={15}/> مكان ثابت في الواجهة + بانر</li>
