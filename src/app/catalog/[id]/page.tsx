@@ -19,6 +19,7 @@ import type {SuggestedPlace} from '@/components/SuggestedPlaces';
 import {catalogDetail,catalogEnabled,searchCatalog} from '@/lib/server/catalog';
 import {breadcrumbLd,businessType,ldJson,typeLabel} from '@/lib/seo';
 import {getPublishedMedia} from '@/lib/server/place-media';
+import {readPlaceMenuFile} from '@/lib/server/production-catalog';
 import {z} from 'zod';
 
 export const dynamic='force-dynamic';
@@ -83,6 +84,9 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
  })():undefined;
  const placeLd={'@context':'https://schema.org','@type':(place.categories?.length?place.categories:[place.category]).map(businessType),name:place.name,description:place.description||undefined,image:imageCount>0?Array.from({length:Math.min(4,imageCount)},(_,i)=>`https://yalla-nakhrog.vercel.app/api/places/${place.id}/image?n=${i}&v=2`):undefined,url:`https://yalla-nakhrog.vercel.app/catalog/${place.id}`,telephone:place.phone||undefined,servesCuisine:ldCatAr,address:{'@type':'PostalAddress',streetAddress:place.address||undefined,addressLocality:'شبين الكوم',addressRegion:'المنوفية',addressCountry:'EG'},...(hasCoords?{geo:{'@type':'GeoCoordinates',latitude:place.latitude as number,longitude:place.longitude as number}}:{}),...(ldHours?{openingHoursSpecification:ldHours}:{}),...(place.facebook_url||place.instagram_url||place.website_url?{sameAs:[place.facebook_url,place.instagram_url,place.website_url].filter(Boolean) as string[]}:{}),...(hasCoords?{hasMap:`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}:{})};
  const menuItems=place.menuItems??place.menu_items??[];
+ // منيو كامل مرفوع كصورة أو PDF (لو موجود) — بيتعرض قبل الأصناف.
+ let menuFile:{url:string;kind:'image'|'pdf'}|null=null;
+ try{menuFile=await readPlaceMenuFile(place.id)}catch{menuFile=null}
  const branches=place.branches??[];
  const todayCairo=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
  const activeOffers=(place.offers??[]).filter(o=>typeof o.starts_on==='string'&&typeof o.ends_on==='string'&&o.starts_on<=todayCairo&&todayCairo<=o.ends_on);
@@ -247,8 +251,11 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
      <p>البيانات كما أرسلها صاحب المكان، وراجعها مدير الموقع ووافق على نشرها في دليل يلا نخرج. لا يظهر أي مكان للعامة قبل المراجعة.</p>
     </section>
    </>}
-   menu={(menuItems.length>0||publishedMedia.menuMime)?<section className="pd-card" id="pd-menu" aria-label="منيو المكان">
-     <CardTitle icon={ClipboardList}>المنيو</CardTitle>{publishedMedia.menuMime&&<div className="pd-menu-file">{publishedMedia.menuMime==='application/pdf'?<iframe className="pd-menu-frame" title="ملف منيو المكان" src={`/api/places/${place.id}/menu-file`}/>:<img className="pd-menu-img" src={`/api/places/${place.id}/menu-file`} alt="منيو المكان"/>}<a className="pd-menu-file-link" href={`/api/places/${place.id}/menu-file`} target="_blank" rel="noreferrer">فتح ملف المنيو</a></div>}
+   menu={(menuItems.length>0||publishedMedia.menuMime||menuFile)?<section className="pd-card" id="pd-menu" aria-label="منيو المكان">
+     <CardTitle icon={ClipboardList}>المنيو</CardTitle>
+     {menuFile&&(menuFile.kind==='pdf'
+       ?<a className="pd-menu-file" href={menuFile.url} target="_blank" rel="noopener noreferrer nofollow">افتح المنيو كامل (PDF)</a>
+       :<a className="pd-menu-file" href={menuFile.url} target="_blank" rel="noopener noreferrer nofollow"><img src={menuFile.url} alt={`منيو ${place.name}`} loading="lazy" style={{width:'100%',height:'auto',borderRadius:12}}/></a>)}{publishedMedia.menuMime&&<div className="pd-menu-file">{publishedMedia.menuMime==='application/pdf'?<iframe className="pd-menu-frame" title="ملف منيو المكان" src={`/api/places/${place.id}/menu-file`}/>:<img className="pd-menu-img" src={`/api/places/${place.id}/menu-file`} alt="منيو المكان"/>}<a className="pd-menu-file-link" href={`/api/places/${place.id}/menu-file`} target="_blank" rel="noreferrer">فتح ملف المنيو</a></div>}
      {menuItems.length>0&&(()=>{const groups:Record<string,typeof menuItems>={};menuItems.forEach(m=>{const sec=(((m as {section?:string}).section)||'').trim()||'المنيو';(groups[sec]=groups[sec]||[]).push(m)});const keys=Object.keys(groups);return <div className="pd-menu-list">{keys.map(sec=><div key={sec}>{keys.length>1&&<h4 className="pd-menu-section">{sec}</h4>}<ul className="pd-menu-plain">{groups[sec].map((item,i)=>(
       <li key={i} className="pd-menu-item">
        <span className="pd-menu-text"><strong>{item.name}</strong>{item.description&&<small>{item.description}</small>}</span>
