@@ -49,7 +49,7 @@ export default function OwnerWorkspace({enabled,imagesEnabled=false,extrasEnable
   }
   if(!active)return;
   setLoading(false);
-  if(!dataOk){setLoadError(true);toast('مش قادرين نحمّل بيانات مساحتك دلوقتي — الاتصال قطع. بياناتك المحفوظة زي ما هي.','error',{label:'حاول تاني',onClick:()=>window.location.reload()})}
+  if(!dataOk){setLoadError(true);toast(typeof navigator!=='undefined'&&navigator.onLine===false?'مفيش اتصال بالنت دلوقتي — بيانات مساحتك هتظهر أول ما الشبكة ترجع.':'السيرفر مش مستجيب دلوقتي — بياناتك زي ما هي، جرّب كمان شوية.','error',{label:'حاول تاني',onClick:()=>window.location.reload()})}
  })();return()=>{active=false}},[enabled,refresh]);
 const [role,setRole]=useState('');const [placeQuery,setPlaceQuery]=useState('');const [openMenu,setOpenMenu]=useState<string|null>(null);const [totals,setTotals]=useState<{views:number;interactions:number;perPlace:number[];byPlace:Record<string,number>}|null>(null);useEffect(()=>{if(!live||!signed)return;let active=true;(async()=>{try{const res=await fetch('/api/owner/analytics',{cache:'no-store'});if(!res.ok)return;const data=await res.json().catch(()=>null);const rows=Array.isArray(data?.analytics)?data.analytics:[];if(!active)return;setTotals({views:rows.reduce((a:number,r:any)=>a+(r.views||0),0),interactions:rows.reduce((a:number,r:any)=>a+(r.calls||0)+(r.directions||0)+(r.visitor_messages||0),0),perPlace:rows.map((r:any)=>r.views||0).slice(0,7),byPlace:Object.fromEntries(rows.map((r:any)=>[r.place_id,r.views||0]))})}catch{if(active)setTotals(null)}})();return()=>{active=false}},[live,signed]); async function pageList(kind:'draft'|'submission',first=false){
   if(busy)return;setBusy(true);setError('');
