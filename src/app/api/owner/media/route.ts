@@ -6,8 +6,9 @@ import {liveClient, liveEnabled, liveSession} from '@/lib/server/live';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_BYTES = 6 * 1024 * 1024; // 6MB للصورة بعد الضغط من المتصفح
+const IMAGES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const FILES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+const MAX_BYTES = 20 * 1024 * 1024; // 20MB لمنيو كامل (صورة أو PDF)
 
 // رفع صورة صنف: بنرفعها على مخزن المنصة في فولدر المستخدم نفسه،
 // والمسار بيتحقق من ملكية المكان قبل الرفع (ممنوع حد يرفع في فولدر غيره).
@@ -25,8 +26,11 @@ export async function POST(req: NextRequest) {
   if (!place.success) return accountResponse({error: 'اختار المكان الأول'}, 400);
   const file = form.get('file');
   if (!(file instanceof File)) return accountResponse({error: 'مفيش ملف'}, 400);
-  if (!ALLOWED.has(file.type)) return accountResponse({error: 'الصور المسموحة: JPG أو PNG أو WebP'}, 415);
-  if (file.size > MAX_BYTES) return accountResponse({error: 'الصورة كبيرة أوي — أقصى حجم 6 ميجا'}, 413);
+  const isFile = form.get('kind') === 'file';
+  const allowed = isFile ? FILES : IMAGES;
+  const maxBytes = isFile ? MAX_BYTES : 6 * 1024 * 1024;
+  if (!allowed.has(file.type)) return accountResponse({error: isFile ? 'الملف لازم يكون صورة أو PDF' : 'الصور المسموحة: JPG أو PNG أو WebP'}, 415);
+  if (file.size > maxBytes) return accountResponse({error: `الملف كبير أوي — أقصى حجم ${Math.round(maxBytes / (1024 * 1024))} ميجا`}, 413);
 
   const client = liveClient(session.token);
   try {
@@ -38,8 +42,8 @@ export async function POST(req: NextRequest) {
     return accountResponse({error: 'تعذّر التحقق من المكان'}, 503, session.updates);
   }
 
-  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-  const path = `${session.userId}/${place.data}/item-${Date.now()}.${ext}`;
+  const ext = file.type === 'application/pdf' ? 'pdf' : file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${session.userId}/${place.data}/${isFile ? 'menu' : 'item'}-${Date.now()}.${ext}`;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const up = await liveClient(session.token).storage.from('place-media').upload(path, bytes, {contentType: file.type, upsert: true, cacheControl: '31536000'});

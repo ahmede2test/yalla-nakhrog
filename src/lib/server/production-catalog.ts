@@ -13,6 +13,18 @@ export function productionCatalogEnabled(){
 }
 const place=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(120),category:z.enum(['restaurant','cafe','entertainment']),address:z.string().max(500),description:z.string().max(3000),phone:z.string().max(30).optional(),hours:z.string().max(500).optional(),latitude:z.number().finite().nullable().optional(),longitude:z.number().finite().nullable().optional(),image_count:z.number().int().min(0).optional(),video_url:z.string().max(500).optional(),facebook_url:z.string().max(500).optional(),instagram_url:z.string().max(500).optional(),website_url:z.string().max(500).optional(),opening_hours:z.object({always24:z.boolean().optional(),from:z.string().max(5).optional(),to:z.string().max(5).optional(),days:z.array(z.number().int().min(1).max(7)).max(7).optional()}).nullable().optional(),menu_items:z.array(z.object({name:z.string().max(120),price:z.string().max(60).nullish().transform(v=>v??''),description:z.string().max(300).nullish(),section:z.string().max(60).nullish(),image:z.string().max(500).nullish()})).max(300).nullable().optional(),branches:z.array(z.object({name:z.string().max(200),address:z.string().max(600)})).max(20).nullable().optional(),offers:z.array(z.object({title:z.string().max(200),description:z.string().max(1200),starts_on:z.string().max(20),ends_on:z.string().max(20)})).max(20).nullable().optional(),amenities:z.array(z.string().max(40)).max(14).nullable().optional(),categories:z.array(z.enum(['restaurant','cafe','entertainment'])).max(3).nullable().optional()});
 const input=z.object({query:z.string().max(120),category:z.enum(['','restaurant','cafe','entertainment','food','offers']),offset:z.number().int().min(0).max(9980),id:z.string().uuid().nullable()});
+export type PlaceMenuFile={url:string;kind:'image'|'pdf'}|null;
+
+export async function readPlaceMenuFile(id:string):Promise<PlaceMenuFile>{
+ if(!productionCatalogEnabled())return null;
+ const client=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:providerFetch}});
+ const {data,error}=await client.rpc('yn_place_menu_file',{p_id:id});
+ if(error)return null;
+ const parsed=z.object({url:z.string().max(600).nullable().optional(),kind:z.enum(['image','pdf']).optional()}).safeParse(data);
+ if(!parsed.success||!parsed.data.url)return null;
+ return {url:parsed.data.url,kind:parsed.data.kind==='pdf'?'pdf':'image'};
+}
+
 export async function readProductionCatalog(query:string,category:string,offset:number,id:string|null){
  if(!productionCatalogEnabled())throw new Error('Production catalog unavailable');
  const args=input.parse({query,category,offset,id});

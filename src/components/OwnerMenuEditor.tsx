@@ -45,6 +45,8 @@ export default function OwnerMenuEditor() {
   const [dirty, setDirty] = useState(false);
   const [section, setSection] = useState('');
   const [uploading, setUploading] = useState<number | null>(null);
+  const [menuFile, setMenuFile] = useState<{url: string; kind: 'image' | 'pdf'} | null>(null);
+  const [menuBusy, setMenuBusy] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -93,6 +95,39 @@ export default function OwnerMenuEditor() {
     setMsg(`اتضاف ${spread.length} صنف — راجعهم وبعدين احفظ`);
     setPaste('');
   }
+  // منيو كامل: صورة واحدة أو PDF — بيترفع مرة واحدة وبيظهر في صفحة المكان.
+  useEffect(() => {
+    if (!place) return;
+    let alive = true;
+    fetch(`/api/owner/menu/file?place=${encodeURIComponent(place)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && d?.url) setMenuFile({url: d.url, kind: d.kind === 'pdf' ? 'pdf' : 'image'}); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [place]);
+
+  async function uploadMenuFile(file: File) {
+    if (!place) return;
+    setMenuBusy(true); setMsg('');
+    try {
+      const isPdf = file.type === 'application/pdf';
+      const blob = isPdf ? file : await compressImage(file);
+      const data = new FormData();
+      data.append('place', place);
+      data.append('kind', 'file');
+      data.append('file', new File([blob], isPdf ? 'menu.pdf' : 'menu.jpg', {type: isPdf ? 'application/pdf' : 'image/jpeg'}));
+      const up = await fetch('/api/owner/media', {method: 'POST', body: data});
+      const upOut = await up.json().catch(() => null);
+      if (!up.ok || !upOut?.url) { setMsg(upOut?.error || 'تعذّر رفع المنيو'); setMenuBusy(false); return; }
+      const saved = await fetch('/api/owner/menu/file', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({place, url: upOut.url, kind: isPdf ? 'pdf' : 'image'})});
+      const savedOut = await saved.json().catch(() => null);
+      if (!saved.ok) { setMsg(savedOut?.error || 'تعذّر حفظ المنيو'); setMenuBusy(false); return; }
+      setMenuFile({url: upOut.url, kind: isPdf ? 'pdf' : 'image'});
+      setMsg('المنيو الكامل اتحفظ — ظاهر في صفحة المكان');
+    } catch { setMsg('تعذّر رفع المنيو'); }
+    setMenuBusy(false);
+  }
+
   async function uploadImage(idx: number, file: File) {
     if (!place) return;
     setUploading(idx); setMsg('');
