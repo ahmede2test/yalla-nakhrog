@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import SiteHeader from './SiteHeader';
+import PartnerStrip from './PartnerStrip';
 import {useFavorites} from './useFavorites';
 import { imageSrcSet } from '@/lib/images';
 import type { DemoPlace } from '@/lib/demo';
@@ -20,7 +21,7 @@ const categories: {name:'مطاعم' | 'كافيهات' | 'ترفيه'; en:strin
 ];
 function Logo({ light=false }: {light?:boolean}) { return <a className={'logo '+(light?'logo-light':'')} href="#top" aria-label="يلا نخرج، الرئيسية"><img className="logo-icon" src="/brand/icon.svg" alt="" width="46" height="46"/><span className="logo-text"><b>يلا نخرج<span>.</span></b><small>YALLA NAKHROG</small></span></a> }
 const HOME_COUNT_KEYS:Record<string,string>={'الكل':'all','مطاعم':'restaurant','كافيهات':'cafe','ترفيه':'entertainment'};
-export default function Home({items,ownerPlaces=[],ownerEnabled=false,realMode=false,catalogUnavailable=false,productionDirectory=false,counts}:{items:DemoPlace[];ownerPlaces?:(Pick<PublicPlace,'id'|'name'|'category'|'address'|'description'>&{phone?:string|null;imageCount?:number;openingHours?:OpeningHours|null;latitude?:number|null;longitude?:number|null;rating?:number|null;reviewCount?:number})[];ownerEnabled?:boolean;realMode?:boolean;catalogUnavailable?:boolean;productionDirectory?:boolean;counts?:Partial<Record<string,number>>}) {
+export default function Home({items,ownerPlaces=[],ownerEnabled=false,realMode=false,catalogUnavailable=false,productionDirectory=false,counts,partner=null}:{items:DemoPlace[];ownerPlaces?:(Pick<PublicPlace,'id'|'name'|'category'|'address'|'description'>&{phone?:string|null;imageCount?:number;openingHours?:OpeningHours|null;latitude?:number|null;longitude?:number|null;rating?:number|null;reviewCount?:number})[];ownerEnabled?:boolean;realMode?:boolean;catalogUnavailable?:boolean;productionDirectory?:boolean;counts?:Partial<Record<string,number>>;partner?:{id:string;name:string;description?:string}|null}) {
   const places=useMemo(()=>items.map(p=>({...p,tag:p.category})),[items]);
   const [query,setQuery]=useState('');
   const [draft,setDraft]=useState('');
@@ -36,6 +37,7 @@ export default function Home({items,ownerPlaces=[],ownerEnabled=false,realMode=f
   function search(e:React.FormEvent) {e.preventDefault();const params=new URLSearchParams();if(draft.trim())params.set('q',draft.trim());if(draftCategory!=='الكل')params.set('category',draftCategory);window.location.href='/explore'+(params.size?'?'+params.toString():'');}
   return <main id="top">
     <SiteHeader transparentOnTop realCatalog={realMode}/>
+    <PartnerStrip place={partner}/>
     <section className="hero home-hero"><div className="hero-photo" aria-hidden="true"/><div className="hero-shade"/><div className="hero-content"><div className="eyebrow"><ShieldCheck size={15}/> دليل شبين الكوم الموثّق</div><h1>خروجات حلوة، <em>قريبة منك.</em></h1><p>محتار تخرج فين؟ اكتشف مطاعم وكافيهات شبين الكوم المنشورة — بالصور والمواعيد والخريطة، وكل مكان عدّى على مراجعة بشرية.</p><div className="hero-tabs"><button onClick={()=>choose('مطاعم وكافيهات')}><UtensilsCrossed size={17}/> مطاعم وكافيهات</button><button onClick={()=>choose('ترفيه')}><Gamepad2 size={17}/> ترفيه</button>{!realMode&&<button onClick={()=>window.location.href='/explore?category=عروض'}><Sparkles size={17}/> عروض</button>}</div></div>
     <section className="search-wrap wrap" aria-label="البحث عن مكان"><form className="search-box" onSubmit={search}><label className="search-field"><span>بتدور على إيه؟</span><input id="hero-search-q" name="q" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="اسم مكان أو نوع أكلة..."/></label><div className="search-field location-field"><span>المكان</span><strong><MapPin size={15}/> شبين الكوم</strong></div><label className="search-field select-field"><span>نوع المكان</span><select id="hero-search-category" name="category" value={draftCategory} onChange={e=>setDraftCategory(e.target.value as Category)}><option>الكل</option><option>مطاعم وكافيهات</option><option>مطاعم</option><option>كافيهات</option><option>ترفيه</option></select><ChevronDown size={16}/></label><button className="search-button" type="submit"><Search size={19}/> دوّرلي</button></form></section>
     <div className="hero-trust" aria-hidden="true"><span><ShieldCheck size={15}/> مراجعة بشرية قبل النشر</span><span><MapPin size={15}/> مواقع محددة على الخريطة</span><span><Camera size={15}/> صور حقيقية من المكان</span></div><a className="hero-scroll" href="#discover" aria-label="اكتشف المزيد أسفل الصفحة"><span className="hs-label">اكتشف المزيد</span><span className="hs-track" aria-hidden="true"><span className="hs-dot"></span></span></a></section>
