@@ -1976,3 +1976,7 @@ html{scroll-padding-top:104px}
 .pkg-banner-text b{color:#ffe6a7}
 .pkg-banner-cta{background:#fff;color:#8b3034;font-weight:900;border-radius:10px;padding:8px 14px;white-space:nowrap}
 @media (max-width:640px){.pkg-banner{flex-direction:column;text-align:center;border-radius:0 0 12px 12px}}
+
+/* شارات الخطة على كارت المكان */
+.card-plan{display:inline-block;margin-inline-start:6px;background:#f6e2c4;color:#8a5a12;border:1px solid #e8cfa4;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;vertical-align:middle}
+.card-plan.is-partner{background:#efe3f7;color:#6b2fa0;border-color:#dcc7ee}
