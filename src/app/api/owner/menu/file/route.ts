@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return accountResponse({error: 'بيانات غير صحيحة'}, 400);
   try {
     const {error} = await liveClient(session.token).rpc('yn_owner_menu_file', {p_place: parsed.data.place, p_url: parsed.data.url, p_kind: parsed.data.kind});
-    if (error) return accountResponse({error: 'تعذّر حفظ المنيو'}, 403, session.updates);
+    if (error) return accountResponse({error: `تعذّر حفظ المنيو: ${error.message || 'unknown'}`}, 403, session.updates);
     return accountResponse({ok: true}, 200, session.updates);
   } catch {
     return accountResponse({error: 'تعذّر حفظ المنيو'}, 503, session.updates);
