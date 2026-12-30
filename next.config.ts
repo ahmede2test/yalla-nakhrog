@@ -14,7 +14,7 @@ const config: NextConfig = {
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'" + (isProd ? '' : " 'unsafe-eval'") + " https://hcaptcha.com https://*.hcaptcha.com https://vercel.live",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://api.maptiler.com https://*.maptiler.com https://tile.openstreetmap.org",
+      "img-src 'self' data: blob: https://*.supabase.co https://api.maptiler.com https://*.maptiler.com https://tile.openstreetmap.org",
       "media-src 'self' blob: https:",
       "font-src 'self' data:",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.maptiler.com https://router.project-osrm.org https://nominatim.openstreetmap.org https://api.hcaptcha.com https://vercel.live wss://vercel.live" + (isProd ? '' : ' ws://localhost:* http://localhost:*'),

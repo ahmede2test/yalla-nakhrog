@@ -1803,6 +1803,8 @@ html{-webkit-tap-highlight-color:transparent}
 .pb-basket-total strong small{font-size:11px;font-weight:800;color:#8a7f78}
 .pb-basket-note{margin:6px 0 0;font-size:11px;color:#9a8f88}
 .pb-menu-basket{display:block}
+.pd-menu-thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;margin-inline-end:10px;float:right}
+.pd-menu-text{display:flex;align-items:center;gap:4px}
 .pb-menu-thumb{width:34px;height:34px;border-radius:9px;object-fit:cover;margin-inline-end:8px;flex:none}
 
 /* منيو المكان: عرض بأقسام */
