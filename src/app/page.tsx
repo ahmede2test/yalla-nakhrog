@@ -15,7 +15,7 @@ export default async function Page(){
   try{const [places,counts]=await Promise.all([readProductionCatalog('','',0,null),readProductionCounts().catch(()=>undefined)]);const badges=await readPlaceBadges(places.map((p)=>p.id)).catch(()=>({} as Record<string,{verified?:boolean;plan?:string}>));
    const partnerId=Object.keys(badges).find((id)=>badges[id]?.plan==='partner');
    const partner=partnerId?places.find((p)=>p.id===partnerId)??null:null;
-   return <Home items={[]} realMode productionDirectory ownerEnabled ownerPlaces={places.slice(0,20)} counts={counts} partner={partner?{id:partner.id,name:partner.name,description:partner.description}:null}/>}
+   return <Home items={[]} realMode productionDirectory ownerEnabled ownerPlaces={places.slice(0,20)} counts={counts} partner={partner?{id:partner.id,name:partner.name,description:partner.description,image:(partner as {image?:string|null}).image??null}:null}/>}
   catch{console.error('Production home catalog unavailable');return <Home items={[]} realMode catalogUnavailable productionDirectory/>}
  }
  const ownerEnabled=ownerPublicationEnabled(),realMode=reviewedCatalogPreviewEnabled();
