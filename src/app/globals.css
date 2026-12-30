@@ -2071,3 +2071,14 @@ html{scroll-padding-top:104px}
 .partner-strip-body{min-width:0;overflow:hidden}
 .partner-strip-desc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;max-width:100%}
 .partner-strip-tag,.partner-strip-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* «الجديد في يلا نخرج» — بلوك تحديثات أنيق بعد الهيرو */
+.gi-newspaper{margin:26px 0 10px;background:#fffdf9;border:1px solid #f0e3d6;border-radius:18px;padding:22px 20px;box-shadow:0 8px 24px rgba(80,50,30,.06)}
+.gi-newspaper .gi-kicker{display:inline-flex;align-items:center;gap:6px;background:#fbf0e4;color:#8a5a2b;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;margin-bottom:10px}
+.gi-newspaper .gi-title{margin:0 0 4px;font-size:21px}
+.gi-newspaper .gi-sub{margin:0 0 14px;color:#7d726b;font-size:13.5px;line-height:1.9}
+.gi-newspaper .yg-checks{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.gi-newspaper .yg-checks li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #f4e9df;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.9;color:#3f3a35}
+.gi-newspaper .yg-checks li svg{flex:0 0 17px;margin-top:5px;color:#128c4a}
+.gi-newspaper .yg-checks li b{color:#8b3034}
+@media(min-width:900px){.gi-newspaper .yg-checks{grid-template-columns:1fr 1fr}}

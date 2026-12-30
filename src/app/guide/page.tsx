@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {Signal,Wifi,BatteryFull,Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store,Megaphone,Crown} from 'lucide-react';
+import {Signal,Wifi,BatteryFull,Mail,UserPlus,Star,Smartphone,Download,Share2,Share,Plus,LockKeyhole,MoreVertical,Camera,Check,ChevronDown,ClipboardCheck,KeyRound,MapPin,Search,ShieldCheck,Store,Megaphone,Crown,Sparkles} from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import {faqLd,ldJson} from '@/lib/seo';
 
@@ -13,17 +13,7 @@ function Checks({items}:{items:string[]}){
 
 export const metadata: Metadata = { title: 'دليل الاستخدام | يلا نخرج', description: 'إزاي تستخدم يلا نخرج خطوة بخطوة حسب انت مين: الزائر بيتصفح ويلاقي خروجة، والحساب والتسجيل، وصاحب المكان بينشر ويتابع، وخدمة الإعلان والباقات، وتثبيت التطبيق على موبايلك.', alternates: { canonical: '/guide' } };
 export default function GuidePage(){return <><SiteHeader realCatalog/><main className="catalog-page"><div className="catalog-wrap guide-wrap">
-<h2 className="gi-title">الجديد في يلا نخرج</h2>
-<div className="gi-card">
- <ul className="yg-checks">
-  <li><Check size={17}/><span><b>منيو بأصناف وأسعار</b> — اختيار وطلب بحساب الإجمالي، أو منيو بصورة/PDF برفعة واحدة.</span></li>
-  <li><Check size={17}/><span><b>صور الأصناف</b> — صورة لكل صنف من مساحة صاحب المكان، وتظهر للزائر في الطلب.</span></li>
-  <li><Check size={17}/><span><b>طلبات وحجوزات بكود</b> — الطلب بيتسجل بكود زي YN-XXXX، وصاحب المكان يرد على واتساب الزائر.</span></li>
-  <li><Check size={17}/><span><b>شارة «موثّق»</b> — بتظهر لما ملكية المكان تتأكد، وشارة «موثّق» إشارة ثقة للزائر.</span></li>
-  <li><Check size={17}/><span><b>الباقات</b> — الإدراج مجاني بالكامل، والباقات المميزة للظهور الأول. <a href="/packages">شوف الباقات</a>.</span></li>
-  <li><Check size={17}/><span><b>أوفلاين</b> — التطبيق بيفتح على آخر نسخة محفوظة ويقولك بوضوح «مفيش نت».</span></li>
- </ul>
-</div>
+
 
  <section className="yg-hero">
   <span className="yg-kicker"><ClipboardCheck size={15}/> دليل الاستخدام — شبين الكوم</span>
@@ -46,6 +36,21 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
    <span><MapPin size={16}/> موقع محدد على خريطة شبين الكوم</span>
   </div>
  </section>
+<section className="gi-newspaper">
+<span className="gi-kicker"><Sparkles size={15}/> تحديثات</span>
+<h2 className="gi-title">الجديد في يلا نخرج</h2><p className="gi-sub">الحاجات اللي اتضافت آخر فترة — باختصار وبالعامية.</p>
+<div className="gi-card">
+ <ul className="yg-checks">
+  <li><Check size={17}/><span><b>منيو بأصناف وأسعار</b> — اختيار وطلب بحساب الإجمالي، أو منيو بصورة/PDF برفعة واحدة.</span></li>
+  <li><Check size={17}/><span><b>صور الأصناف</b> — صورة لكل صنف من مساحة صاحب المكان، وتظهر للزائر في الطلب.</span></li>
+  <li><Check size={17}/><span><b>طلبات وحجوزات بكود</b> — الطلب بيتسجل بكود زي YN-XXXX، وصاحب المكان يرد على واتساب الزائر.</span></li>
+  <li><Check size={17}/><span><b>شارة «موثّق»</b> — بتظهر لما ملكية المكان تتأكد، وشارة «موثّق» إشارة ثقة للزائر.</span></li>
+  <li><Check size={17}/><span><b>الباقات</b> — الإدراج مجاني بالكامل، والباقات المميزة للظهور الأول. <a href="/packages">شوف الباقات</a>.</span></li>
+  <li><Check size={17}/><span><b>أوفلاين</b> — التطبيق بيفتح على آخر نسخة محفوظة ويقولك بوضوح «مفيش نت».</span></li>
+ </ul>
+</div>
+</section>
+
 
  <section className="yg-chapter" aria-labelledby="yg-user-title">
   <div className="yg-chapter-head"><h2 id="yg-user-title">دليل المستخدم — أنت زائر؟</h2><span className="yg-rule"/></div>
