@@ -2082,3 +2082,21 @@ html{scroll-padding-top:104px}
 .gi-newspaper .yg-checks li svg{flex:0 0 17px;margin-top:5px;color:#128c4a}
 .gi-newspaper .yg-checks li b{color:#8b3034}
 @media(min-width:900px){.gi-newspaper .yg-checks{grid-template-columns:1fr 1fr}}
+
+/* ===== الدليل: شكل أنضف وأقوى ===== */
+.guide-wrap{padding-top:14px}
+.yg-hero{position:relative;background:linear-gradient(160deg,#fffdfa 0%,#fdf3e8 55%,#fbeade 100%)!important;border:1px solid #f0dfcd!important;border-radius:24px!important;padding:34px 26px 28px!important;box-shadow:0 18px 44px rgba(120,70,40,.10)!important;overflow:hidden}
+.yg-hero::after{content:"";position:absolute;inset-inline-start:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(164,61,63,.10),transparent 70%);pointer-events:none}
+.yg-kicker{background:#fff!important;border:1px solid #f0dcc8!important;color:#8b3034!important;box-shadow:0 4px 12px rgba(120,70,40,.08)}
+.yg-hero h1{font-size:clamp(28px,4.4vw,44px)!important;line-height:1.35!important;margin:14px 0 10px!important}
+.yg-hero h1 em{color:var(--color-primary)!important;font-style:normal}
+.yg-hero p{color:#6b5f57!important;max-width:62ch;margin-inline:auto;line-height:2!important}
+
+.gi-newspaper{background:linear-gradient(180deg,#fffdf9,#fdf6ee)!important;border:1px solid #f0e3d6!important;border-radius:22px!important;padding:26px 22px!important;box-shadow:0 14px 34px rgba(80,50,30,.07)!important}
+.gi-newspaper .gi-kicker{background:linear-gradient(135deg,#a43d3f,#c2603f)!important;color:#fff!important;border:0!important;font-size:11.5px!important;padding:6px 12px!important;letter-spacing:.3px}
+.gi-newspaper .gi-title{font-size:24px!important;font-weight:900!important;color:#2f2a26!important}
+.gi-newspaper .gi-sub{color:#7d726b!important;font-size:13.5px!important}
+.gi-newspaper .yg-checks li{position:relative;background:#fff!important;border:1px solid #f1e6da!important;border-radius:14px!important;padding:14px 14px 14px 14px!important;box-shadow:0 6px 16px rgba(90,60,40,.05);transition:transform .18s ease,box-shadow .18s ease}
+.gi-newspaper .yg-checks li:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(90,60,40,.10)}
+.gi-newspaper .yg-checks li svg{flex:0 0 22px!important;width:22px!important;height:22px!important;padding:3px;border-radius:50%;background:#e7f6ee;color:#128c4a!important;margin-top:2px}
+@media(max-width:680px){.yg-hero{padding:24px 18px 22px!important;border-radius:18px!important}.gi-newspaper{padding:20px 14px!important}}
