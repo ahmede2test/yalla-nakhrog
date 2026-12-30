@@ -34,6 +34,17 @@ async function compressImage(file: File): Promise<Blob> {
   return blob ?? file;
 }
 
+// رفع مباشر من المتصفح للمخزن عبر رابط موقّع — الملفات الكبيرة (PDF منيو)
+// مش بتعدي على سيرفر الموقع فمفيش حد لحجم الطلب.
+async function uploadDirect(place: string, kind: 'item' | 'file', blob: Blob): Promise<{url?: string; error?: string}> {
+  const sign = await fetch('/api/owner/media/sign', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({place, kind, type: blob.type})});
+  const out = await sign.json().catch(() => null);
+  if (!sign.ok || !out?.uploadUrl) return {error: out?.error || `تعذّر تجهيز الرفع (${sign.status})`};
+  const put = await fetch(out.uploadUrl, {method: 'PUT', headers: {'content-type': blob.type, 'x-upsert': 'true'}, body: blob});
+  if (!put.ok) return {error: `تعذّر الرفع (${put.status})`};
+  return {url: out.url};
+}
+
 export default function OwnerMenuEditor() {
   const [places, setPlaces] = useState<Place[]>([]);
   const [place, setPlace] = useState('');
@@ -112,17 +123,13 @@ export default function OwnerMenuEditor() {
     try {
       const isPdf = file.type === 'application/pdf';
       const blob = isPdf ? file : await compressImage(file);
-      const data = new FormData();
-      data.append('place', place);
-      data.append('kind', 'file');
-      data.append('file', new File([blob], isPdf ? 'menu.pdf' : 'menu.jpg', {type: isPdf ? 'application/pdf' : 'image/jpeg'}));
-      const up = await fetch('/api/owner/media', {method: 'POST', body: data});
-      const upOut = await up.json().catch(() => null);
-      if (!up.ok || !upOut?.url) { setMsg(upOut?.error || 'تعذّر رفع المنيو'); setMenuBusy(false); return; }
-      const saved = await fetch('/api/owner/menu/file', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({place, url: upOut.url, kind: isPdf ? 'pdf' : 'image'})});
+      const typed = new Blob([blob], {type: isPdf ? 'application/pdf' : 'image/jpeg'});
+      const up = await uploadDirect(place, 'file', typed);
+      if (!up.url) { setMsg(up.error || 'تعذّر رفع المنيو'); setMenuBusy(false); return; }
+      const saved = await fetch('/api/owner/menu/file', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({place, url: up.url, kind: isPdf ? 'pdf' : 'image'})});
       const savedOut = await saved.json().catch(() => null);
       if (!saved.ok) { setMsg(savedOut?.error || 'تعذّر حفظ المنيو'); setMenuBusy(false); return; }
-      setMenuFile({url: upOut.url, kind: isPdf ? 'pdf' : 'image'});
+      setMenuFile({url: up.url, kind: isPdf ? 'pdf' : 'image'});
       setMsg('المنيو الكامل اتحفظ — ظاهر في صفحة المكان');
     } catch { setMsg('تعذّر رفع المنيو'); }
     setMenuBusy(false);
@@ -143,13 +150,10 @@ export default function OwnerMenuEditor() {
     setUploading(idx); setMsg('');
     try {
       const blob = await compressImage(file);
-      const data = new FormData();
-      data.append('place', place);
-      data.append('file', new File([blob], 'item.jpg', {type: blob.type || 'image/jpeg'}));
-      const res = await fetch('/api/owner/media', {method: 'POST', body: data});
-      const out = await res.json().catch(() => null);
-      if (!res.ok || !out?.url) setMsg(out?.error || 'تعذّر رفع الصورة');
-      else { update(idx, {image: out.url}); setMsg('صورة الصنف اترفعت — دوس احفظ المنيو'); }
+      const typed = new Blob([blob], {type: 'image/jpeg'});
+      const up = await uploadDirect(place, 'item', typed);
+      if (!up.url) setMsg(up.error || 'تعذّر رفع الصورة');
+      else { update(idx, {image: up.url}); setMsg('صورة الصنف اترفعت — دوس احفظ المنيو'); }
     } catch { setMsg('تعذّر رفع الصورة'); }
     setUploading(null);
   }
@@ -247,7 +251,7 @@ export default function OwnerMenuEditor() {
         <input value={it.price} onChange={(e) => update(idx, {price: e.target.value})} placeholder="السعر" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <input value={it.section || ''} onChange={(e) => update(idx, {section: e.target.value})} placeholder="القسم" style={{padding: '8px 10px', borderRadius: 8, border: '1px solid #eadfd7', fontFamily: 'inherit', fontSize: 13}}/>
         <div style={{position: 'relative', width: 40, height: 40, flex: 'none'}}>
-        {it.image ? <button type="button" onClick={() => update(idx, {image: ''})} aria-label="امسح صورة الصنف" style={{position: 'absolute', top: -6, insetInlineStart: -6, zIndex: 2, width: 18, height: 18, borderRadius: '50%', border: 0, background: '#b3403f', color: '#fff', fontSize: 11, lineHeight: 1, cursor: 'pointer'}}>×</button> : null}
+        {it.image ? <button type="button" onClick={() => update(idx, {image: ''})} aria-label="امسح صورة الصنف" className="menu-img-clear" style={{position: 'absolute', top: -7, insetInlineStart: -7, zIndex: 2}}>×</button> : null}
         <label title={it.image ? 'غيّر صورة الصنف' : 'أضف صورة الصنف'} style={{display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 10, border: '1.5px dashed #d8c4b8', background: '#fffdfa', cursor: 'pointer', overflow: 'hidden', flex: 'none'}}>
           {uploading === idx ? <span style={{fontSize: 10, color: '#8b3034'}}>…</span> : it.image ? <img src={it.image} alt="" width={40} height={40} style={{objectFit: 'cover'}}/> : <ImagePlus size={16} color="#a43d3f"/>}
           <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(idx, f); e.currentTarget.value = ''; }}/>
