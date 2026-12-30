@@ -32,6 +32,6 @@ export default function SiteFooter(){
    </nav>
    <div className="site-footer-slogan" aria-hidden="true">خروجات أحلى<br/><em>مستنياك.</em> <span>✳</span></div>
   </div>
-  <div className="site-footer-bottom"><span>© 2026 يلا نخرج. كل الحقوق محفوظة.</span><span>معمول بحب في شبين الكوم ♥</span></div>
+  <div className="site-footer-bottom"><span>© {new Date().getFullYear()} يلا نخرج. كل الحقوق محفوظة.</span><span>معمول بحب في شبين الكوم ♥</span></div>
  </footer>;
 }

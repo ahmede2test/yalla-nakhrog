@@ -128,7 +128,7 @@ export default function OwnerMenuEditor() {
       if (!up.url) { setMsg(up.error || 'تعذّر رفع المنيو'); setMenuBusy(false); return; }
       const saved = await fetch('/api/owner/menu/file', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({place, url: up.url, kind: isPdf ? 'pdf' : 'image'})});
       const savedOut = await saved.json().catch(() => null);
-      if (!saved.ok) { setMsg(savedOut?.error || 'تعذّر حفظ المنيو'); setMenuBusy(false); return; }
+      if (!saved.ok) { setMsg(savedOut?.error ? `${savedOut.error} (${saved.status})` : `تعذّر حفظ المنيو (${saved.status})`); setMenuBusy(false); return; }
       setMenuFile({url: up.url, kind: isPdf ? 'pdf' : 'image'});
       setMsg('المنيو الكامل اتحفظ — ظاهر في صفحة المكان');
     } catch { setMsg('تعذّر رفع المنيو'); }
@@ -165,7 +165,7 @@ export default function OwnerMenuEditor() {
     try {
       const res = await fetch('/api/owner/menu', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({place, items: clean})});
       const data = await res.json().catch(() => null);
-      if (!res.ok) { setMsg(data?.error || 'مش قادرين نحفظ'); }
+      if (!res.ok) { setMsg(data?.error ? `${data.error} (${res.status})` : `مش قادرين نحفظ (${res.status})`); }
       else { setDirty(false); setItems(clean); setMsg(`اتحفظ ${clean.length} صنف، وهيظهروا في صفحة المكان على طول`); }
     } catch { setMsg('مشكلة في الاتصال، حاول تاني'); }
     setBusy(false);
