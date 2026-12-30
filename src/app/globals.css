@@ -2023,3 +2023,11 @@ html{scroll-padding-top:104px}
 .offline-notice.is-back .on-copy span{color:#d6f4e3}
 @keyframes onSlide{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media (max-width:400px){.offline-notice .on-btn{display:none}}
+
+/* «الباقة دي لمين» — كلام يخلي العميل يختار لوحده */
+.pkg-who-head{text-align:center;max-width:640px;margin:0 auto 22px}
+.pkg-who-head h2{margin:8px 0 6px;font-size:26px}
+.pkg-who-head p{margin:0;color:#7d726b;font-size:14px;line-height:1.9}
+.adv-who{display:block;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#fbf3ea;color:#5c5048;font-size:13px;line-height:1.85;border:1px dashed #e3d2be}
+.adv-who span{display:inline-block;margin-inline-end:6px;background:var(--color-primary);color:#fff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px}
+.adv-pack.is-featured .adv-who{background:#fdf6e0;border-color:#e8d69a}
