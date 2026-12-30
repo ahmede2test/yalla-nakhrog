@@ -1969,3 +1969,10 @@ html{scroll-padding-top:104px}
  .pkg-table thead th:first-child{position:sticky;inset-inline-start:0;background:#f7efe8;z-index:2}
  .pkg-table td.pkg-feature{position:sticky;inset-inline-start:0;background:#fff;z-index:1;max-width:150px}
 }
+
+/* بانر عرض الباقات */
+.pkg-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;background:linear-gradient(90deg,#8b3034,#b8453f);color:#fff;text-decoration:none;padding:14px 18px;margin:0 auto;max-width:1200px;border-radius:0 0 16px 16px;font-size:13.5px;line-height:1.9}
+.pkg-banner-tag{background:#ffffff;color:#8b3034;font-weight:900;border-radius:999px;padding:4px 12px;font-size:12px}
+.pkg-banner-text b{color:#ffe6a7}
+.pkg-banner-cta{background:#fff;color:#8b3034;font-weight:900;border-radius:10px;padding:8px 14px;white-space:nowrap}
+@media (max-width:640px){.pkg-banner{flex-direction:column;text-align:center;border-radius:0 0 12px 12px}}
