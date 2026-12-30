@@ -133,7 +133,7 @@ export default async function CatalogDetail({params}:{params:Promise<{id:string}
    </div>
    <span className="pd-cover-avatar" aria-hidden="true">{imageCount>0?<img src={`/api/places/${place.id}/image?n=0&v=2&w=160`} alt="" loading="lazy" width={92} height={92}/>:<CategoryIcon category={place.category} size={38}/>}</span>
    <div className="pd-cover-text">
-    <h1>{place.name}{verified?<span className="pd-verified" title="مكان موثّق — الملكية متأكدة من صاحب المكان"><svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.4 11.4l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>:null}</h1>
+    <h1>{place.name}{verified?<span className="pd-verified" title="مكان موثّق — الملكية متأكدة من صاحب المكان"><svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><path d="M11.0 0.0 L13.3 2.4 L16.5 1.5 L17.3 4.7 L20.5 5.5 L19.6 8.7 L22.0 11.0 L19.6 13.3 L20.5 16.5 L17.3 17.3 L16.5 20.5 L13.3 19.6 L11.0 22.0 L8.7 19.6 L5.5 20.5 L4.7 17.3 L1.5 16.5 L2.4 13.3 L0.0 11.0 L2.4 8.7 L1.5 5.5 L4.7 4.7 L5.5 1.5 L8.7 2.4 Z" fill="#1877F2"/><path d="M6.6 11.3l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>:null}</h1>
     <p><CategoryIcon category={place.category} size={17}/>{typeLabel(place.category,place.categories)} · شبين الكوم</p>
     {verified?null:<a className="pd-owner-link" href="#pd-claim">أنت صاحب المكان؟ وثّق مكانك</a>}
    </div>
