@@ -1863,6 +1863,18 @@ html{-webkit-tap-highlight-color:transparent}
 /* شرائح الفلاتر: العرض يبقى عرض الشاشة الفعلي مش 100vw (100vw بيقص آخر شريحة في RTL) */
 .home-reviewed .filter-row{width:100%;max-width:100%;margin-inline:0;box-sizing:border-box;padding-inline:16px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden}
 
+/* ===== منع أي خروج أفقي في صفحات صاحب المكان والمنيو (كان بيلخبط الشاشة كلها) ===== */
+.catalog-page,.catalog-wrap{overflow-x:clip}
+.menu-item-row input,.menu-item-row select{min-width:0;width:100%}
+.menu-editor-bar{max-width:100%}
+@media (max-width:700px){
+ .menu-editor-bar{flex-direction:column;align-items:stretch}
+ .menu-editor-bar > *{width:100%}
+ .menu-item-row{grid-template-columns:1fr !important}
+ .menu-item-row > button{justify-self:end}
+ .pb-menu-sections,.pb-menu-tools{flex-wrap:wrap;overflow:visible}
+}
+
 /* ===== طباعة بطاقة QR: ورقة واحدة بس =====
    قبل كده كانت بتطلع ورقتين: تذييل الموقع وشريط الموبايل كانوا بيطبعوا
    بعد البطاقة، وحشوة body بتاعة الشريط السفلي كانت بتزيق لصفحة تانية. */
