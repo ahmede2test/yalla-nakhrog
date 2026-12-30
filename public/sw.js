@@ -1,6 +1,6 @@
 // Offline-first support: الصفحة اللي اتفتحت آخر مرة بتتخزن، فلما النت يقطع
 // التطبيق يفتح على آخر نسخة بدل شاشة سودا أو 404.
-const CACHE = 'yalla-offline-v7';
+const CACHE = 'yalla-offline-v8';
 const ASSET_CACHE = 'yalla-assets-v2';
 const DOC_CACHE = 'yalla-docs-v2';
 const CACHEABLE = /^\/(_next\/static|brand|pwa|images|fonts)\//;
@@ -66,22 +66,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // بيانات الـ API (أماكن، منيو، صور…) بتتخزن كمان عشان الصفحات تفضل فيها محتواها
-  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
-    event.respondWith((async () => {
-      const cache = await caches.open(API_CACHE);
-      try {
-        const res = await fetch(request);
-        if (res.ok) cache.put(request, res.clone());
-        return res;
-      } catch {
-        const hit = await cache.match(request);
-        if (hit) return hit;
-        throw new Error('offline');
-      }
-    })());
-    return;
-  }
+  // ممنوع كاش لأي /api — ردودها فيها بيانات حساب صاحب المكان، وتخزينها
+  // على الجهاز مخاطرة أمنية (وكانت بتسبب فشل في تحميل المساحة).
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   if (request.mode !== 'navigate') return;
 
