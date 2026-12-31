@@ -2,7 +2,7 @@
 import {useEffect, useState} from 'react';
 import SiteHeader from '@/components/SiteHeader';
 
-type Row = {id: string; name: string; category: string; verified: boolean; plan: string; plan_until: string | null; active_plan: string; days_left: number | null};
+type Row = {id: string; name: string; category: string; verified: boolean; plan: string; plan_until: string | null; active_plan: string; days_left: number | null; hidden: boolean};
 
 const PLAN_LABEL: Record<string, string> = {free: 'مجاني', featured: 'مميّز', partner: 'شريك النجاح'};
 
@@ -25,10 +25,10 @@ export default function AdminPackagesPage() {
   }
   useEffect(() => { void load(); }, []);
 
-  async function save(row: Row, plan: string, until: string | null, verified: boolean) {
+  async function save(row: Row, plan: string, until: string | null, verified: boolean, hidden: boolean) {
     setBusy(row.id); setMsg('');
     try {
-      const res = await fetch('/api/admin/plans', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({place: row.id, plan, until: plan === 'free' ? null : until, verified})});
+      const res = await fetch('/api/admin/plans', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({place: row.id, plan, until: plan === 'free' ? null : until, verified, hidden})});
       const data = await res.json().catch(() => null);
       if (!res.ok) setMsg(data?.error || `تعذّر الحفظ (${res.status})`);
       else { setMsg(`اتحفظ: ${row.name} → ${PLAN_LABEL[plan]}`); await load(); }
@@ -54,10 +54,11 @@ export default function AdminPackagesPage() {
   </main></>;
 }
 
-function PlanRow({row, busy, defaultUntil, onSave}: {row: Row; busy: boolean; defaultUntil: string; onSave: (row: Row, plan: string, until: string | null, verified: boolean) => void}) {
+function PlanRow({row, busy, defaultUntil, onSave}: {row: Row; busy: boolean; defaultUntil: string; onSave: (row: Row, plan: string, until: string | null, verified: boolean, hidden: boolean) => void}) {
   const [plan, setPlan] = useState(row.plan);
   const [until, setUntil] = useState(row.plan_until ?? defaultUntil);
   const [verified, setVerified] = useState(row.verified);
+  const [hidden, setHidden] = useState(row.hidden);
   const expiringSoon = row.days_left !== null && row.days_left >= 0 && row.days_left <= 7;
   return <div style={{background: '#fff', border: '1px solid #eee4df', borderRadius: 14, padding: 14, display: 'grid', gap: 10}}>
     <div style={{display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center'}}>
@@ -78,7 +79,10 @@ function PlanRow({row, busy, defaultUntil, onSave}: {row: Row; busy: boolean; de
       <label style={{display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700}}>
         <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)}/> موثّق
       </label>
-      <button type="button" disabled={busy} onClick={() => onSave(row, plan, until, verified)} style={{background: '#128c4a', color: '#fff', border: 0, borderRadius: 10, padding: '9px 16px', fontFamily: 'inherit', fontWeight: 900, fontSize: 13.5, cursor: 'pointer', opacity: busy ? .6 : 1}}>{busy ? 'بيحفظ…' : 'احفظ'}</button>
+      <label style={{display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: hidden ? '#b3403f' : undefined}}>
+        <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)}/> مخفي
+      </label>
+      <button type="button" disabled={busy} onClick={() => onSave(row, plan, until, verified, hidden)} style={{background: '#128c4a', color: '#fff', border: 0, borderRadius: 10, padding: '9px 16px', fontFamily: 'inherit', fontWeight: 900, fontSize: 13.5, cursor: 'pointer', opacity: busy ? .6 : 1}}>{busy ? 'بيحفظ…' : 'احفظ'}</button>
     </div>
   </div>;
 }
