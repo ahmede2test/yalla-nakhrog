@@ -16,7 +16,9 @@ export const dynamic='force-dynamic';
 // do we attempt completion. A plain login with a temporary password never
 // unlocks the account by itself — not even when the temporary password was
 // set directly in the database, which also advances pw_changed_at.
-const credentials=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(128),captchaToken:z.string().min(1).max(2048).optional()}).strict();
+const credentials=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(128),captchaToken:z.string().min(1).max(2048).optional(),remember:z.boolean().optional()}).strict();
+// «تذكرني» مقفول = كوكي جلسة للمتصفح بس (بدون مدة تخزين).
+function dropCookieExpiry(res:Response){const raw=res.headers.getSetCookie?.()??[];if(!raw.length)return res;res.headers.delete('set-cookie');for(const c of raw)res.headers.append('set-cookie',c.replace(/;\s*max-age=\d+/gi,'').replace(/;\s*expires=[^;]+/gi,''));return res}
 type Config=NonNullable<ReturnType<typeof accountConfiguration>>;
 type SessionState={authenticated:boolean;role?:string;mustChange?:boolean;email?:string;mfaRequired?:boolean};
 async function stateFromToken(token:string,email:string|undefined,canComplete:boolean):Promise<{state:SessionState;attempted:boolean}>{
@@ -63,7 +65,8 @@ export async function POST(req:NextRequest){
   if(error||!data.user||!data.session)return accountResponse({error:'تعذّر تسجيل الدخول؛ تأكد من البريد وكلمة السر أو أكّد بريدك أولًا'},401,updates);
   const {state,attempted}=await stateFromToken(data.session.access_token,data.user.email,hasPwChangeMarker(req));
   if(await mfaStepUpRequired(client))state.mfaRequired=true;
-  return accountResponse({authenticated:true,role:state.role,mustChange:state.mustChange??false,...(state.email?{email:state.email}:{}),...(state.mfaRequired?{mfaRequired:true}:{})},200,attempted?[...updates,pwChangeMarkerClear]:updates);
+  const res=accountResponse({authenticated:true,role:state.role,mustChange:state.mustChange??false,...(state.email?{email:state.email}:{}),...(state.mfaRequired?{mfaRequired:true}:{})},200,attempted?[...updates,pwChangeMarkerClear]:updates);
+  return value.data.remember===false?dropCookieExpiry(res):res;
  }catch{return accountResponse({error:'خدمة الحسابات غير متاحة حاليًا'},503)}
 }
 export async function DELETE(req:NextRequest){
