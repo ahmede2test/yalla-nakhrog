@@ -53,9 +53,9 @@ type Props = {
 export default function SuggestedPlaces({places, layout = 'carousel', onRemove}: Props){
  const trackRef = useRef<HTMLDivElement|null>(null);
  const [paused, setPaused] = useState(false);
- const [badges,setBadges]=useState<Record<string,{verified?:boolean;plan?:string}>>({});
+ const [badges,setBadges]=useState<Record<string,{verified?:boolean;plan?:string;hidden?:boolean}>>({});
  useEffect(()=>{
-  const ids=(places??[]).map((p:any)=>p.id).filter(Boolean).slice(0,40);
+  const ids=visibleList.map((p:any)=>p.id).filter(Boolean).slice(0,40);
   if(!ids.length)return;
   let alive=true;
   fetch(`/api/place-badges?ids=${ids.join(',')}`).then(r=>r.ok?r.json():null).then(d=>{if(alive&&d)setBadges(d)}).catch(()=>{});
@@ -66,6 +66,7 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
  useEffect(()=>{ pausedRef.current = paused; },[paused]);
  function pokePause(){ setPaused(true); window.clearTimeout(resumeTimerRef.current); resumeTimerRef.current = window.setTimeout(()=>setPaused(false), 3000); }
  const [canScroll, setCanScroll] = useState(false);
+ const visibleList=(places??[]).filter((p:any)=>!badges[p.id]?.hidden);
  const [page, setPage] = useState(0);
  const [pageCount, setPageCount] = useState(1);
 
@@ -164,11 +165,11 @@ export default function SuggestedPlaces({places, layout = 'carousel', onRemove}:
   </article>;
  };
 
- if(layout === 'grid') return <div className="sug-grid">{places.map(renderCard)}</div>;
+ if(layout === 'grid') return <div className="sug-grid">{visibleList.map(renderCard)}</div>;
 
  return <div className="sug-carousel" onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>setPaused(false)} onPointerDown={()=>pokePause()} onWheel={()=>pokePause()} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
   <div className={`sug-track${canScroll ? '' : ' is-centered'}`} ref={trackRef}>
-   {places.map(renderCard)}
+   {visibleList.map(renderCard)}
   </div>
   {canScroll && pageCount > 1 && <div className="sug-dots" role="group" aria-label="اختيار شريحة الأماكن">
    {Array.from({length: pageCount}, (_, i) => <button key={i} type="button" className={i === page ? 'is-active' : ''} aria-label={`شريحة ${i + 1} من ${pageCount}`} aria-current={i === page ? 'true' : undefined} onClick={()=>goToPage(i)}/>)}
