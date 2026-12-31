@@ -12,10 +12,16 @@ export async function GET(req: NextRequest) {
   if (!config) return Response.json({error: 'الخدمة غير مجهزة'}, {status: 503});
   const origin = config.origin;
   try {
+    // بنطلب implicit flow: التوكن بيرجع للمتصفح في الهاش، ومش محتاجين
+    // كوكي code-verifier عشان نكمّل الدخول — أبسط وأثبت مع جوجل.
     const {client, updates} = accountClient(req, config);
     const {data, error} = await client.auth.signInWithOAuth({
       provider: 'google',
-      options: {redirectTo: `${origin}/api/account/oauth/callback`, skipBrowserRedirect: true, queryParams: {prompt: 'select_account'}},
+      options: {
+        redirectTo: `${origin}/account`,
+        skipBrowserRedirect: true,
+        queryParams: {prompt: 'select_account', flow_type: 'implicit'},
+      },
     });
     if (error || !data?.url) {
       return accountResponse({error: 'الدخول بجوجل مش مفعّل حاليًا — استخدم البريد وكلمة السر.'}, 503, updates);
