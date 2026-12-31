@@ -29,7 +29,7 @@ export default function Home({items,ownerPlaces=[],ownerEnabled=false,realMode=f
   const [draftCategory,setDraftCategory]=useState<Category>('الكل');
   const {ids:favorites,toggle:toggleFavorite}=useFavorites();
   const [notice,setNotice]=useState('');
-  const [badges,setBadges]=useState<Record<string,{verified?:boolean;plan?:string}>>({});
+  const [badges,setBadges]=useState<Record<string,{verified?:boolean;plan?:string;hidden?:boolean}>>({});
   useEffect(()=>{
     const ids=ownerPlaces.map((p)=>p.id).filter(Boolean).slice(0,40);
     if(!ids.length)return;

@@ -21,7 +21,7 @@ function CategoryGlyph({category}:{category:ExplorePlace['category']}){
 
 export default function ExploreClient({places,query,category,page,hasNext,unavailable=false,detailBase,counts}:{places:ExplorePlace[];query:string;category:string;page:number;hasNext:boolean;unavailable?:boolean;detailBase:"/owner-place"|"/catalog";counts?:Partial<Record<string,number>>}){
  const [highlightedId,setHighlightedId]=useState<string|null>(null);
- const [badges,setBadges]=useState<Record<string,{verified?:boolean;plan?:string}>>({});
+ const [badges,setBadges]=useState<Record<string,{verified?:boolean;plan?:string;hidden?:boolean}>>({});
  useEffect(()=>{
   const ids=(places??[]).map((p)=>p.id).filter(Boolean).slice(0,40);
   if(!ids.length)return;
