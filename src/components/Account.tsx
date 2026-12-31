@@ -57,11 +57,24 @@ export default function Account({loginEnabled,signupEnabled,captchaSiteKey,login
  const sessionRevision=useRef(0);
  const [mode,setMode]=useState<'login'|'signup'|'forgot'>('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[signed,setSigned]=useState(false),[mustChange,setMustChange]=useState(false),[role,setRole]=useState(''),[notice,setNotice]=useState(''),[sessionError,setSessionError]=useState(false),[checking,setChecking]=useState(loginEnabled),[accountEmail,setAccountEmail]=useState(''),[showPasswordChange,setShowPasswordChange]=useState(false),[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[mfaPending,setMfaPending]=useState(false);
  useEffect(()=>{
+  const query=new URLSearchParams(window.location.search);
+  if(query.get('oauth')==='error')setNotice('تعذّر إكمال الدخول بجوجل. جرّب تاني أو استخدم البريد وكلمة السر.');
+  if(query.has('oauth'))window.history.replaceState(null,'',window.location.pathname);
   const fragment=new URLSearchParams(window.location.hash.slice(1));
+  const oauthToken=fragment.get('access_token');
+  if(sessionBackend==='account'&&oauthToken&&!fragment.has('error')&&!fragment.has('error_code')){
+   // رجوع من جوجل بالتوكن في الهاش: نحوّله لجلسة الموقع نفسها.
+   fetch('/api/account/oauth/token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({access_token:oauthToken,refresh_token:fragment.get('refresh_token')||''})})
+    .then(r=>r.ok?r.json():null)
+    .then((d:{ok?:boolean}|null)=>{if(d?.ok){window.localStorage.setItem('yn_signed','1');window.location.replace('/account')}else setNotice('تعذّر إكمال الدخول بجوجل. جرّب تاني.')})
+    .catch(()=>setNotice('تعذّر إكمال الدخول بجوجل. جرّب تاني.'));
+   window.history.replaceState(null,'',window.location.pathname+window.location.search);
+   return;
+  }
   if(fragment.has('error')||fragment.has('error_code'))setNotice('تعذّر استخدام الرابط أو انتهت صلاحيته. اطلب رابطًا جديدًا وحاول مرة تانية.');
   else if(fragment.get('type')==='signup'&&fragment.has('access_token'))setNotice('رجعت لصفحة الحساب. جرّب تسجيل الدخول بعد تأكيد بريدك.');
   if(['access_token','refresh_token','error','error_code'].some(key=>fragment.has(key)))window.history.replaceState(null,'',window.location.pathname+window.location.search);
- },[]);
+ },[sessionBackend]);
  useEffect(()=>{if(!loginEnabled)return;let alive=true;const revision=++sessionRevision.current;request(sessionPath).then(data=>{if(alive&&sessionRevision.current===revision){if(typeof data?.authenticated!=='boolean')throw Error('invalid session');setSigned(data.authenticated);setMustChange(data.mustChange===true);setRole(typeof data.role==='string'?data.role:'');setAccountEmail(typeof data.email==='string'?data.email:'');setMfaPending(data.authenticated===true&&data.mfaRequired===true);try{window.localStorage.setItem('yn_signed','1')}catch{}}})
    // الشبكة قطعت: منعرضش فورم الدخول — بنسيب المستخدم مسجل زي آخر مرة
    .catch(()=>{if(!(alive&&sessionRevision.current===revision))return;const offline=typeof navigator!=='undefined'&&navigator.onLine===false;let wasSigned=false;try{wasSigned=window.localStorage.getItem('yn_signed')==='1'}catch{}
