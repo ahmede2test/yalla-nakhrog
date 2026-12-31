@@ -45,7 +45,7 @@ export function liveClient(token:string){
 export async function liveRpcState(token:string){
  const {data,error}=await liveClient(token).rpc('yn_account_state');
  if(error)throw new Error('state unavailable');
- return z.object({role:z.enum(['owner','admin']),must_change:z.boolean()}).parse(data);
+ return z.object({role:z.enum(['visitor','owner','admin']),must_change:z.boolean()}).parse(data);
 }
 
 // After a password change the old sessions are deleted by the database
