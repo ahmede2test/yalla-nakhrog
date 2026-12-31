@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     const client = createClient(url, key, {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}});
     const {data, error} = await client.auth.signInWithOAuth({
       provider: 'google',
-      options: {redirectTo: `${origin}/account`, skipBrowserRedirect: true, queryParams: {prompt: 'select_account'}},
+      options: {redirectTo: `${origin}/api/account/oauth/callback`, skipBrowserRedirect: true, queryParams: {prompt: 'select_account'}},
     });
     if (error || !data?.url) return Response.json({error: 'الدخول بجوجل مش مفعّل حاليًا — استخدم البريد وكلمة السر.'}, {status: 503});
     return Response.json({url: data.url}, {headers: {'cache-control': 'no-store'}});
