@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {User,Upload,Trash2,Save,Link2,ShieldCheck,MapPin,AtSign,Info} from 'lucide-react';
 
 type Profile={
- email:string;role:'admin'|'owner';username:string;displayName:string;about:string;
+ email:string;role:'admin'|'owner'|'visitor';username:string;displayName:string;about:string;
  avatarUrl:string;google:boolean;emailLogin:boolean;
 };
 
@@ -127,10 +127,12 @@ export default function ProfilePanel(){
 
    <section className="profile-card">
     <header className="profile-head"><span className="profile-badge">{profile.role==='admin'?<ShieldCheck size={18}/>:<MapPin size={18}/>}</span><h3>نوع الحساب</h3></header>
-    <p className="profile-role">{profile.role==='admin'?'مدير الموقع':'صاحب مكان'}</p>
+    <p className="profile-role">{profile.role==='admin'?'مدير الموقع':profile.role==='owner'?'صاحب مكان':'زائر'}</p>
     <p className="profile-role-note">{profile.role==='admin'
      ?'صلاحياتك: مراجعة الأماكن، اعتماد النشر، إدارة الحسابات والباقات والإعدادات.'
-     :'صلاحياتك: إضافة أماكنك وتعديلها وإرسالها للمراجعة ومتابعة حالتها.'}</p>
+     :profile.role==='owner'
+     ?'صلاحياتك: إضافة أماكنك وتعديلها وإرسالها للمراجعة ومتابعة حالتها.'
+     :'صلاحياتك: حفظ الأماكن المفضلة وتصفّح الدليل. مفيش صلاحية إضافة أماكن قبل تحويل الحساب لصاحب مكان.'}</p>
     <p className="profile-role-note"><Info size={13}/> كل حساب بيشوف اللي مسموح له بيه بس.</p>
    </section>
   </aside>

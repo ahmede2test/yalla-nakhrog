@@ -29,7 +29,7 @@ export async function GET(req:NextRequest){
   const row=(data??{}) as Record<string,unknown>;
   return accountResponse({
    email:typeof row.email==='string'?row.email:'',
-   role:row.role==='admin'?'admin':'owner',
+   role:row.role==='admin'?'admin':row.role==='owner'?'owner':'visitor',
    username:typeof row.username==='string'?row.username:'',
    displayName:typeof row.display_name==='string'?row.display_name:'',
    about:typeof row.about==='string'?row.about:'',
