@@ -43,6 +43,9 @@ async function stateFor(req:NextRequest,config:Config){
  const checked=await client.auth.getUser(session.access_token);
  if(checked.error||!checked.data.user)return {updates,state:{authenticated:false} as SessionState};
  const {state,attempted}=await stateFromToken(session.access_token,checked.data.user.email,hasPwChangeMarker(req));
+ // حساب جوجل من غير كلمة سر: مفيش «كلمة سر مؤقتة» تتغير.
+ const providers=Array.isArray(checked.data.user.app_metadata?.providers)?checked.data.user.app_metadata.providers as string[]:[];
+ if(state.mustChange&&!providers.includes('email'))state.mustChange=false;
  if(await mfaStepUpRequired(client))state.mfaRequired=true;
  return {updates:attempted?[...updates,pwChangeMarkerClear]:updates,state};
 }
@@ -64,6 +67,8 @@ export async function POST(req:NextRequest){
   const {data,error}=await client.auth.signInWithPassword({email:value.data.email,password:value.data.password,...(value.data.captchaToken?{options:{captchaToken:value.data.captchaToken}}:{})});
   if(error||!data.user||!data.session)return accountResponse({error:'تعذّر تسجيل الدخول؛ تأكد من البريد وكلمة السر أو أكّد بريدك أولًا'},401,updates);
   const {state,attempted}=await stateFromToken(data.session.access_token,data.user.email,hasPwChangeMarker(req));
+  const providers=Array.isArray(data.user.app_metadata?.providers)?data.user.app_metadata.providers as string[]:[];
+  if(state.mustChange&&!providers.includes('email'))state.mustChange=false;
   if(await mfaStepUpRequired(client))state.mfaRequired=true;
   const res=accountResponse({authenticated:true,role:state.role,mustChange:state.mustChange??false,...(state.email?{email:state.email}:{}),...(state.mfaRequired?{mfaRequired:true}:{})},200,attempted?[...updates,pwChangeMarkerClear]:updates);
   return value.data.remember===false?dropCookieExpiry(res):res;
