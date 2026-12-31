@@ -2157,3 +2157,31 @@ html{scroll-padding-top:104px}
 .ag-inner{display:grid;gap:10px}
 .ag-or{display:flex;align-items:center;gap:10px;color:#9a8d84;font-size:12px;font-weight:800}
 .ag-or::before,.ag-or::after{content:"";flex:1;height:1px;background:#ece2d8}
+
+/* ——— لوحة الحساب: مطابقة مرجع MarkedPlace بهويتنا ——— */
+.account-card-split .account-submit{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;font-size:16px;font-weight:800}
+.account-type{border:0;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:18px;text-align:right}
+.account-type legend{width:100%;padding:0;margin:0 0 12px;font-size:13px;font-weight:700;color:#6b615a}
+.account-type label{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#2f2b27;cursor:pointer}
+.account-type input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:2px solid #c9c1b8;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;transition:border-color .15s,background .15s;flex:none}
+.account-type input:checked{border-color:#8b1f2b;background:#8b1f2b;box-shadow:inset 0 0 0 3px #fff}
+.account-type input:disabled{opacity:.5;cursor:default}
+.account-privacy{margin:6px 0 0;font-size:11.5px;line-height:1.95;color:#8d8177;text-align:center}
+.account-privacy a{color:#8b3034;text-decoration:underline;font-weight:700}
+.account-remember{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px;font-weight:600;color:#3a352f;cursor:pointer}
+.account-remember input{width:17px;height:17px;margin:0;accent-color:#8b1f2b;cursor:pointer;flex:none}
+.account-card-split .account-recovery-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:18px;font-size:13.5px;font-weight:700;color:#4d453e;text-decoration:none;background:transparent;border:0;cursor:pointer}
+.account-card-split .account-recovery-link:hover{color:#8b1f2b;text-decoration:underline}
+.ag-connect{display:grid;gap:10px;margin-top:24px}
+.ag-connect .ag-or{justify-content:center;margin:0;font-size:12.5px;font-weight:700;color:#8d8177;direction:ltr}
+.ag-connect .ag-or::before,.ag-connect .ag-or::after{display:none}
+.ag-connect .google-signin{width:100%}
+.ag-connect .gs-btn{justify-content:flex-start;gap:11px;min-height:56px;padding:8px 12px;border:1.5px solid #e4ded7;border-radius:8px;background:#fff;text-align:right}
+.ag-connect .gs-btn-connected{border-color:#e0d9d1}
+.gs-text{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1;min-width:0}
+.gs-label{font-size:13.5px;font-weight:800;color:#3c3833;line-height:1.35}
+.gs-email{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:#8b8b8b;direction:ltr}
+.gs-g{margin-inline-start:auto;flex:none}
+.gs-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center}
+.gs-avatar-empty{background:#8b1f2b;color:#fff;font-size:13px;font-weight:800;line-height:1}
+.gs-err{margin:8px 0 0;font-size:12px;font-weight:700;color:#a12623;text-align:center}

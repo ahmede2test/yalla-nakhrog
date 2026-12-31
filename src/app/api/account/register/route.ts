@@ -7,7 +7,7 @@ import {registrationEnabled,stageOrigin,allowedStageOrigin,json,readJson,consume
 import {accountClient,accountConfiguration,accountResponse} from '@/lib/server/account-session-client';
 import {liveEnabled} from '@/lib/server/live';
 export const runtime='nodejs';export const dynamic='force-dynamic';
-const registration=z.object({email:z.string().trim().email().max(254),password:z.string().refine(validNewPassword),captchaToken:z.string().min(1).max(2048).optional()}).strict();
+const registration=z.object({email:z.string().trim().email().max(254),password:z.string().refine(validNewPassword),captchaToken:z.string().min(1).max(2048).optional(),username:z.string().trim().min(2).max(40).optional(),displayName:z.string().trim().min(2).max(60).optional(),accountType:z.enum(['visitor','owner']).optional()}).strict();
 const uncertain='تعذّر التأكد من وصول طلب التسجيل. راجع بريدك وانتظر قليلًا قبل إعادة المحاولة.';
 export async function POST(req:NextRequest){
  // Live self-signup: Supabase Auth signUp. New accounts are owners with
@@ -21,7 +21,7 @@ export async function POST(req:NextRequest){
    const value=registration.safeParse(await readJson(req));
    if(!value.success)return accountResponse({error:'تأكد من البريد وكلمة السر؛ استخدم ١٢ حرفًا على الأقل وبحد أقصى ٧٢ بايت'},400);
    const {client,updates}=accountClient(req,config);
-   const {data,error}=await client.auth.signUp({email:value.data.email,password:value.data.password,options:{emailRedirectTo:`${config.origin}/account`,...((value.data.captchaToken)?{captchaToken:value.data.captchaToken}:{})}});
+   const {data,error}=await client.auth.signUp({email:value.data.email,password:value.data.password,options:{emailRedirectTo:`${config.origin}/account`,data:{...(value.data.username?{username:value.data.username}:{}),...(value.data.displayName?{full_name:value.data.displayName,name:value.data.displayName}:{}),...(value.data.accountType?{account_type:value.data.accountType}:{})},...((value.data.captchaToken)?{captchaToken:value.data.captchaToken}:{})}});
    if(error){
     // Log only the provider error code/status (never email or password) so
     // signup failures stay diagnosable from server logs.
