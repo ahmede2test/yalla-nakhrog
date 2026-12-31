@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="Cairo, 'Segoe UI', Tahoma, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8B3034"/>
+      <stop offset="1" stop-color="#5e1f22"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#bg)"/>
+  <circle cx="900" cy="180" r="260" fill="#ffffff" opacity="0.06"/>
+  <circle cx="140" cy="1180" r="220" fill="#385B4D" opacity="0.35"/>
+
+  <g transform="translate(540,120)" text-anchor="middle">
+    <rect x="-70" y="0" width="140" height="140" rx="34" fill="#fffaf4"/>
+    <path d="M-26 96 V44 a26 26 0 0 1 52 0 V96" fill="none" stroke="#8B3034" stroke-width="9" stroke-linecap="round"/>
+    <path d="M0 52 V94" stroke="#8B3034" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <g text-anchor="middle" fill="#fffaf4">
+    <text x="540" y="380" font-size="92" font-weight="800">يلا نخرج</text>
+    <text x="540" y="446" font-size="30" letter-spacing="8" opacity="0.85">YALLA NAKHROG</text>
+    <text x="540" y="600" font-size="62" font-weight="800">دليل خروجات</text>
+    <text x="540" y="690" font-size="62" font-weight="800">شبين الكوم</text>
+    <text x="540" y="800" font-size="34" opacity="0.9">مطاعم · كافيهات · ترفيه</text>
+    <text x="540" y="856" font-size="34" opacity="0.9">بالصور والمواعيد والمنيو</text>
+  </g>
+
+  <g transform="translate(540,960)">
+    <rect x="-300" y="0" width="600" height="104" rx="52" fill="#fffaf4"/>
+    <text x="0" y="66" text-anchor="middle" font-size="38" font-weight="800" fill="#8B3034">كل مكان بعد مراجعة بشرية</text>
+  </g>
+
+  <g text-anchor="middle" fill="#fffaf4" opacity="0.92">
+    <text x="540" y="1180" font-size="34" font-weight="700">الإدراج مجاني لأصحاب الأماكن</text>
+    <text x="540" y="1250" font-size="28" opacity="0.8">yalla-nakhrog.vercel.app</text>
+  </g>
+</svg>

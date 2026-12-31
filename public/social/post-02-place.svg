@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="Cairo, 'Segoe UI', Tahoma, sans-serif">
+  <rect width="1080" height="1350" fill="#FFFAF4"/>
+  <image href="https://yalla-nakhrog.vercel.app/api/places/168d21c9-7050-482d-bb58-85b6ab1589b5/image?n=0&amp;w=1080" x="0" y="0" width="1080" height="760" preserveAspectRatio="xMidYMid slice"/>
+  <rect x="0" y="0" width="1080" height="760" fill="#2b1b0e" opacity="0.18"/>
+  <g transform="translate(60,60)">
+    <rect x="0" y="0" width="300" height="76" rx="38" fill="#8B3034"/>
+    <text x="150" y="50" text-anchor="middle" font-size="30" font-weight="800" fill="#fffaf4">موثّق ✓</text>
+  </g>
+
+  <g transform="translate(60,800)">
+    <text x="0" y="0" font-size="76" font-weight="900" fill="#292C29">سفرة وونس</text>
+    <text x="0" y="70" font-size="34" fill="#8B3034" font-weight="700">مطعم · شارع الاستاد</text>
+    <text x="0" y="150" font-size="32" fill="#5c534b">مشويات على الفحم وطواجن</text>
+    <text x="0" y="200" font-size="32" fill="#5c534b">على نار هادية — قعدة عائلية</text>
+    <text x="0" y="250" font-size="32" fill="#5c534b">واي فاي وتوصيل وباركينج</text>
+
+    <rect x="0" y="300" width="470" height="96" rx="48" fill="#385B4D"/>
+    <text x="235" y="361" text-anchor="middle" font-size="34" font-weight="800" fill="#fffaf4">افتح صفحة المكان</text>
+
+    <g transform="translate(510,300)">
+      <rect x="0" y="0" width="450" height="96" rx="48" fill="none" stroke="#d8c9bb" stroke-width="3"/>
+      <text x="225" y="61" text-anchor="middle" font-size="30" font-weight="700" fill="#8B3034">عرض: خصم ٢٠٪</text>
+    </g>
+
+    <text x="0" y="470" font-size="28" fill="#a89a8d">يلا نخرج · دليل خروجات شبين الكوم</text>
+  </g>
+</svg>
