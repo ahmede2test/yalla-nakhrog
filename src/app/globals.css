@@ -2121,3 +2121,8 @@ html{scroll-padding-top:104px}
 .partner-strip-photo{flex:0 0 132px;width:132px;height:96px;border-radius:12px;overflow:hidden;background:#0003;display:block}
 .partner-strip-photo img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:600px){.partner-strip-photo{flex-basis:88px;width:88px;height:76px}}
+.hero,.hero.home-hero{background-color:#241a16!important;background-size:cover!important;background-position:center!important}
+.hero .hero-photo{background-color:#241a16!important;object-fit:cover!important}
+.offline-notice{max-width:min(520px,calc(100% - 24px))!important}
+.offline-notice .on-copy{min-width:0}
+.offline-notice .on-copy span{font-size:11.5px!important;white-space:normal!important;line-height:1.6!important}
