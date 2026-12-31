@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="Cairo, 'Segoe UI', Tahoma, sans-serif">
+  <rect width="1080" height="1350" fill="#FFFAF4"/>
+  <rect x="0" y="0" width="1080" height="300" fill="#385B4D"/>
+  <g text-anchor="middle" fill="#fffaf4">
+    <text x="540" y="150" font-size="56" font-weight="900">لأصحاب الأماكن</text>
+    <text x="540" y="220" font-size="30" opacity="0.9">شبين الكوم والمنوفية</text>
+  </g>
+
+  <text x="540" y="430" text-anchor="middle" font-size="64" font-weight="900" fill="#292C29">ضيف مكانك مجانًا</text>
+  <text x="540" y="500" text-anchor="middle" font-size="34" fill="#6b615a">صفحة كاملة لمكانك بالصور والمنيو والمواعيد</text>
+
+  <g transform="translate(90,580)">
+    <rect x="0" y="0" width="900" height="120" rx="24" fill="#fff" stroke="#eadfd4"/>
+    <circle cx="70" cy="60" r="26" fill="#8B3034"/><text x="70" y="70" text-anchor="middle" font-size="28" fill="#fffaf4" font-weight="900">١</text>
+    <text x="130" y="52" font-size="34" font-weight="800" fill="#292C29">سجّل حسابك واختار «صاحب مكان»</text>
+    <text x="130" y="96" font-size="26" fill="#6b615a">من صفحة الحساب في الموقع — دقيقة واحدة</text>
+
+    <g transform="translate(0,150)">
+      <rect x="0" y="0" width="900" height="120" rx="24" fill="#fff" stroke="#eadfd4"/>
+      <circle cx="70" cy="60" r="26" fill="#8B3034"/><text x="70" y="70" text-anchor="middle" font-size="28" fill="#fffaf4" font-weight="900">٢</text>
+      <text x="130" y="52" font-size="34" font-weight="800" fill="#292C29">أضف بيانات مكانك وصوره</text>
+      <text x="130" y="96" font-size="26" fill="#6b615a">الاسم · العنوان · المواعيد · المنيو · الموقع</text>
+    </g>
+
+    <g transform="translate(0,300)">
+      <rect x="0" y="0" width="900" height="120" rx="24" fill="#fff" stroke="#eadfd4"/>
+      <circle cx="70" cy="60" r="26" fill="#8B3034"/><text x="70" y="70" text-anchor="middle" font-size="28" fill="#fffaf4" font-weight="900">٣</text>
+      <text x="130" y="52" font-size="34" font-weight="800" fill="#292C29">نراجع وننشر — وتوصل الزوار</text>
+      <text x="130" y="96" font-size="26" fill="#6b615a">مفيش عمولة على أي طلب أو حجز</text>
+    </g>
+  </g>
+
+  <g transform="translate(540,1180)" text-anchor="middle">
+    <rect x="-330" y="-70" width="660" height="110" rx="55" fill="#8B3034"/>
+    <text x="0" y="0" font-size="40" font-weight="900" fill="#fffaf4">ابدأ من اللينك في البايو</text>
+    <text x="0" y="96" font-size="28" fill="#8b7f74">أول ٢٠ مكان مجانًا بالكامل</text>
+  </g>
+</svg>
