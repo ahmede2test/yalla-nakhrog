@@ -3,7 +3,7 @@ import Link from 'next/link';
 import StaticInfo from '@/components/StaticInfo';
 export const metadata: Metadata = { title: 'سياسة الخصوصية | يلا نخرج', description: 'سياسة الخصوصية الكاملة لموقع يلا نخرج: البيانات التي نجمعها، أساس المعالجة، من يراها، إجراءات الأمان، مدة الاحتفاظ، وحقوقك وكيفية ممارستها.', alternates: { canonical: '/privacy' } };
 const UPDATED='ديسمبر ٢٠٢٦';
-export default function Page(){return <StaticInfo title="سياسة الخصوصية">
+export default function Page(){return <StaticInfo title="سياسة الخصوصية" legal>
  <p className="legal-meta">الإصدار ٢٫٠ · آخر تحديث: {UPDATED} · تنطبق على موقع <strong>yalla-nakhrog.vercel.app</strong> وكل خدماته.</p>
  <p>سياسة الخصوصية دي هي الإفصاح الرسمي عن طريقة تعامل «يلا نخرج» مع البيانات الشخصية: إيه اللي بنجمعه، وليه، ومين يقدر يشوفه، وإزاي بنحميه، وإزاي تقدر تتحكم فيه. استخدامك للموقع معناه إنك قرأت السياسة دي ووافقت عليها مع <Link href="/terms">شروط الاستخدام</Link>.</p>
 

@@ -65,9 +65,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'يلا نخرج',
+    alternateName: ['Yalla Nakhrog', 'يلا نخرج — دليل شبين الكوم'],
     url: `${SITE_URL}/`,
     inLanguage: 'ar-EG',
     description: SITE_DESCRIPTION,
+    publisher: { '@type': 'Organization', name: 'يلا نخرج', url: `${SITE_URL}/` },
     potentialAction: {
       '@type': 'SearchAction',
       target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/explore?q={search_term_string}` },
@@ -78,10 +80,23 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'يلا نخرج',
+    alternateName: ['Yalla Nakhrog', 'Yalla Nakhrog Guide'],
     url: `${SITE_URL}/`,
-    logo: `${SITE_URL}/pwa/icon-512.png`,
+    logo: { '@type': 'ImageObject', url: `${SITE_URL}/pwa/icon-512.png`, width: 512, height: 512 },
+    image: `${SITE_URL}/og-image.jpg`,
     inLanguage: 'ar-EG',
     description: SITE_DESCRIPTION,
+    areaServed: [
+      { '@type': 'City', name: 'شبين الكوم' },
+      { '@type': 'AdministrativeArea', name: 'محافظة المنوفية' },
+    ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: '+201553500996',
+      contactType: 'customer support',
+      areaServed: 'EG',
+      availableLanguage: ['ar', 'ar-EG'],
+    },
   };
   return <html lang="ar" dir="rtl" style={{backgroundColor:'#fffaf4',colorScheme:'light'}}><body>{children}<Toaster/><AppShellGate/><SiteFooter/><ServiceWorkerRegistration/><OfflineNotice/>
       <MobileNav/><InstallHint/><ScrollReveal/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(websiteSchema).replace(/</g,'\u003c')}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organizationSchema).replace(/</g,'\u003c')}}/></body></html>;
