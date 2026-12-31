@@ -3,6 +3,7 @@ import {Fragment,useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Armchair,Bike,CalendarHeart,CheckCircle2,MessageCircle,Pencil,X} from 'lucide-react';
 import {whatsappLink} from '@/lib/amenities';
+import {SITE_WHATSAPP} from '@/lib/site-contact';
 
 /*
  * «احجز / اطلب» — بدون تسجيل.
@@ -153,6 +154,7 @@ export default function PlaceBooking({placeId,placeName,phone,variant='cover',me
   if(!link){setErr('المكان لسه مفعّلش استقبال الطلبات على واتساب.');return}
   setErr('');setCode(newCode);
   try{localStorage.setItem(STORE,JSON.stringify({name:n,mobile:m}))}catch{}
+  try{window.open(SITE_WHATSAPP(`طلب جديد ${newCode} — ${kind==='order'?'طلب':'حجز'}\nالاسم: ${n}\nالموبايل: ${m}\n${pickedList.map(([k,q])=>`• ${k} × ${q}`).join('\n')}${orderText.trim()?'\nملاحظة: '+orderText.trim():''}`),'_blank')}catch{}
   setSentLink(link);
   // بنفتح النافذة فاضية على طول (عشان مانع النوافذ المنبثقة)، وبعدين بنحفظ الطلب
   // ونتأكد إنه وصل السيرفر، وبعدها بنوديه على واتساب. كده مفيش طلب بيتبعت من غير ما يتسجل.
