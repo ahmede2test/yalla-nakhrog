@@ -2138,3 +2138,9 @@ html{scroll-padding-top:104px}
 .opc-actions{display:flex;gap:10px;flex-wrap:wrap}
 .opc-main{display:inline-flex;align-items:center;gap:8px;background:#128c4a;color:#fff;border-radius:12px;padding:11px 16px;font-weight:900;font-size:13.5px;text-decoration:none}
 .opc-alt{display:inline-flex;align-items:center;border:1.5px solid #d9c6ad;color:#6b4b2e;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13.5px;text-decoration:none;background:#fff}
+
+/* رقم الموقع في صفحة الباقات: زرار واضح بأيقونة */
+.pkg-phone{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #e6d6c4;border-radius:12px;padding:9px 14px;text-decoration:none;box-shadow:0 4px 12px rgba(120,80,40,.08)}
+.pkg-phone-ic{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#f0fdf4;color:#128c4a;border:1px solid #cdebd8}
+.pkg-phone-num{font-weight:900;font-size:15px;color:#8b3034;letter-spacing:.5px;direction:ltr}
+.pkg-phone:hover{border-color:#c9a97f;box-shadow:0 8px 18px rgba(120,80,40,.14)}
