@@ -2106,3 +2106,8 @@ html{scroll-padding-top:104px}
 .offline-notice.is-back{background:#128c4a!important}
 /* كارت اللوكيشن: الرسائل جوه الكارت بشكل مرتب */
 .map-permission-note{margin-top:10px;background:#fdf6ee;border:1px solid #f0e0cd;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:#6b5a4c;display:flex;gap:8px;align-items:flex-start}
+
+.partner-strip-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ps-chip{display:inline-flex;align-items:center;gap:5px;background:#ffe6a71f;border:1px solid #ffe6a74d;color:#ffe9b8;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.ps-chip svg{opacity:.9}
+@media(max-width:600px){.partner-strip-chips{gap:5px}.ps-chip{font-size:11px;padding:3px 8px}}
