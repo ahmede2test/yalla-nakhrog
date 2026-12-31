@@ -2265,3 +2265,15 @@ html{scroll-padding-top:104px}
 .legal-table th,.legal-table td{border:1px solid #e9e0d6;padding:9px 11px;text-align:right;vertical-align:top;line-height:1.8}
 .legal-table th{background:#fbf7f2;font-weight:900;color:#2f2b27}
 .legal-table td{color:#4d453e}
+
+/* ——— الصفحات القانونية: عرض أوسع وقراءة مريحة ——— */
+.demo-narrow.demo-legal{max-width:920px;padding:44px 48px 56px}
+.demo-legal h1{font-size:clamp(26px,3.4vw,38px);margin:6px 0 18px}
+.demo-legal>*{font-size:15px}
+.demo-legal p{font-size:15px;line-height:2.05;color:#4d453e;margin:12px 0}
+.demo-legal li{font-size:14.5px;line-height:2;color:#4d453e;margin-bottom:8px}
+.demo-legal h2{font-size:19px;font-weight:900;color:#2b2723;margin:30px 0 8px;padding-top:14px;border-top:1px solid #f1eae2}
+.demo-legal h2:first-of-type{border-top:0}
+.demo-legal a{color:#8b1f2b;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.demo-legal .legal-toc ol{columns:2;column-gap:28px}
+@media(max-width:720px){.demo-narrow.demo-legal{padding:26px 20px 40px}.demo-legal .legal-toc ol{columns:1}.legal-table{font-size:12.5px}}

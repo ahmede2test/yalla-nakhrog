@@ -3,7 +3,7 @@ import Link from 'next/link';
 import StaticInfo from '@/components/StaticInfo';
 export const metadata: Metadata = { title: 'الشروط والأحكام | يلا نخرج', description: 'شروط استخدام منصة يلا نخرج: الحساب والأدوار، مسؤوليات أصحاب الأماكن، المراجعة والنشر، الباقات، والاستخدام المحظور وحماية الموقع.', alternates: { canonical: '/terms' } };
 const UPDATED='ديسمبر ٢٠٢٦';
-export default function Page(){return <StaticInfo title="شروط الاستخدام">
+export default function Page(){return <StaticInfo title="شروط الاستخدام" legal>
  <p className="legal-meta">الإصدار ٢٫٠ · آخر تحديث: {UPDATED} · تنطبق على موقع <strong>yalla-nakhrog.vercel.app</strong> وكل خدماته.</p>
  <p>الشروط دي هي الاتفاق بينك وبين «يلا نخرج» لاستخدام الموقع. استخدامك للموقع — بأي شكل، ولو من غير حساب — معناه موافقتك على الشروط دي وعلى <Link href="/privacy">سياسة الخصوصية</Link>. لو مش موافق على أي بند، من فضلك متستخدمش الموقع.</p>
 
