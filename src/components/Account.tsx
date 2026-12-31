@@ -59,6 +59,15 @@ export default function Account({loginEnabled,signupEnabled,captchaSiteKey,login
  const [acctType,setAcctType]=useState<'visitor'|'owner'>('visitor'),[username,setUsername]=useState(''),[displayName,setDisplayName]=useState(''),[remember,setRemember]=useState(true);
  useEffect(()=>{
   const query=new URLSearchParams(window.location.search);
+  const oauthCode=query.get('code');
+  if(sessionBackend==='account'&&oauthCode&&!query.has('error')){
+   // رجوع جوجل بكود PKCE: نحوّله لجلسة الموقع.
+   fetch('/api/account/oauth/callback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:oauthCode})})
+    .then(r=>r.ok?r.json():null)
+    .then((d:{ok?:boolean}|null)=>{if(d?.ok){try{window.localStorage.setItem('yn_signed','1')}catch{}window.location.replace('/account')}else setNotice('تعذّر إكمال الدخول بجوجل. جرّب تاني أو استخدم البريد وكلمة السر.');window.history.replaceState(null,'','/account')})
+    .catch(()=>{setNotice('تعذّر إكمال الدخول بجوجل. جرّب تاني.');window.history.replaceState(null,'','/account')});
+   return;
+  }
   if(query.get('oauth')==='error')setNotice('تعذّر إكمال الدخول بجوجل. جرّب تاني أو استخدم البريد وكلمة السر.');
   if(query.has('oauth'))window.history.replaceState(null,'',window.location.pathname);
   const fragment=new URLSearchParams(window.location.hash.slice(1));

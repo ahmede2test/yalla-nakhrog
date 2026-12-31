@@ -34,3 +34,27 @@ export async function GET(req: NextRequest) {
     return Response.redirect(back, 303);
   }
 }
+
+// نفس المنطق لكن للكود اللي بيرجع على /account?code=... (PKCE flow).
+export async function POST(req: NextRequest) {
+  const config = accountConfiguration(req);
+  if (!config) return Response.json({ok: false}, {status: 503});
+  let body: {code?: string};
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ok: false}, {status: 400});
+  }
+  if (!body?.code) return Response.json({ok: false}, {status: 400});
+  try {
+    const {client, updates} = accountClient(req, config);
+    const {error} = await client.auth.exchangeCodeForSession(body.code);
+    if (error) {
+      console.error('OAuth code exchange failed', error.code ?? '', error.status ?? '');
+      return accountResponse({ok: false, error: 'code'}, 400, updates);
+    }
+    return accountResponse({ok: true}, 200, updates);
+  } catch {
+    return Response.json({ok: false}, {status: 400});
+  }
+}

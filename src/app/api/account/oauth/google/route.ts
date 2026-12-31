@@ -12,15 +12,15 @@ export async function GET(req: NextRequest) {
   if (!config) return Response.json({error: 'الخدمة غير مجهزة'}, {status: 503});
   const origin = config.origin;
   try {
-    // بنطلب implicit flow: التوكن بيرجع للمتصفح في الهاش، ومش محتاجين
-    // كوكي code-verifier عشان نكمّل الدخول — أبسط وأثبت مع جوجل.
+    // الكود بيرجع على /account?code=... والكوكي بتاع PKCE بيتحفظ هنا،
+    // وبعدين بنحوّل الكود لجلسة من /api/account/oauth/callback.
     const {client, updates} = accountClient(req, config);
     const {data, error} = await client.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: `${origin}/account`,
         skipBrowserRedirect: true,
-        queryParams: {prompt: 'select_account', flow_type: 'implicit'},
+        queryParams: {prompt: 'select_account'},
       },
     });
     if (error || !data?.url) {
