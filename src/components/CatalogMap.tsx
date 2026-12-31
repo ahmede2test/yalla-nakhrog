@@ -90,7 +90,7 @@ export default function CatalogMap({places,highlightedId=null,onBoundsChange,onS
    if(latitude<30.15||latitude>30.95||longitude<30.55||longitude>31.55){setToolMessage('موقعك الحالي خارج نطاق خريطة شبين الكوم.');return}
    mapRef.current?.setView([latitude,longitude],14);
    setToolMessage('تم الانتقال إلى موقعك التقريبي.');
-  },()=>setToolMessage('لم نتمكن من الحصول على إذن الموقع.'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  },()=>setToolMessage('محتاجين إذن الموقع عشان نحدد مكانك. من إعدادات المتصفح: اسمح بالوصول للموقع، أو اضغط على الخريطة واختار مكانك.'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
  };
 
  const toggleFullscreen=async()=>{

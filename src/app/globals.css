@@ -2111,3 +2111,9 @@ html{scroll-padding-top:104px}
 .ps-chip{display:inline-flex;align-items:center;gap:5px;background:#ffe6a71f;border:1px solid #ffe6a74d;color:#ffe9b8;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .ps-chip svg{opacity:.9}
 @media(max-width:600px){.partner-strip-chips{gap:5px}.ps-chip{font-size:11px;padding:3px 8px}}
+
+/* أزرار الخريطة: عمود واحد صغير على اليمين — مش فوق الكارت */
+.map-tools,.leaflet-control-zoom{display:flex!important;flex-direction:column!important;gap:6px!important}
+.map-frame .map-tools button,.map-tools>button{width:34px!important;height:34px!important;border-radius:9px!important;font-size:16px!important;line-height:1!important;background:#fff!important;border:1px solid #e8ded4!important;box-shadow:0 3px 10px rgba(0,0,0,.10)!important;color:#5c5048!important}
+.map-tools{position:absolute!important;top:10px!important;inset-inline-end:10px!important;z-index:500!important}
+.map-tool-msg{position:absolute!important;inset-inline:10px!important;bottom:10px!important;z-index:500!important;background:#fffdf8!important;border:1px solid #f0e0cd!important;border-radius:12px!important;padding:10px 12px!important;font-size:12.5px!important;line-height:1.8!important;color:#5c5048!important;box-shadow:0 8px 22px rgba(0,0,0,.10)!important;margin:0!important}
