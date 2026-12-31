@@ -27,6 +27,7 @@ const body = z.object({
   plan: z.enum(['free', 'featured', 'partner']),
   until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   verified: z.boolean().nullable().optional(),
+  hidden: z.boolean().nullable().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
       p_plan: parsed.data.plan,
       p_until: parsed.data.until ?? null,
       p_verified: parsed.data.verified ?? null,
+      p_hidden: parsed.data.hidden ?? null,
     });
     if (error) return accountResponse({error: error.message || 'تعذّر الحفظ'}, 403, session.updates);
     return accountResponse({ok: true}, 200, session.updates);
