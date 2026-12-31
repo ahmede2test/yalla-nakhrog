@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import {Crown, Check, Phone, MessageCircle, Sparkles, ArrowLeft} from 'lucide-react';
 import {SITE_PHONE_DISPLAY, SITE_PHONE_TEL, SITE_WHATSAPP} from '@/lib/site-contact';
+import {readSitePhone} from '@/lib/server/site-settings';
 
 export const metadata: Metadata = {
   alternates: {canonical: '/packages'},
@@ -22,7 +23,9 @@ const rows: [string, string, string, string][] = [
   ['شارة «موثّق» الزرقاء (توثيق الملكية)', '٢٩٩ ج مرة واحدة', 'مجانًا', 'مجانًا'],
 ];
 
-export default function PackagesPage() {
+export default async function PackagesPage() {
+  const phone = await readSitePhone();
+  const tel = `tel:+2${phone}`;
   const wa = SITE_WHATSAPP('عايز أعرف تفاصيل باقات يلا نخرج لمكاني');
   return <><SiteHeader realCatalog/><main className="info-page">
     <a href={SITE_WHATSAPP('عايز أعرف الباقات')} target="_blank" rel="noreferrer" className="pkg-banner">
@@ -36,7 +39,7 @@ export default function PackagesPage() {
       <p>الإدراج مجاني بالكامل — الصفحة والمنيو والطلبات. الباقات المدفوعة بتزيد <strong>الظهور</strong> بس، ومفيش أي عمولة على طلباتك.</p>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}>
         <a className="info-primary" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={17}/> اطلب الباقة على واتساب</a>
-        <a className="pkg-phone" href={SITE_PHONE_TEL} aria-label={`اتصل بينا على ${SITE_PHONE_DISPLAY}`}><span className="pkg-phone-ic"><Phone size={16}/></span><span className="pkg-phone-num">{SITE_PHONE_DISPLAY}</span></a>
+        <a className="pkg-phone" href={tel} aria-label={`اتصل بينا على ${phone}`}><span className="pkg-phone-ic"><Phone size={16}/></span><span className="pkg-phone-num">{phone}</span></a>
       </div>
     </div></section>
 
