@@ -171,7 +171,7 @@ export default function AdvertisePage(){
      </tbody>
     </table>
    </div>
-   <p className="adv-note">أول ١٠٠ مكان مجانًا بالكامل — والترقية اختيارية في أي وقت.</p>
+   <p className="adv-note">أول ٢٠ مكان مجانًا بالكامل — والترقية اختيارية في أي وقت.</p>
   </section>
 
   <section className="info-wrap info-section">

@@ -19,7 +19,7 @@ export default function AddPlace(){
    <div className="addplace-ctas"><Link className="guide-cta" href="/owner">ابدأ إضافة مكانك</Link><Link className="addplace-ghost" href="/guide">شوف دليل الاستخدام الأول</Link></div>
   </div><div className="addplace-hero-media"><img src="/images/hero-local-800.webp" alt="أجواء كافيهات شبين الكوم" width={800} height={450}/><span className="addplace-badge">شبين الكوم • المنوفية</span></div></div>
   <div className="addplace-steps">
-   <section className="addplace-step"><div className="addplace-step-icon"><UserPlus size={34}/></div><h3>١) أنشئ حسابك</h3><p>سجّل من <Link href="/account">صفحة الحساب</Link> بالإيميل — بتبقى «صاحب مكان» فورًا، من غير ما تحتاج موافقة حد.</p></section>
+   <section className="addplace-step"><div className="addplace-step-icon"><UserPlus size={34}/></div><h3>١) أنشئ حسابك</h3><p>سجّل من <Link href="/account">صفحة الحساب</Link> بالإيميل، واختار <strong>«صاحب مكان»</strong> في «اختر نوع الحساب» — وبعدها تقدر تضيف أماكنك على طول من غير موافقة حد.</p></section>
    <section className="addplace-step"><div className="addplace-step-icon"><Camera size={34}/></div><h3>٢) أضف بيانات مكانك وصوره</h3><p>من <Link href="/owner">مساحة صاحب المكان</Link> املأ الاسم والنوع والعنوان والهاتف والمواعيد والنبذة، حدّد موقعه على الخريطة، وارفع حتى ٤ صور.</p></section>
    <section className="addplace-step"><div className="addplace-step-icon"><ClipboardCheck size={34}/></div><h3>٣) نراجع وننشر</h3><p>ابعت طلبك للمراجعة. الموافقة بتنشر مكانك في الدليل والخريطة بالصور، والرفض بيوصلك بسبب واضح تقدر تعدّل على أساسه.</p></section>
   </div>
