@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import { ArrowLeft, HeartHandshake, MapPin, Megaphone, MessagesSquare, Phone } from 'lucide-react';
 import { SITE_PHONE_DISPLAY, SITE_PHONE_TEL, SITE_WHATSAPP } from '@/lib/site-contact';
+import { readSitePhone } from '@/lib/server/site-settings';
 
 export const metadata: Metadata = {
  alternates: { canonical: '/contact' },
@@ -10,14 +11,15 @@ export const metadata: Metadata = {
  description: 'تواصل مع فريق يلا نخرج: إضافة مكان، مساعدة في الاستخدام، وخدمات إعلانية وباقات لأصحاب الأماكن في شبين الكوم.',
 };
 
-export default function ContactPage(){
+export default async function ContactPage(){
+ const phone = await readSitePhone();
  return <><SiteHeader realCatalog/><main className="info-page">
   <section className="info-hero"><div className="info-wrap">
    <span className="info-kicker"><Phone size={16}/> إحنا هنا</span>
    <h1>اتصل <em>بينا</em></h1>
    <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}>
     <a className="info-primary" href={SITE_WHATSAPP('استفسار عن يلا نخرج')} target="_blank" rel="noreferrer">واتساب يلا نخرج</a>
-    <a className="info-secondary" href={SITE_PHONE_TEL}>{SITE_PHONE_DISPLAY}</a>
+    <a className="info-secondary" href={SITE_PHONE_TEL}>{phone}</a>
    </div>
    <p>عايز تضيف مكانك، أو عندك استفسار عن الدليل، أو مهتم بالخدمات الإعلانية؟ اختار الطريق الأسرع من الكروت اللي تحت — كل واحد بيوديك للي محتاجه على طول.</p>
   </div></section>
