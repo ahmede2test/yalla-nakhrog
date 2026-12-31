@@ -187,27 +187,7 @@ export default function GuidePage(){return <><SiteHeader realCatalog/><main clas
      <li>هتلاقي نفسك <strong>دخلت على طول</strong> من غير رسالة تأكيد بريد — حسابك بيبقى «صاحب مكان» جاهز تضيف منه أماكنك من «مساحة صاحب المكان».</li>
     </ol>
    </article>
-   <article className="gp-card">
-    <h3><ShieldCheck size={19}/> كود التحقق بخطوتين</h3>
-    <div className="gp-phone" aria-hidden="true">
-     <div className="gp-notch"/><div className="gp-statusbar"><span>٩:٤١</span><span className="gp-sicons"><Signal size={10}/><Wifi size={10}/><BatteryFull size={13}/></span></div>
-     <div className="gp-screen">
-      <div className="gp-url">yalla-nakhrog.vercel.app/account</div>
-      <div className="gp-hero">التحقق بخطوتين</div>
-      <div className="gp-lines"><i/><i className="short"/><i/></div>
-      <label style={{fontSize:9.5,fontWeight:800,color:'#7a6a61',textAlign:'center'}}>كود المصادقة</label>
-      <div className="gp-code-row">
-       <span className="gp-code-box is-on">1</span><span className="gp-code-box is-on">2</span><span className="gp-code-box is-on">3</span><span className="gp-code-box"/><span className="gp-code-box"/><span className="gp-code-box"/>
-      </div>
-      <div className="gp-submit">تأكيد الدخول</div>
-     </div>
-    </div>
-    <ol className="gp-steps">
-     <li>الشاشة دي بتظهر <strong>بس</strong> للحسابات المفعّل عليها التحقق بخطوتين — أي حساب تاني بيدخل بكلمة السر على طول من غير الكود ده.</li>
-     <li>افتح <strong>تطبيق المصادقة</strong> على موبايلك وخد الكود الحالي من ٦ أرقام — الكود بيتغيّر كل ٣٠ ثانية.</li>
-     <li>اكتب الكود هنا ودوس <strong>«تأكيد الدخول»</strong> على طول من غير تأخير عشان الكود ما يتبدلش منك.</li>
-    </ol>
-   </article>
+   
   </div>
   <article className="gp-card" style={{marginTop:22}}>
    <div className="gp-wide">

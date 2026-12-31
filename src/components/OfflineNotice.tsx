@@ -17,7 +17,7 @@ export default function OfflineNotice() {
       setState((prev) => {
         if (prev !== 'offline') return prev;
         if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => setState('online'), 2600);
+        timer.current = setTimeout(() => setState('online'), 2200);
         return 'back';
       });
     };
@@ -35,11 +35,11 @@ export default function OfflineNotice() {
         clearTimeout(stop);
         if (!alive) return;
         if (res.ok) { fails = 0; if (navigator.onLine !== false) goOnline(); else fails = 0; }
-        else { fails += 1; if (fails >= 2) goOffline(); }
+        else { fails += 1; goOffline(); }
       } catch {
         if (!alive) return;
         fails += 1;
-        if (fails >= 2) goOffline();
+        goOffline();
       }
     };
     const poll = setInterval(() => { void probe(); }, 15000);
