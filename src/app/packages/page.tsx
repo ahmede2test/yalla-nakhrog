@@ -36,7 +36,7 @@ export default function PackagesPage() {
       <p>الإدراج مجاني بالكامل — الصفحة والمنيو والطلبات. الباقات المدفوعة بتزيد <strong>الظهور</strong> بس، ومفيش أي عمولة على طلباتك.</p>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:14}}>
         <a className="info-primary" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={17}/> اطلب الباقة على واتساب</a>
-        <a className="info-secondary" href={SITE_PHONE_TEL}><Phone size={17}/> {SITE_PHONE_DISPLAY}</a>
+        <a className="pkg-phone" href={SITE_PHONE_TEL} aria-label={`اتصل بينا على ${SITE_PHONE_DISPLAY}`}><span className="pkg-phone-ic"><Phone size={16}/></span><span className="pkg-phone-num">{SITE_PHONE_DISPLAY}</span></a>
       </div>
     </div></section>
 
@@ -97,7 +97,6 @@ export default function PackagesPage() {
           </tbody>
         </table>
       </div>
-      <p className="adv-note">الأسعار شهرية وقابلة للتغيير حسب حجم النشاط ومدة التعاقد — التفعيل بالتواصل مع إدارة يلا نخرج على {SITE_PHONE_DISPLAY}.</p>
       <p><Link className="info-secondary" href="/advertise"><ArrowLeft size={16}/> كل خدمات الإعلان</Link></p>
     </section>
   </main></>;
