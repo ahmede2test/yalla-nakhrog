@@ -39,6 +39,11 @@ function PasswordChangeForm({variant='mandatory',onLogout,onChanged}:{variant?:'
 
 function MfaStepUpForm({onLogout,onVerified}:{onLogout:()=>void;onVerified:()=>void}){
  const [code,setCode]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{
+  const ua=typeof navigator==='undefined'?'':navigator.userAgent;
+  const img=document.getElementById('mfa-dl-qr') as HTMLImageElement|null;
+  if(img&&/iphone|ipad|ipod/i.test(ua))img.src='/mfa/app-ios.png';
+ },[]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError('');
   if(!/^\d{6}$/.test(code.trim())){setError('أدخل الكود المكوّن من ٦ أرقام من تطبيق المصادقة.');return}
@@ -47,7 +52,7 @@ function MfaStepUpForm({onLogout,onVerified}:{onLogout:()=>void;onVerified:()=>v
   catch(err){setError(err instanceof Error?err.message:'الكود غير صحيح. جرّب مرة تانية.')}
   finally{setBusy(false)}
  }
- return <><span className="account-eyebrow">خطوة أخيرة</span><h2>التحقق بخطوتين</h2><p>كمّل الدخول بكود ٦ أرقام من تطبيق المصادقة على موبايلك.</p><div className="mfa-hint"><span>مش لاقي الكود؟</span><a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener noreferrer">تطبيق Google Authenticator · Android</a><a href="https://apps.apple.com/app/google-authenticator/id388497605" target="_blank" rel="noopener noreferrer">نفس التطبيق · آيفون</a><em>لو التطبيق مش متظبّط على تليفونك، كلّم مدير الموقع يفكّ القفل ويظبّطلك تفعيل جديد بباركود.</em></div><form onSubmit={submit}><label>كود المصادقة<div className="account-input"><ShieldCheck size={18}/><input type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} required maxLength={6} disabled={busy} placeholder="123456"/></div></label>{error&&<p className="account-notice" role="alert">{error}</p>}<button className="account-submit" type="submit" disabled={busy}>{busy?'لحظة واحدة…':'تأكيد الدخول'}</button></form><button className="account-submit" type="button" disabled={busy} onClick={onLogout}><LogOut size={17}/> تسجيل الخروج</button></>;
+ return <><span className="account-eyebrow">خطوة أخيرة</span><h2>التحقق بخطوتين</h2><p>كمّل الدخول بكود ٦ أرقام من تطبيق المصادقة على موبايلك.</p><div className="mfa-hint"><span>مش لاقي الكود؟</span><p className="mfa-hint-line">١ · نزّل تطبيق Google Authenticator على تليفونك — امسح الباركود ده بكاميرا التليفون:</p><div className="mfa-download"><img id="mfa-dl-qr" src="/mfa/app-android.png" alt="باركود تحميل تطبيق المصادقة" width={132} height={132}/><div className="mfa-download-links"><a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener noreferrer">تحميل لأندرويد · Google Play</a><a href="https://apps.apple.com/app/google-authenticator/id388497605" target="_blank" rel="noopener noreferrer">تحميل لآيفون · App Store</a></div></div><p className="mfa-hint-line">٢ · لو التطبيق مش متظبّط على حسابك، كلّم مدير الموقع يفكّ القفل ويظبّطلك تفعيل جديد بباركود.</p></div><form onSubmit={submit}><label>كود المصادقة<div className="account-input"><ShieldCheck size={18}/><input type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} required maxLength={6} disabled={busy} placeholder="123456"/></div></label>{error&&<p className="account-notice" role="alert">{error}</p>}<button className="account-submit" type="submit" disabled={busy}>{busy?'لحظة واحدة…':'تأكيد الدخول'}</button></form><button className="account-submit" type="button" disabled={busy} onClick={onLogout}><LogOut size={17}/> تسجيل الخروج</button></>;
 }
 export default function Account({loginEnabled,signupEnabled,captchaSiteKey,loginCaptchaRequired=false,localCandidatePassword=false,sessionBackend='staging'}:Props){
  const sessionPath=sessionBackend==='account'?'/api/account/session':'/api/staging/session';

@@ -71,7 +71,7 @@ export default function MfaSetup(){
 
   {enrol&&<div className="mfa-steps">
    <ol className="mfa-list">
-    <li><Smartphone size={17}/> نزّل تطبيق مصادقة على تليفونك:
+    <li><Smartphone size={17}/> نزّل تطبيق مصادقة على تليفونك (امسح الباركود ده بكاميرا التليفون):
      <span className="mfa-apps">{APPS.map(a=>{const href=os==='ios'?a.ios:os==='android'?a.android:'';return href
       ?<a key={a.name} className="mfa-app" href={href} target="_blank" rel="noopener noreferrer">{a.name} · {os==='ios'?'App Store':'Google Play'}</a>
       :<a key={a.name} className="mfa-app" href={a.android} target="_blank" rel="noopener noreferrer">{a.name} · Android</a>})}</span>
@@ -79,6 +79,10 @@ export default function MfaSetup(){
     </li>
     <li><KeyRound size={17}/> افتح التطبيق وامسح الباركود ده بكاميرا التليفون.</li>
    </ol>
+   <div className="mfa-download">
+    <img src={os==='ios'?'/mfa/app-ios.png':'/mfa/app-android.png'} alt="باركود تحميل تطبيق المصادقة" width={132} height={132}/>
+    <div className="mfa-download-links"><span>باركود تحميل التطبيق</span><a href={os==='ios'?APPS[0].ios:APPS[0].android} target="_blank" rel="noopener noreferrer">{os==='ios'?'App Store':'Google Play'}</a></div>
+   </div>
    <img className="mfa-qr" src={enrol.qrCode} alt="باركود تفعيل التحقق بخطوتين" width={190} height={190}/>
    <p className="mfa-secret">مش عارف تمسح؟ اكتب الكود ده في التطبيق يدويًا: <b dir="ltr">{enrol.secret}</b></p>
    <label className="mfa-code">اكتب الكود اللي ظهر في التطبيق

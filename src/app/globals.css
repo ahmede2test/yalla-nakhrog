@@ -2241,3 +2241,11 @@ html{scroll-padding-top:104px}
 .profile-linked b{font-weight:900;color:#2f2b27}
 .profile-role{margin:0;font-size:14px;font-weight:900;color:#8b1f2b}
 .profile-role-note{margin:0;font-size:12px;line-height:1.9;color:#6b615a;display:flex;gap:6px;align-items:flex-start}
+
+/* ——— باركود تحميل تطبيق المصادقة ——— */
+.mfa-hint-line{margin:2px 0;font-size:12px;line-height:1.9;color:#5d554e}
+.mfa-download{display:flex;align-items:center;gap:12px;margin:8px 0 4px;padding:10px;border:1px dashed #ddd0c2;border-radius:12px;background:#fff}
+.mfa-download img{width:132px;height:132px;border-radius:8px;background:#fff}
+.mfa-download-links{display:grid;gap:6px;font-size:12px;font-weight:800;color:#3a352f}
+.mfa-download-links a{color:#8b1f2b;text-decoration:none}
+.mfa-download-links a:hover{text-decoration:underline}
