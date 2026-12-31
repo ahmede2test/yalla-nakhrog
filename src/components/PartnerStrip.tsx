@@ -16,6 +16,7 @@ export default function PartnerStrip({place}: {place: {id: string; name: string;
   const chips = FEATURES.filter((f) => f.re.test(text)).slice(0, 4);
   return (
     <Link href={`/catalog/${place.id}`} className="partner-strip" aria-label={`شريك النجاح: ${place.name}`}>
+      <span className="partner-strip-photo"><img src={`/api/places/${place.id}/image?n=0&w=480`} alt={`صورة ${place.name}`} loading="lazy"/></span>
       <span className="partner-strip-body">
         <span className="partner-strip-tag"><BadgeCheck size={14}/> شريك النجاح</span>
         <b className="partner-strip-name">{place.name}</b>
