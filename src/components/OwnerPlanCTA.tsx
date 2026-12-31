@@ -2,7 +2,7 @@ import {SITE_WHATSAPP} from '@/lib/site-contact';
 import {Crown, MessageCircle, CheckCircle2} from 'lucide-react';
 
 // تفعيل الباقة بخطوة واحدة: صاحب المكان بيبعت التحويل واتساب، والمدير بيفعّل من /admin/packages.
-export default function OwnerPlanCTA({placeName}: {placeName?: string}) {
+export default function OwnerPlanCTA({placeName, phone = '01553500996'}: {placeName?: string; phone?: string}) {
   const name = placeName?.trim() || 'مكاني';
   const msg = `عايز أفعّل باقة لمكان "${name}" على يلا نخرج.\nالباقة: \nالمدة: \nهبعت صورة التحويل.`;
   return <section className="owner-plan-cta">
@@ -16,7 +16,7 @@ export default function OwnerPlanCTA({placeName}: {placeName?: string}) {
       <li><CheckCircle2 size={16}/> ابعت صورة التحويل واتساب — ونفعّلها فورًا</li>
     </ul>
     <div className="opc-actions">
-      <a className="opc-main" href={SITE_WHATSAPP(msg)} target="_blank" rel="noreferrer"><MessageCircle size={17}/> فعّل باقتك على واتساب</a>
+      <a className="opc-main" href={`https://wa.me/2${phone}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer"><MessageCircle size={17}/> فعّل باقتك على واتساب</a>
       <a className="opc-alt" href="/packages">شوف الباقات والأسعار</a>
     </div>
   </section>;
