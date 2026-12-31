@@ -53,7 +53,12 @@ export async function POST(req: NextRequest) {
       console.error('OAuth code exchange failed', error.code ?? '', error.status ?? '');
       return accountResponse({ok: false, error: 'code'}, 400, updates);
     }
-    return accountResponse({ok: true}, 200, updates);
+    const res = accountResponse({ok: true}, 200, updates);
+    if (req.cookies.get('yn_oauth_role')?.value === 'owner') {
+      try { await client.rpc('yn_become_owner'); } catch {}
+      res.cookies.set('yn_oauth_role','',{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:0});
+    }
+    return res;
   } catch {
     return Response.json({ok: false}, {status: 400});
   }

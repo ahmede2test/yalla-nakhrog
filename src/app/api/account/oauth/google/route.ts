@@ -26,7 +26,12 @@ export async function GET(req: NextRequest) {
     if (error || !data?.url) {
       return accountResponse({error: 'الدخول بجوجل مش مفعّل حاليًا — استخدم البريد وكلمة السر.'}, 503, updates);
     }
-    return accountResponse({url: data.url}, 200, updates);
+    const res=accountResponse({url: data.url}, 200, updates);
+    // اختيار «صاحب مكان» بيتبعت مع الرجوع من جوجل ويتطبّق على أول دخول.
+    if (req.nextUrl.searchParams.get('role') === 'owner') {
+      res.cookies.set('yn_oauth_role','owner',{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:600});
+    }
+    return res;
   } catch {
     return Response.json({error: 'تعذّر تجهيز الدخول بجوجل'}, {status: 503});
   }

@@ -5,7 +5,7 @@ type Profile = {connected: boolean; google?: boolean; name?: string; email?: str
 
 // الدخول بجوجل — بيستخدم مزوّد جوجل في Supabase.
 // لو فيه حساب مربوط، الزرار بيعرض الاسم والإيميل والصورة.
-export default function GoogleSignIn() {
+export default function GoogleSignIn({role}:{role?:'visitor'|'owner'}) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -22,7 +22,7 @@ export default function GoogleSignIn() {
   async function go() {
     setBusy(true); setErr('');
     try {
-      const res = await fetch('/api/account/oauth/google', {cache: 'no-store'});
+      const res = await fetch(`/api/account/oauth/google${role==='owner'?'?role=owner':''}`, {cache: 'no-store'});
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.url) { setErr(data?.error || 'تعذّر الدخول بجوجل'); setBusy(false); return; }
       window.location.href = data.url;
