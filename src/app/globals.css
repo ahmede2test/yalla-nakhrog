@@ -2249,3 +2249,8 @@ html{scroll-padding-top:104px}
 .mfa-download-links{display:grid;gap:6px;font-size:12px;font-weight:800;color:#3a352f}
 .mfa-download-links a{color:#8b1f2b;text-decoration:none}
 .mfa-download-links a:hover{text-decoration:underline}
+
+/* ——— تحويل الزائر لصاحب مكان ——— */
+.account-upgrade{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 4px;padding:16px 18px;border:1px solid #e6d9cd;border-radius:16px;background:linear-gradient(180deg,#fffaf4,#fff)}
+.account-upgrade strong{display:block;font-size:15px;font-weight:900;color:#2b2723;margin-bottom:4px}
+.account-upgrade p{margin:0;font-size:12.5px;line-height:1.85;color:#6b615a;max-width:46ch}
