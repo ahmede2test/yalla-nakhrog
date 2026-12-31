@@ -2254,3 +2254,14 @@ html{scroll-padding-top:104px}
 .account-upgrade{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 4px;padding:16px 18px;border:1px solid #e6d9cd;border-radius:16px;background:linear-gradient(180deg,#fffaf4,#fff)}
 .account-upgrade strong{display:block;font-size:15px;font-weight:900;color:#2b2723;margin-bottom:4px}
 .account-upgrade p{margin:0;font-size:12.5px;line-height:1.85;color:#6b615a;max-width:46ch}
+
+/* ——— الصفحات القانونية ——— */
+.legal-meta{font-size:12.5px;font-weight:700;color:#8d8177}
+.legal-toc{margin:22px 0;padding:16px 18px;border:1px solid #e7ddd2;border-radius:14px;background:#fbf7f2}
+.legal-toc strong{display:block;font-size:13px;font-weight:900;color:#2f2b27;margin-bottom:8px}
+.legal-toc ol{margin:0;padding-inline-start:20px;font-size:13px;line-height:2;color:#4d453e}
+.legal-doc h2,.demo-narrow h2{margin-top:26px}
+.legal-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+.legal-table th,.legal-table td{border:1px solid #e9e0d6;padding:9px 11px;text-align:right;vertical-align:top;line-height:1.8}
+.legal-table th{background:#fbf7f2;font-weight:900;color:#2f2b27}
+.legal-table td{color:#4d453e}
